@@ -39,7 +39,7 @@ src/
   lib/protocolState.ts   the five-state machine, derived client side
   wallet/                Stellar Wallets Kit (Freighter, Albedo, xBull, Lobstr…)
   hooks/                 TanStack Query hooks and the transaction runner
-  three/                 3D: hourglass, guardian seals, vesting orbit, stars
+  three/                 3D: hourglass, owner strongbox, guardian lanterns and padlock, heir's coin tube, stars
   pages/                 landing, owner, guardian, beneficiary
   styles/                design tokens and component CSS
 ```

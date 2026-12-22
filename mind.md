@@ -251,7 +251,7 @@ Body:        DM Sans      (clean, modern — Google Fonts)
 - Frontend: SDK `rpc.Server` pipeline, typed client, client-side five-state machine with tests,
   TanStack Query hooks, Stellar Wallets Kit, on-chain event log.
 - Design: Hallmark, theme Kiln (Boska over Geist, ember accent, heat ramp = inactivity heat).
-  3D: hourglass (inactivity timer), guardian seals (vote), vesting orbit (heir), stars + ember dust.
+  3D: hourglass (inactivity timer), strongbox (owner: deposit, clock, check-in), lanterns and padlock (guardian vote), coin tube and tray (heir: vesting and claims), stars + ember dust; all share one studio (Studio.tsx) and materials (materials.tsx).
 - To do: redeploy the contract with `scripts/deploy.sh`; raise MIN_THRESHOLD / GRACE before mainnet;
   audit.
 
