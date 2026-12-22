@@ -8,7 +8,7 @@ import { useTx } from '@/hooks/useTx';
 import { useWallet } from '@/wallet/WalletProvider';
 import { Address, ConnectGate, Empty, ErrorState, Loading, OwnerLookup, PhaseChip, Stat } from '@/components/ui';
 import { SceneFrame } from '@/three/SceneFrame';
-import { VestingOrbit } from '@/three/VestingOrbit';
+import { HeirClaim } from '@/three/HeirClaim';
 
 const share = (part: bigint, whole: bigint) => (whole > 0n ? Number((part * 10_000n) / whole) / 10_000 : 0);
 const fee = (amount: bigint) => (amount * BigInt(PROTOCOL.PLATFORM_FEE_BPS)) / 10_000n;
@@ -77,10 +77,10 @@ function Inheritance({ owner, me }: { owner: string; me: string }) {
     <div className="role-view">
       <SceneFrame
         className="role-view__scene"
-        label={`Your inheritance: ${Math.round(vested * 100)}% vested, ${Math.round(claimed * 100)}% claimed`}
+        label={`Your inheritance as coins: ${Math.round(vested * 100)}% vested into the tube, ${Math.round(claimed * 100)}% claimed into your tray`}
         camera={{ position: [0, 0, 8], fov: 40 }}
       >
-        <VestingOrbit vested={vested} claimed={claimed} />
+        <HeirClaim vested={vested} claimed={claimed} flowing={dead && vested < 1} />
       </SceneFrame>
 
       <div className="role-view__body">

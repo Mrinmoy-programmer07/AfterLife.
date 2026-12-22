@@ -8,8 +8,9 @@ import { Wordmark } from '@/components/Logo';
 import { SceneFrame } from '@/three/SceneFrame';
 import { EmberDust, StarField } from '@/three/Atmosphere';
 import { Hourglass } from '@/three/Hourglass';
-import { GuardianSeals } from '@/three/GuardianSeals';
-import { VestingOrbit } from '@/three/VestingOrbit';
+import { OwnerVault } from '@/three/OwnerVault';
+import { GuardianVote } from '@/three/GuardianVote';
+import { HeirClaim } from '@/three/HeirClaim';
 
 const REPO = 'https://github.com/Mrinmoy-programmer07/AfterLife';
 const SOURCE = `${REPO}/blob/main/contracts/afterlife/src/lib.rs`;
@@ -89,26 +90,26 @@ const ROLES = [
     key: 'owner', tab: 'Owner', title: 'Deposit, name, check in',
     line: 'Fund the vault, list guardians and heirs, and prove life before the threshold runs out.',
     facts: [['Threshold', 'from 2 minutes on testnet'], ['Guardians', 'up to 10'], ['Heirs', 'up to 20, shares in basis points']],
-    label: 'Example hourglass with about 60% of the threshold left',
+    label: 'Example: XLM drops into a strongbox, the ticks round its dial light up as time passes, and a check-in turns the dial back to zero',
   },
   {
     key: 'guardian', tab: 'Guardian', title: 'Watch the clock, vote when it runs out',
     line: 'A guardian can confirm inactivity only after the threshold passes, and never touches the funds.',
     facts: [['Majority', '1 of 1, 2 of 3, 3 of 4'], ['A heartbeat', 'clears every vote'], ['Funds', 'out of reach']],
-    label: 'Example vote: three guardians, one has confirmed, two are needed',
+    label: 'Example: three guardian lanterns around a padlock; two light up and send a beam to the lock, and at the majority it opens'
   },
   {
     key: 'beneficiary', tab: 'Beneficiary', title: 'Claim what has vested',
     line: 'Linear shares vest ledger by ledger. Cliff shares pay out all at once when the term ends.',
     facts: [['Fee', '10% of each claim'], ['Revival', 'the owner can undo it within 120 ledgers'], ['Claims', 'as often as you like']],
-    label: 'Example orbit: 55% vested, 30% claimed',
+    label: 'Example: vested coins drop into a glass tube, then hop across to the heir when claimed'
   },
 ] as const;
 
 function RoleScene({ k }: { k: (typeof ROLES)[number]['key'] }) {
-  if (k === 'owner') return <Hourglass fill={0.6} heat={2} />;
-  if (k === 'guardian') return <GuardianSeals total={3} voted={1} required={2} />;
-  return <VestingOrbit vested={0.55} claimed={0.3} />;
+  if (k === 'owner') return <OwnerVault />;
+  if (k === 'guardian') return <GuardianVote demo total={3} voted={0} required={2} />;
+  return <HeirClaim demo vested={0} claimed={0} />;
 }
 
 function Roles() {

@@ -7,7 +7,7 @@ import { useTx } from '@/hooks/useTx';
 import { useWallet } from '@/wallet/WalletProvider';
 import { Address, ConnectGate, Empty, ErrorState, Loading, OwnerLookup, PhaseChip, Stat } from '@/components/ui';
 import { SceneFrame } from '@/three/SceneFrame';
-import { GuardianSeals } from '@/three/GuardianSeals';
+import { GuardianVote } from '@/three/GuardianVote';
 
 function Watch({ owner, me }: { owner: string; me: string }) {
   const vault = useVault(owner);
@@ -39,10 +39,10 @@ function Watch({ owner, me }: { owner: string; me: string }) {
     <div className="role-view">
       <SceneFrame
         className="role-view__scene"
-        label={`${guardians.length} guardians, ${votes.voters.length} have confirmed inactivity, ${votes.required} needed`}
+        label={`A padlock ringed by ${guardians.length} guardian lanterns: ${votes.voters.length} lit, ${votes.required} needed to open it`}
         camera={{ position: [0, 0, 8], fov: 40 }}
       >
-        <GuardianSeals total={guardians.length} voted={votes.voters.length} required={votes.required} />
+        <GuardianVote total={guardians.length} voted={votes.voters.length} required={votes.required} />
       </SceneFrame>
 
       <div className="role-view__body">
