@@ -6,6 +6,7 @@ import { SectionDots } from './SectionDots';
 import { Seams } from './Seams';
 import { useScrollMotion } from '../motion/useScrollMotion';
 import { useReveals } from '../motion/useReveals';
+import { useAnchorScroll } from '../motion/useAnchorScroll';
 import '@/styles/scroll/tokens.css';
 import '@/styles/scroll/base.css';
 import '@/styles/scroll/components.css';
@@ -33,6 +34,7 @@ export function ScrollPage({ current, className = '', sections, children }: Scro
   const ref = useRef<HTMLDivElement>(null);
   useScrollMotion(ref);
   useReveals(ref);
+  useAnchorScroll(ref);
   return (
     <div ref={ref} className={`scroll-page al-ground ${className}`} data-theme="scroll">
       <ArtDefs />

@@ -12,6 +12,8 @@ body:has([data-theme="scroll"]) { background-color: var(--persimmon); }
 /* :where keeps this at the weight of a plain h1, so every component class still sets its own face */
 :where([data-theme="scroll"] :is(h1, h2, h3)) { max-width: none; letter-spacing: normal; font-family: var(--font-mincho); }
 [data-theme="scroll"] :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* a section reached by its link takes focus so the keyboard carries on from it, without a ring round the whole scene */
+[data-theme="scroll"] [id][tabindex="-1"]:focus { outline: none; }
 [data-theme="scroll"] ::selection { background: var(--sumi); color: var(--washi); }
 
 /* orange paper with a fine grain */
