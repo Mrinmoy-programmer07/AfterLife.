@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { Loading } from './components/ui';
 import { SakuraTransition } from './design/motion/SakuraTransition';
+import { Opening } from './design/motion/Opening';
 import { useSmoothScroll } from './design/motion/smooth';
 
 // each page's code loads when it is first visited; the page transition fetches it while the
@@ -47,6 +48,7 @@ export default function App() {
           </Suspense>
         )}
       </SakuraTransition>
+      <Opening preload={PAGES['/']} />
       <Toaster
         position="bottom-right"
         toastOptions={{ className: 'toast', duration: 5_000 }}

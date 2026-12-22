@@ -52,7 +52,7 @@ function Hero() {
         <SakuraBranch corner="tr" seed={12} bloom={0.55} className="hero__branch hero__branch--tr" />
         <SakuraBranch corner="tr" seed={19} bloom={0.5} className="hero__branch hero__branch--right" />
         <SakuraBranch corner="bl" seed={4} bloom={0.6} className="hero__branch hero__branch--bl" />
-        <PetalField count={18} seed={8} />
+        <PetalField count={26} seed={8} />
         <InkEdge className="hero__edge" seed={5} />
       </div>
 
@@ -92,7 +92,7 @@ function About() {
         <BellScene />
         <Birds x={44} y={12} />
       </Backdrop>
-      <PetalField count={10} seed={21} />
+      <PetalField count={14} seed={21} />
       <div className="al-wrap home-words">
         <ChapterHeading
           id="about-head" kanji="鐘" mark="The vault" title="Inheritance for XLM, kept by a clock"
@@ -169,7 +169,7 @@ function Roles() {
         <div className="home-roles__who home-roles__who--guardian" data-on={who === 'guardian' || undefined} data-depth="near" data-step><Character pose="guardian-kneel" decorative /></div>
         <div className="home-roles__hill" data-depth="near"><Hill crown={0.45} /></div>
         <SakuraBranch corner="tr" seed={27} bloom={0.42} className="home-roles__branch" />
-        <PetalField count={14} seed={33} />
+        <PetalField count={18} seed={33} />
       </div>
       <div className="al-wrap home-roles__words">
         <ChapterHeading

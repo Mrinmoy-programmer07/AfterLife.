@@ -48,7 +48,7 @@ function Opening() {
         <div className="ab-open__tree" data-depth="mid"><SakuraTree seed={14} /></div>
         <div className="ab-open__owner" data-depth="near" data-step><Character pose="owner-stand" priority decorative /></div>
         <div className="ab-open__hill" data-depth="near"><Hill crown={0.45} /></div>
-        <PetalField count={16} seed={21} />
+        <PetalField count={22} seed={21} />
       </div>
       <div className="ab-open__words">
         <p className="ab-open__mark">The story of AfterLife <span lang="ja">物語</span></p>

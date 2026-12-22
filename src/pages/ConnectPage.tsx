@@ -81,7 +81,7 @@ function Hero() {
             <div className="cn-hero__owner"><Character pose="owner-stand" priority /></div>
           </div>
         </div>
-        <PetalField count={16} seed={83} />
+        <PetalField count={22} seed={83} />
       </div>
       <div className="cn-hero__fade" aria-hidden="true" />
       <div className="cn-hero__words">

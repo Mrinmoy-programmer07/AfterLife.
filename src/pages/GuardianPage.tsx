@@ -54,7 +54,7 @@ function Hero() {
         <div className="gd-hero__hill" data-depth="near" aria-hidden="true"><Hill crown={0.4} /></div>
         <SakuraBranch corner="tl" seed={17} bloom={0.36} className="gd-hero__branch gd-hero__branch--tl" />
         <SakuraBranch corner="tr" seed={23} bloom={0.34} className="gd-hero__branch gd-hero__branch--tr" />
-        <PetalField count={18} seed={41} />
+        <PetalField count={24} seed={41} />
       </div>
       <div className="gd-hero__words">
         <p className="gd-hero__mark">Chapter II</p>

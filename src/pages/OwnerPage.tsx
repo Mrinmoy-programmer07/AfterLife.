@@ -57,7 +57,7 @@ function Hero() {
         <div className="ow-hero__owner" data-depth="near" data-step><Character pose="owner-stand" priority /></div>
         <div className="ow-hero__hill" data-depth="near" aria-hidden="true"><Hill crown={0.45} /></div>
         <SakuraBranch corner="tr" seed={31} bloom={0.38} className="ow-hero__branch" />
-        <PetalField count={16} seed={13} />
+        <PetalField count={22} seed={13} />
       </div>
       <div className="ow-hero__words">
         <p className="ow-hero__mark">Chapter I</p>

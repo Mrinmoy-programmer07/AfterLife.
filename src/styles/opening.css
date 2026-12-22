@@ -1,0 +1,29 @@
+/*
+ * The opening scene (Opening.tsx): the dark, the blossom and the keyhole. It lies over the
+ * whole site before the page's own tokens arrive, so it carries its own colours: the picture
+ * scroll's ink, sakura and sun.
+ */
+.opening { position: fixed; inset: 0; z-index: 110; overflow: hidden; cursor: pointer; }
+.opening__view { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.opening__air { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.opening__petal { stroke: #fdb273; stroke-width: 0.3; }
+.opening__vein { fill: none; stroke: #e8854c; stroke-width: 0.28; stroke-linecap: round; opacity: 0.55; }
+.opening__shade { fill: #120502; }
+/* the side of a petal turned from the lamp: deeper, not greyer */
+.opening__dark { fill: #7a2408; }
+.opening__stamen { fill: #dc3c08; }
+/* the cut edge of the keyhole, catching the lamp */
+.opening__lip { fill: #ff9a63; }
+.opening__skip {
+  position: absolute; right: clamp(16px, 4vw, 48px); bottom: clamp(16px, 4vh, 40px); min-height: 44px; padding: 0 20px;
+  border: 1px solid rgba(247, 234, 216, 0.45); border-radius: 999px; background: #1e0903; color: #f7ead8; cursor: pointer;
+  font: 600 14px/1 "Shippori Mincho", Georgia, serif; letter-spacing: 0.06em;
+}
+.opening__skip:hover { border-color: #f7ead8; }
+.opening__skip:focus-visible { outline: 2px solid #f7ead8; outline-offset: 3px; }
+/* the way in is open: nothing left to skip, and the page takes the pointer */
+[data-opening="open"] .opening { pointer-events: none; }
+[data-opening="open"] .opening__skip { visibility: hidden; }
+
+/* the hero waits behind the dark with its entrance held at its first frame */
+[data-opening="shut"] .hero * { animation-play-state: paused !important; }

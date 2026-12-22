@@ -51,7 +51,7 @@ function Hero() {
         <div className="bf-hero__owner" data-depth="near" data-step><Character pose="owner-stand" priority /></div>
         <div className="bf-hero__heir" data-depth="near" data-step><Character pose="successor-kneel" priority /></div>
         <div className="bf-hero__hill" data-depth="near" aria-hidden="true"><Hill crown={0.55} /></div>
-        <PetalField count={22} seed={37} />
+        <PetalField count={27} seed={37} />
       </div>
       <div className="bf-hero__words">
         <p className="bf-hero__mark">Chapter III</p>
