@@ -1,5 +1,6 @@
 /*
- * Backdrops and the ambient life laid over them (Backdrop.tsx, Ambient.tsx).
+ * Backdrops and the small life laid over them (Backdrop.tsx, Ambient.tsx); the drawn scenes
+ * themselves are in paintings.css.
  *
  * The backdrop is a size container; its canvas keeps the painting's own ratio, covers the
  * container, and is cropped by --focus (0 keeps the left edge, 1 the right), so overlays
@@ -33,18 +34,6 @@
 
 .amb { position: absolute; pointer-events: none; }
 
-/* a breathing glow over a painted sun */
-.amb-glow { aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 213, 170, 0.5), rgba(248, 101, 6, 0.2) 55%, transparent); mix-blend-mode: screen; opacity: 0.55; }
-
-/* a bell's toll */
-.amb-toll { aspect-ratio: 1; translate: -50% -50%; }
-.amb-toll i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 213, 170, 0.7); opacity: 0; }
-
-/* mist */
-.amb-mist i { position: absolute; top: 0; width: 70%; height: 100%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 213, 170, 0.3), rgba(255, 213, 170, 0)); }
-.amb-mist i:first-child { left: 0; }
-.amb-mist i:last-child { left: 30%; top: 30%; opacity: 0.7; }
-
 /* birds */
 .amb-birds { width: 14%; aspect-ratio: 3 / 1; }
 .amb-bird { position: absolute; width: 16%; overflow: visible; left: calc(var(--i) * 26%); top: calc(var(--i) * 18% + (var(--i) - 1) * (var(--i) - 1) * 10%); }
@@ -53,31 +42,12 @@
 /* dust in a beam */
 .amb-motes i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--sakura); opacity: 0; box-shadow: 0 0 6px rgba(255, 213, 170, 0.8); }
 
-/* shafts of light */
-.amb-beams i { position: absolute; top: 0; bottom: 0; width: 16%; background: linear-gradient(rgba(255, 213, 170, 0), rgba(255, 213, 170, 0.28) 40%, rgba(255, 213, 170, 0)); transform: skewX(-24deg); mix-blend-mode: screen; opacity: 0.5; }
-.amb-beams i:nth-child(1) { left: 12%; }
-.amb-beams i:nth-child(2) { left: 44%; width: 10%; }
-.amb-beams i:nth-child(3) { left: 70%; width: 20%; }
-
 @media (prefers-reduced-motion: no-preference) {
-  .amb-glow { animation: amb-breathe 7s var(--ease-sway) infinite alternate; }
-  .amb-toll i { animation: amb-toll 7s var(--ease-out) infinite; }
-  .amb-toll i:nth-child(2) { animation-delay: 0.45s; }
-  .amb-toll i:nth-child(3) { animation-delay: 0.9s; }
-  .amb-mist i:first-child { animation: amb-drift 34s var(--ease-sway) infinite alternate; }
-  .amb-mist i:last-child { animation: amb-drift 26s var(--ease-sway) -9s infinite alternate-reverse; }
   .amb-birds { animation: amb-fly 46s linear infinite; }
   .amb-bird { animation: amb-flap 0.62s var(--ease-sway) calc(var(--i) * -0.21s) infinite alternate; transform-origin: 50% 70%; }
   .amb-motes i { animation: amb-mote var(--d) linear var(--delay) infinite; }
-  .amb-beams i { animation: amb-flicker 5.5s var(--ease-sway) infinite alternate; }
-  .amb-beams i:nth-child(2) { animation-delay: -2s; animation-duration: 4.2s; }
-  .amb-beams i:nth-child(3) { animation-delay: -3.4s; animation-duration: 6.4s; }
   .scene:not([data-inview]) :is(.amb, .amb *) { animation-play-state: paused; }
 }
-@keyframes amb-breathe { from { opacity: 0.35; scale: 0.96; } to { opacity: 0.8; scale: 1.05; } }
-@keyframes amb-toll { 0% { opacity: 0; scale: 0.2; } 3% { opacity: 0.9; } 42% { opacity: 0; scale: 1; } 100% { opacity: 0; scale: 1; } }
-@keyframes amb-drift { from { translate: -12% 0; } to { translate: 28% 0; } }
 @keyframes amb-fly { from { translate: 30% 8%; } to { translate: -260% -40%; } }
 @keyframes amb-flap { to { scale: 1 0.35; } }
 @keyframes amb-mote { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 0.85; } 80% { opacity: 0.6; } 100% { opacity: 0; translate: 18px -64px; } }
-@keyframes amb-flicker { from { opacity: 0.25; } to { opacity: 0.75; } }

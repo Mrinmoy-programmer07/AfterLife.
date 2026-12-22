@@ -3,7 +3,8 @@ import { config, explorerLink, isContractConfigured } from '@/config/network';
 import { shortAddress } from '@/lib/format';
 import { Sun, Mountains, Hill, Clouds, Pagoda, Shrine, InkEdge } from '@/design/scenery/Scenery';
 import { Backdrop } from '@/design/scenery/Backdrop';
-import { Birds, Beams, Glow, Mist, Motes, Toll } from '@/design/scenery/Ambient';
+import { Birds, Motes } from '@/design/scenery/Ambient';
+import { BellScene, SealScene, ToriiScene } from '@/design/scenery/Paintings';
 import { ChapterHeading } from '@/design/type/ChapterHeading';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
 import { PetalField } from '@/design/sakura/PetalField';
@@ -66,10 +67,6 @@ function Hero() {
           Some things are too valuable to disappear with time.<br />
           Protect what matters. Preserve what remains.
         </p>
-        <svg className="hero__rule" viewBox="0 0 290 12" aria-hidden="true">
-          <path d="M0 6H136M154 6H290" />
-          <path className="hero__rule-seal" d="M145 0.5L150.5 6L145 11.5L139.5 6Z" />
-        </svg>
       </div>
 
       <a className="hero__cue" href="#about">
@@ -105,11 +102,9 @@ function About() {
   return (
     <Scene id="about" className="home-about al-ink" label="about-head">
       <InkEdge className="home-about__edge" />
-      <Backdrop src="/art/plates/bell.webp" w={1536} h={864} focus={0.5} className="home-about__art">
-        <Glow x={62.5} y={25} size={30} />
-        <Toll x={79.8} y={60} size={34} />
-        <Mist x={36} y={56} w={40} h={16} />
-        <Birds x={50} y={14} />
+      <Backdrop w={1600} h={900} focus={0.6} className="home-about__art">
+        <BellScene />
+        <Birds x={44} y={12} />
       </Backdrop>
       <PetalField count={10} seed={21} />
       <div className="al-wrap home-words">
@@ -225,10 +220,10 @@ function Roles() {
 function Vow() {
   return (
     <Scene id="vow" className="home-vow al-ink" label="vow-head">
-      <Backdrop src="/art/plates/sealed.webp" w={1536} h={864} focus={1} className="home-vow__art">
-        <Glow x={69.5} y={24} size={20} />
-        <Beams x={44} y={66} w={56} h={34} />
-        <Motes x={60} y={14} w={26} h={56} seed={5} />
+      <Backdrop w={1600} h={900} focus={1} className="home-vow__art">
+        <SealScene />
+        <Birds x={60} y={22} />
+        <Motes x={56} y={20} w={30} h={56} seed={5} />
       </Backdrop>
       <PetalField count={8} seed={47} />
       <div className="al-wrap home-words">
@@ -310,10 +305,9 @@ const NEEDS: { dt: string; dd: ReactNode }[] = [
 function Needs() {
   return (
     <Scene id="needs" className="home-needs" label="needs-head">
-      <Backdrop src="/art/plates/torii.webp" w={1536} h={864} focus={0.5} className="home-needs__art">
-        <Glow x={74.4} y={11} size={28} />
-        <Birds x={34} y={22} count={4} />
-        <Mist x={0} y={72} w={44} h={18} />
+      <Backdrop w={1600} h={900} focus={0.62} className="home-needs__art">
+        <ToriiScene />
+        <Birds x={50} y={20} count={4} />
       </Backdrop>
       <PetalField count={14} seed={59} />
       <div className="al-wrap home-words">

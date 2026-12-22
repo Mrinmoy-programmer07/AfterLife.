@@ -1,0 +1,131 @@
+/*
+ * The vector paintings (Paintings.tsx): their inks, and the small life in them.
+ *
+ * Each painting is one 1600 x 900 drawing; animated parts turn about a point given inline in
+ * the drawing's own units (transform-box: view-box). Everything loops slowly, pauses when its
+ * scene is off screen, and stands still under reduced motion.
+ */
+
+.ptg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ptg [style*="transform-origin"] { transform-box: view-box; }
+
+/* land and air */
+.ptg-far { fill: var(--ember); opacity: 0.72; }
+.ptg-haze { fill: var(--haze); opacity: 0.6; }
+.ptg-mid { fill: var(--temple); }
+.ptg-near { fill: var(--sumi); }
+.ptg-pines { fill: var(--sumi-2); }
+.ptg-silhouette { fill: var(--sumi); }
+.ptg-mist { fill: var(--haze); opacity: 0.34; }
+.ptg-bloom-mass circle { fill: var(--sakura); opacity: 0.34; }
+
+/* timber, stone, bronze */
+.ptg-wood { fill: var(--sumi); }
+.ptg-wood-far { fill: var(--temple); }
+.ptg-roof-under { fill: var(--temple); }
+.ptg-lit { fill: var(--ember); opacity: 0.85; }
+.ptg-tiles { fill: none; stroke: var(--temple); stroke-width: 2; opacity: 0.7; }
+.ptg-stone { fill: var(--temple); }
+.ptg-stone-lit { fill: var(--ember); }
+.ptg-joints { fill: none; stroke: var(--sumi); stroke-width: 2; opacity: 0.55; }
+.ptg-bell-loop { fill: none; stroke: var(--sumi); stroke-width: 9; stroke-linecap: round; }
+.ptg-bell-line { fill: none; stroke: var(--ember); stroke-width: 2.5; opacity: 0.6; }
+.ptg-bell-rim { fill: none; stroke: var(--ember); stroke-width: 3; opacity: 0.5; }
+.ptg-stud { fill: var(--ember); opacity: 0.8; }
+.ptg-rope { fill: none; stroke: var(--sakura-shade); stroke-width: 2.5; opacity: 0.8; }
+.ptg-log { fill: var(--sumi-2); }
+.ptg-ring { fill: none; stroke: var(--sakura); stroke-width: 3; opacity: 0; }
+
+/* the hall */
+.ptg-boards, .ptg-planks { fill: none; stroke: var(--sumi-2); stroke-width: 2; }
+.ptg-planks { stroke: var(--sumi); opacity: 0.7; }
+.ptg-paper { fill: var(--sakura-shade); opacity: 0.32; }
+.ptg-lattice { fill: none; stroke: var(--sumi); stroke-width: 4; }
+.ptg-spill { mix-blend-mode: screen; }
+.ptg-beams path { fill: var(--sakura); opacity: 0.16; mix-blend-mode: screen; }
+.ptg-cloth { fill: var(--sumi-2); }
+.ptg-mon { fill: none; stroke: var(--ember); stroke-width: 3; }
+.ptg-cord { fill: none; stroke: var(--sumi); stroke-width: 3; }
+.ptg-lantern-body { fill: var(--persimmon); }
+.ptg-lantern-ribs { fill: none; stroke: var(--sun-deep); stroke-width: 2; opacity: 0.7; }
+.ptg-rim { fill: none; stroke: var(--sakura); stroke-width: 2.5; opacity: 0.65; }
+.ptg-iron { fill: var(--sumi-2); stroke: var(--ember); stroke-width: 1.5; stroke-opacity: 0.6; }
+.ptg-ring-iron { fill: none; stroke: var(--ember); stroke-width: 3; }
+.ptg-rope-twist { fill: none; stroke: var(--sakura-shade); stroke-width: 18; stroke-linecap: round; }
+.ptg-rope-twist--light { stroke: var(--ember); stroke-dasharray: 4 8; opacity: 0.7; }
+.ptg-knot { fill: var(--sakura-shade); stroke: var(--ember); stroke-width: 3; }
+.ptg-paper-strip { fill: var(--washi); stroke: var(--edge); stroke-width: 1; }
+.ptg-guardian { fill: var(--sumi); }
+.ptg-glint { fill: var(--washi); opacity: 0; }
+
+/* the stairway */
+.ptg-stair { fill: var(--edge); }
+.ptg-steps { fill: none; stroke: var(--sumi); stroke-width: 1.6; opacity: 0.55; }
+.ptg-gate { fill: var(--sun-deep); stroke: var(--sumi); stroke-width: 2; }
+.ptg-lamp-flame { fill: var(--washi); }
+.ptg-lamp { opacity: 0.35; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ptg-glow { animation: ptg-breathe 7s var(--ease-sway) infinite alternate; }
+  .ptg-drift { animation: ptg-drift 32s var(--ease-sway) infinite alternate; }
+  .ptg-drift--slow { animation-duration: 44s; animation-delay: -12s; }
+  .ptg-sway { animation: ptg-sway 9s var(--ease-sway) infinite alternate; }
+  .ptg-sway--late { animation-delay: -4s; animation-duration: 11s; }
+
+  /* the bell: the log swings in, the bell answers, the toll spreads (one seven-second stroke) */
+  .ptg-striker { animation: ptg-strike 7s var(--ease-sway) infinite; }
+  .ptg-bell { animation: ptg-ring 7s linear infinite; }
+  .ptg-ring { animation: ptg-toll 7s var(--ease-out) calc(var(--i) * 0.35s) infinite; }
+
+  .ptg-shide { animation: ptg-flutter 2.6s var(--ease-sway) calc(var(--i) * -0.7s) infinite alternate; }
+  .ptg-curtain { animation: ptg-billow 8s var(--ease-sway) infinite alternate; }
+  .ptg-lantern { animation: ptg-swing 6s var(--ease-sway) infinite alternate; }
+  .ptg-beams path { animation: ptg-flicker 5s var(--ease-sway) infinite alternate; }
+  .ptg-beams path:nth-child(2) { animation-duration: 4s; animation-delay: -2s; }
+  .ptg-beams path:nth-child(3) { animation-duration: 6s; animation-delay: -3s; }
+  .ptg-shine { animation: ptg-shimmer 3.4s var(--ease-sway) infinite alternate; }
+  .ptg-glint { animation: ptg-glint 9s linear 2s infinite; }
+
+  /* the lamps light one by one up the mountain, then all fade together */
+  .ptg-lamp { animation: ptg-lamp 9s var(--ease-out) calc(var(--i) * 0.4s) infinite; }
+
+  .scene:not([data-inview]) .ptg * { animation-play-state: paused; }
+}
+
+/* under reduced motion: the lamps lit, everything else still */
+@media (prefers-reduced-motion: reduce) {
+  .ptg-lamp { opacity: 1; }
+}
+
+@keyframes ptg-breathe { from { opacity: 0.55; scale: 0.94; } to { opacity: 1; scale: 1.06; } }
+@keyframes ptg-drift { from { translate: -70px 0; } to { translate: 110px 0; } }
+@keyframes ptg-sway { from { rotate: -0.8deg; } to { rotate: 1.2deg; } }
+@keyframes ptg-strike {
+  0% { rotate: 11deg; }
+  6% { rotate: 0deg; animation-timing-function: var(--ease-out); }
+  12% { rotate: 4deg; }
+  20% { rotate: 1.5deg; }
+  62% { rotate: 1.5deg; animation-timing-function: var(--ease-sway); }
+  100% { rotate: 11deg; }
+}
+@keyframes ptg-ring {
+  0%, 6% { rotate: 0deg; }
+  10% { rotate: -1.6deg; }
+  17% { rotate: 1.1deg; }
+  25% { rotate: -0.6deg; }
+  33% { rotate: 0.3deg; }
+  42%, 100% { rotate: 0deg; }
+}
+@keyframes ptg-toll {
+  0%, 6% { opacity: 0; scale: 0.3; }
+  8% { opacity: 0.75; }
+  46% { opacity: 0; scale: 1; }
+  100% { opacity: 0; scale: 1; }
+}
+@keyframes ptg-flutter { from { rotate: -5deg; } to { rotate: 6deg; } }
+@keyframes ptg-billow { from { transform: skewX(-0.6deg); } to { transform: skewX(0.8deg); } }
+@keyframes ptg-swing { from { rotate: -2.4deg; } to { rotate: 2.4deg; } }
+@keyframes ptg-flicker { from { opacity: 0.08; } to { opacity: 0.24; } }
+@keyframes ptg-shimmer { from { opacity: 0.55; scale: 0.92 1; } to { opacity: 1; scale: 1.08 1; } }
+@keyframes ptg-glint { 0%, 88% { opacity: 0; translate: 0 40px; } 92% { opacity: 0.9; } 100% { opacity: 0; translate: 0 -40px; } }
+@keyframes ptg-lamp { 0% { opacity: 0.25; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0.25; } }

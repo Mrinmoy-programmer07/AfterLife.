@@ -55,21 +55,14 @@
   .hero__branch--tr { width: calc(var(--u) * 42); }
 }
 
-/* the words, on a darker patch of the painting so they read */
+/* the words: a small note in the corner, on the dark ground beneath the branch, clear of the owner and the wordmark */
 .hero__copy {
-  position: absolute; z-index: 6; left: max(var(--gutter), calc(50% - var(--u) * 70)); bottom: calc(var(--u) * 26);
-  width: min(calc(var(--u) * 48), 92vw); color: var(--washi);
+  position: absolute; z-index: 6; right: calc(var(--u) * 6); bottom: calc(var(--u) * 5.5);
+  width: min(calc(var(--u) * 46), 40vw); color: var(--washi); text-align: right;
+  text-shadow: 0 1px 10px var(--sumi), 0 0 2px var(--sumi);
 }
-/* a blurred patch, solid under every letter: washi reads 6:1 on it */
-.hero__copy::before {
-  content: ""; position: absolute; z-index: -1; inset: calc(var(--u) * -3.5) calc(var(--u) * -9) calc(var(--u) * -4) calc(var(--u) * -5);
-  border-radius: 40%; background: var(--dusk); filter: blur(calc(var(--u) * 3));
-}
-.hero__tag { margin: 0 0 var(--space-4); max-width: 13em; font: 500 clamp(28px, calc(var(--u) * 4.4), 46px)/1.15 var(--font-mincho); text-wrap: balance; }
-.hero__body { margin: 0 0 var(--space-6); font: 400 clamp(15px, calc(var(--u) * 1.9), 19px)/1.6 var(--font-mincho); }
-.hero__rule { display: block; width: calc(var(--u) * 32); max-width: 100%; height: auto; overflow: visible; }
-.hero__rule path { fill: none; stroke: var(--washi); stroke-width: 1; }
-.hero__rule .hero__rule-seal { fill: var(--ember); }
+.hero__tag { margin: 0 0 var(--space-1); font: 600 clamp(16px, calc(var(--u) * 2.3), 22px)/1.25 var(--font-mincho); }
+.hero__body { margin: 0; font: 400 clamp(12px, calc(var(--u) * 1.45), 14px)/1.5 var(--font-mincho); }
 
 /* scroll cue, on the hill */
 .hero__cue {
@@ -113,9 +106,7 @@
   .hero__branch--right { width: calc(var(--u) * 24); bottom: calc(var(--u) * 10); }
   .hero__branch--bl { width: calc(var(--u) * 22); }
   .hero__edge { display: block; position: absolute; z-index: 4; left: 0; right: 0; bottom: -1px; height: calc(var(--u) * 5); }
-  .hero__copy { position: relative; left: auto; bottom: auto; width: auto; padding: var(--space-6) var(--gutter) var(--space-4); background: var(--sumi); }
-  .hero__copy::before { display: none; }
-  .hero__rule { width: 240px; }
+  .hero__copy { position: relative; right: auto; bottom: auto; width: auto; padding: var(--space-6) var(--gutter) var(--space-4); background: var(--sumi); color: var(--washi); text-align: left; }
   .hero__cue { position: relative; left: auto; bottom: auto; transform: none; justify-items: start; padding: var(--space-6) var(--gutter) var(--space-12); background: var(--sumi); }
   .hero__cue-ring { display: none; }
 }

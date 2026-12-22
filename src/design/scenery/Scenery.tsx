@@ -21,7 +21,7 @@ export function Sun({ className = '', ring = true }: { className?: string; ring?
 }
 
 /** One upturned roof: concave slopes from the ridge down to lifted eave tips. */
-function roof(cx: number, y: number, half: number, h: number) {
+export function roof(cx: number, y: number, half: number, h: number) {
   const lift = h * 0.42;
   return `M${f(cx - half)} ${f(y - lift)}Q${f(cx - half * 0.58)} ${f(y - h * 0.18)} ${f(cx - half * 0.24)} ${f(y - h)}`
     + `L${f(cx + half * 0.24)} ${f(y - h)}Q${f(cx + half * 0.58)} ${f(y - h * 0.18)} ${f(cx + half)} ${f(y - lift)}`
@@ -115,7 +115,7 @@ export function Lantern({ className = '', lit = false }: { className?: string; l
 }
 
 /** A ridge line: a few peaks plus seeded jitter, closed to the bottom edge. */
-function ridge(seed: number, w: number, h: number, peaks: [number, number, number][]) {
+export function ridge(seed: number, w: number, h: number, peaks: [number, number, number][]) {
   const r = seeded(seed);
   let d = `M0 ${h}`;
   for (let x = 0; x <= w; x += 8) {
