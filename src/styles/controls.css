@@ -2,6 +2,8 @@
  * controls shared by the landing page and the app screens · kiln: ember
  * axes: dark/high-contrast-serif/warm · posture: full-palette · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, dense owner screen; one primary per screen (Prove life), everything else quiet */
+/* Hallmark · waive 24b · one nudge, margin-top -13px centres the 28px range thumb on its 2px ramp track · the kiln range control needs its thumb on the track */
+/* Hallmark · dismissed F7 · .seg is the segmented control's own track and .ramp is a 6px heat key bar, neither is a box or media */
 @import url("./tokens.css");
 @import url("./base.css");
 
