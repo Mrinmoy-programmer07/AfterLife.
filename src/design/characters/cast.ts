@@ -25,6 +25,14 @@ export const CAST = {
     alt: 'A guardian in dark lamellar armour and a crescent-horned helmet, kneeling with his katana planted point-down before him, head bowed',
     axis: 0.22,
   },
+  /** The heir: generated in the style of the Beneficiary chapter, cut from a flat ground. Not the owner. */
+  'heir-receive': {
+    src: '/art/characters/heir-receive.webp',
+    w: 578,
+    h: 1508,
+    alt: 'The heir: a young man with a topknot in a dark hooded travelling robe, head bowed, holding out both open hands to receive what is left to him',
+    axis: 0.56,
+  },
 } as const;
 
 export type Pose = keyof typeof CAST;
