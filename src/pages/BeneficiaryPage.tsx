@@ -45,7 +45,7 @@ function Claim({ owner, info }: { owner: string; info: ClaimInfo }) {
           type="button" className="btn btn--primary" disabled={info.claimable <= 0n || busy !== null} aria-busy={busy === 'Claim'}
           onClick={() => void run('Claim', (c) => actions.claim(c, owner))}
         >
-          Claim {formatXlm(info.claimable - cut)} XLM
+          Claim {formatXlm(info.claimable - cut, 7)} XLM
         </button>
       </div>
     </div>
@@ -60,11 +60,11 @@ function Inheritance({ owner, me }: { owner: string; me: string }) {
   if (vault.loading) return <Loading rows={3} label="Loading the owner's vault" />;
   if (vault.error) return <ErrorState error={vault.error} onRetry={vault.refetch} />;
   if (!vault.registered || !vault.protocol) {
-    return <Empty title="No vault at this address."><p>Check the address with whoever told you about it. It is the owner&rsquo;s wallet address.</p></Empty>;
+    return <Empty title="No vault at this address"><p>Check the address with whoever told you about it. It is the owner&rsquo;s wallet address.</p></Empty>;
   }
   const mine = vault.beneficiaries.find((b) => b.wallet === me);
   if (!mine) {
-    return <Empty title="Your wallet is not an heir of this vault."><p>Connect the wallet the owner listed, or check the owner&rsquo;s address.</p></Empty>;
+    return <Empty title="Your wallet is not an heir of this vault"><p>Connect the wallet the owner listed, or check the owner&rsquo;s address.</p></Empty>;
   }
   if (!vault.reading) return <Loading rows={2} label="Reading the ledger" />;
 
@@ -86,10 +86,10 @@ function Inheritance({ owner, me }: { owner: string; me: string }) {
       <div className="role-view__body">
         <div className="role-view__head">
           <PhaseChip reading={vault.reading} />
-          <h1>{mine.name}, your share of <Address value={owner} /></h1>
+          <h1>Your share of <Address value={owner} /></h1>
         </div>
         <p className="role-view__why">
-          {bpsToPercent(mine.allocationBps)} of the vault, which {vestingWords(mine)}.
+          Listed as {mine.name}: {bpsToPercent(mine.allocationBps)} of the vault, which {vestingWords(mine)}.
         </p>
 
         {!dead && (

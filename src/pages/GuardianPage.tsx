@@ -16,7 +16,7 @@ function Watch({ owner, me }: { owner: string; me: string }) {
   if (vault.loading) return <Loading rows={3} label="Loading the owner's vault" />;
   if (vault.error) return <ErrorState error={vault.error} onRetry={vault.refetch} />;
   if (!vault.registered || !vault.protocol) {
-    return <Empty title="No vault at this address."><p>Check the address with the owner. It is their wallet address.</p></Empty>;
+    return <Empty title="No vault at this address"><p>Check the address with the owner. It is their wallet address.</p></Empty>;
   }
   if (!vault.reading) return <Loading rows={2} label="Reading the ledger" />;
 
