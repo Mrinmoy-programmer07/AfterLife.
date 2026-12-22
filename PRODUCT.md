@@ -55,4 +55,4 @@ Name: AfterLife. The logo is a cherry blossom with a keyhole at its heart. The t
 
 ## Accessibility & Inclusion
 
-Target WCAG 2.1 AA: contrast, full keyboard use, screen-reader labels (including on the 3D scenes), and a reduced-motion mode that keeps every 3D scene still.
+Target WCAG 2.1 AA: contrast, full keyboard use, screen-reader labels, and a reduced-motion mode that keeps every painted scene still.

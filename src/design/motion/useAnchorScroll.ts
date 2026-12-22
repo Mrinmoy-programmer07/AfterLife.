@@ -4,7 +4,7 @@ import { glideTo } from './smooth';
 
 /**
  * A link to a part further along the scroll travels there instead of jumping. One listener
- * on the page serves every such link (the hero's call, the section dots, the scroll cue), so
+ * on the page serves every such link (the hero's call, the section dots), so
  * a new one needs nothing of its own.
  *
  * The address keeps the section's name, and focus moves to the section when it arrives so

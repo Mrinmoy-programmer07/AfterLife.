@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { seeded } from '../seeded';
 import { woodPicture } from './blossom';
 
-export type Pt = [number, number];
+type Pt = [number, number];
 export interface Bloom { x: number; y: number; rot: number; s: number; bud: boolean }
 
 /** A limb as one filled outline: a centre line offset both ways by its tapering width. */
@@ -23,7 +23,7 @@ function taper(pts: Pt[], ws: number[]): string {
   return `M${ring.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
 }
 
-export interface LimbStart { start: Pt; angle: number; length: number; width: number; depth: number }
+interface LimbStart { start: Pt; angle: number; length: number; width: number; depth: number }
 
 /**
  * Grows cherry wood from one or more starting limbs: forks, twigs, then flowers near the ends.

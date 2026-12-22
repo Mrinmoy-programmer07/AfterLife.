@@ -28,9 +28,6 @@ target/
 .DS_Store
 *.sw?
 
-# Hallmark render output
-.hallmark/shots/
-
 # Internal documents
 afterlife_v2_prd.pdf
 
