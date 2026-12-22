@@ -1,0 +1,84 @@
+/*
+ * The app's shared workflow controls (src/components/ui.tsx and VaultTimer), dressed for the
+ * picture scroll. The markup and behaviour stay theirs; only their look changes, and only
+ * inside a scroll page, so the app screens keep their own theme.
+ */
+
+/* ---------- fields ---------- */
+[data-theme="scroll"] .field { display: grid; gap: var(--space-2); min-width: 0; }
+[data-theme="scroll"] .field > label { font: 600 16px/1.4 var(--font-mincho); color: var(--sumi); }
+[data-theme="scroll"] .input {
+  width: 100%; min-height: 52px; padding: 0 var(--space-4);
+  border: 2px solid var(--sumi); border-radius: var(--radius-field);
+  background: var(--washi); color: var(--sumi); font: 500 16px/1 var(--font-gothic);
+  outline: 2px solid transparent; outline-offset: 2px;
+  transition: border-color var(--dur-press) var(--ease-out);
+}
+[data-theme="scroll"] .input--mono { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+[data-theme="scroll"] .input::placeholder { color: var(--edge); }
+[data-theme="scroll"] .input:hover { border-color: var(--temple); }
+[data-theme="scroll"] .input:focus-visible { outline-color: var(--focus); }
+[data-theme="scroll"] .input[aria-invalid="true"] { border-color: var(--state-urgent); }
+[data-theme="scroll"] .help { min-height: 1lh; margin: 0; font: 400 15px/1.5 var(--font-gothic); color: var(--sumi-2); }
+[data-theme="scroll"] .help[data-tone="error"] { color: var(--state-urgent); font-weight: 500; }
+
+/* the owner lookup: the field and its button on one line */
+[data-theme="scroll"] .lookup { max-width: none; }
+[data-theme="scroll"] .lookup__row { display: flex; gap: var(--space-3); }
+[data-theme="scroll"] .lookup__row .input { flex: 1; min-width: 0; }
+
+/* the app's plain button, as an ink outline */
+[data-theme="scroll"] .btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 var(--space-6);
+  border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--sumi);
+  box-shadow: inset 0 0 0 2px var(--sumi); cursor: pointer; white-space: nowrap;
+  font: 700 14px/1 var(--font-gothic); letter-spacing: 0.06em; text-transform: uppercase;
+  transition: background-color var(--dur-press) var(--ease-out), color var(--dur-press) var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+[data-theme="scroll"] .btn:hover { background: var(--sumi); color: var(--washi); }
+[data-theme="scroll"] .btn:active { transform: scale(0.98); }
+[data-theme="scroll"] .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+[data-theme="scroll"] .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+[data-theme="scroll"] .btn--sm::after { content: none; }
+
+/* ---------- states ---------- */
+[data-theme="scroll"] .state { display: grid; justify-items: start; gap: var(--space-2); padding: var(--space-6) 0; border: 0; border-top: 2px solid var(--sumi); border-radius: 0; color: var(--sumi-2); font: 400 16px/1.6 var(--font-gothic); }
+[data-theme="scroll"] .state p { margin: 0; max-width: 52ch; }
+[data-theme="scroll"] .state strong { font: 600 20px/1.3 var(--font-mincho); color: var(--sumi); }
+[data-theme="scroll"] .state--error { border-top-color: var(--state-urgent); }
+[data-theme="scroll"] .loading { display: grid; gap: var(--space-3); padding-top: var(--space-6); }
+[data-theme="scroll"] .skeleton { height: 48px; border-radius: var(--radius-field); background: var(--washi-2); }
+[data-theme="scroll"] .loading .skeleton:first-child { height: 140px; }
+
+/* ---------- figures ---------- */
+[data-theme="scroll"] .address { color: inherit; font-family: var(--font-gothic); font-weight: 500; font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+[data-theme="scroll"] .address:hover { text-decoration-thickness: 2px; }
+[data-theme="scroll"] .mono { font-size: inherit; font-family: var(--font-gothic); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+[data-theme="scroll"] .figure { font-family: var(--font-mincho); font-weight: 600; letter-spacing: 0; font-variant-numeric: lining-nums tabular-nums; line-height: 1; }
+[data-theme="scroll"] .muted { color: var(--sumi-2); }
+
+[data-theme="scroll"] .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); margin: 0; border-block: 1px solid var(--rule); }
+[data-theme="scroll"] .stat { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4) var(--space-6); border-left: 1px solid var(--rule); }
+[data-theme="scroll"] .stat:first-child { padding-left: 0; border-left: 0; }
+[data-theme="scroll"] .stat dt { font: 500 14px/1.3 var(--font-gothic); color: var(--sumi-2); white-space: nowrap; }
+[data-theme="scroll"] .stat dd { margin: 0; }
+[data-theme="scroll"] .stat .figure { font-size: 28px; color: var(--sumi); }
+[data-theme="scroll"] .stat .figure small { font: 500 15px/1 var(--font-gothic); color: var(--sumi-2); }
+
+[data-theme="scroll"] .meter { position: relative; height: 8px; border-radius: var(--radius-pill); background: var(--washi-2); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
+[data-theme="scroll"] .meter > span { position: absolute; inset: 0; transform-origin: left; background: var(--sun); transition: transform 600ms var(--ease-out); }
+
+/* ---------- the vault timer ---------- */
+[data-theme="scroll"] .timer { display: grid; gap: var(--space-2); }
+[data-theme="scroll"] .timer__label { margin: 0; font: 600 16px/1.4 var(--font-mincho); color: var(--sumi); }
+[data-theme="scroll"] .timer__digits { display: flex; flex-wrap: wrap; gap: var(--space-6); margin: 0; }
+[data-theme="scroll"] .timer__cell { display: grid; gap: var(--space-1); }
+[data-theme="scroll"] .timer__num { font-size: clamp(40px, 4vw, 56px); color: var(--sumi); }
+[data-theme="scroll"] .timer[data-mode="open"] .timer__num, [data-theme="scroll"] .timer[data-mode="grace"] .timer__num { color: var(--sun-deep); }
+[data-theme="scroll"] .timer__unit { font: 500 13px/1 var(--font-gothic); color: var(--sumi-2); }
+[data-theme="scroll"] .timer__note { margin: 0; max-width: 48ch; font: 400 14px/1.55 var(--font-gothic); color: var(--sumi-2); }
+
+@media (max-width: 600px) {
+  [data-theme="scroll"] .lookup__row { flex-direction: column; }
+  [data-theme="scroll"] .stat { padding-inline: var(--space-4); }
+}

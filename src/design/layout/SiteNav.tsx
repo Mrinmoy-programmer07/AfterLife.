@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useWallet } from '@/wallet/WalletProvider';
 import { shortAddress } from '@/lib/format';
 import { Wordmark } from '../brand/Wordmark';
@@ -24,8 +24,11 @@ function Stroke() {
 
 function PlaceLink({ p, current, onGo }: { p: (typeof PLACES)[number]; current: Place; onGo?: () => void }) {
   const here = p.key === current;
+  // a guardian and a beneficiary look at the same owner's vault: keep ?owner= between them
+  const owner = new URLSearchParams(useLocation().search).get('owner');
+  const to = owner && (p.key === 'guardian' || p.key === 'beneficiary') ? `${p.to}?owner=${encodeURIComponent(owner)}` : p.to;
   const common = { className: 'al-nav__link', 'aria-current': here ? ('page' as const) : undefined, onClick: onGo };
-  return <Link to={p.to} {...common}>{p.label}{here && <Stroke />}</Link>;
+  return <Link to={to} {...common}>{p.label}{here && <Stroke />}</Link>;
 }
 
 /** Connect opens the wallet picker; once connected it shows the address and leads to the vault. */
