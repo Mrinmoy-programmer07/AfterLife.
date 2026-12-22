@@ -22,7 +22,7 @@
 /* he stands at the axis, cape streaming toward the pagoda */
 .ow-hero__owner { position: absolute; z-index: 2; left: var(--axis); bottom: calc(var(--u) * 8.5); height: calc(var(--u) * 76); transform: translateX(-38%); }
 .ow-hero__hill { position: absolute; z-index: 3; left: calc(var(--axis) - var(--u) * 48); right: calc(var(--u) * -14); bottom: 0; height: calc(var(--u) * 12); }
-.ow-hero__branch { z-index: 5; width: calc(var(--u) * 42); top: calc(var(--u) * 8); }
+.ow-hero__branch { z-index: 5; width: calc(var(--u) * 42); top: max(calc(var(--u) * 9), var(--bar)); }
 
 .ow-hero__words { position: relative; z-index: 6; width: min(40%, 560px); margin-left: max(var(--gutter), calc(50% - 680px)); padding-block: 120px var(--space-16); }
 .ow-hero__mark { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4); font: 600 13px/1 var(--font-mincho); letter-spacing: 0.22em; text-transform: uppercase; }

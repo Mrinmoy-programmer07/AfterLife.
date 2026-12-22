@@ -1,13 +1,26 @@
-/** The mark: an hourglass with a keyhole in its lower bulb, inside an orbit. */
-export function LogoMark({ size = 28 }: { size?: number }) {
+import { DISC, FLOWER_AT, KEYHOLE, KEYHOLE_AT, PETAL, RING, STAMEN, TURNS } from '@/design/brand/mark';
+
+/**
+ * The mark: a cherry blossom on an ink disc with a keyhole at its heart, inside one brushed
+ * ring like the one round the hero's sun. Colours come from .logo-mark in components.css.
+ * public/logo.svg is the same flower without the ring and stamens, for the browser tab.
+ */
+export function LogoMark({ size = 60 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true" className="logo-mark">
-      <g stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        <ellipse cx="32" cy="32" rx="25" ry="9" transform="rotate(-24 32 32)" />
-        <path d="M21 12h22M21 52h22M23 12c0 10 9 13 9 20s-9 10-9 20M41 12c0 10-9 13-9 20s9 10 9 20" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="logo-mark">
+      <path className="logo-mark__ink" d={RING} />
+      <path className="logo-mark__ink" d={DISC} />
+      <g transform={FLOWER_AT}>
+        {TURNS.map((r) => (
+          <g key={r} transform={`rotate(${r})`}>
+            <path className="logo-mark__petal" d={PETAL} />
+            <path className="logo-mark__heart" d={STAMEN} />
+            <circle className="logo-mark__heart" cy="-14.6" r="1.35" />
+          </g>
+        ))}
+        <circle className="logo-mark__heart" r="8.2" />
+        <path className="logo-mark__ink" d={KEYHOLE} transform={KEYHOLE_AT} />
       </g>
-      <circle cx="32" cy="42" r="2.6" fill="currentColor" />
-      <path d="M30.6 43.5h2.8l.9 4.5h-4.6z" fill="currentColor" />
     </svg>
   );
 }

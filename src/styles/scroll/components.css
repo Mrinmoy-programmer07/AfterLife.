@@ -1,17 +1,21 @@
 /* Shared parts of the picture scroll: crest, nav, buttons, headings, sheet, states, footer. */
 
 /* ---------- page frame: the nav lies over the first painting ---------- */
-.scroll-page { position: relative; overflow-x: clip; }
+/* --bar: the nav's height; the boughs of each opening painting hang below it */
+.scroll-page { --bar: 76px; position: relative; overflow-x: clip; }
 .scroll-page__header { position: absolute; inset: 0 0 auto; z-index: var(--z-nav); }
 
-/* ---------- crest and wordmark ---------- */
-.al-wordmark { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--sumi); text-decoration: none; font: 600 18px/1 var(--font-mincho); letter-spacing: 0.32em; text-transform: uppercase; }
-.al-crest { display: inline-grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 50%; background: var(--sumi); box-shadow: 0 0 0 2px var(--sumi), 0 0 0 4px var(--persimmon), 0 0 0 5px var(--sumi); }
-.al-crest svg { width: 34px; height: 34px; color: var(--sakura); }
+/* ---------- logo ---------- */
+.al-wordmark { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--sumi); text-decoration: none; font: 400 28px/1 var(--font-brush); }
+.al-wordmark__name { transform: skewX(-6deg); }
+.logo-mark { flex: none; width: 60px; height: 60px; }
+.logo-mark__ink { fill: var(--sumi); }
+.logo-mark__petal { fill: var(--sakura); }
+.logo-mark__heart { fill: var(--sun); }
 .al-wordmark:focus-visible { outline-offset: 6px; border-radius: 40px; }
 
 /* ---------- nav ---------- */
-.al-nav { position: relative; z-index: var(--z-nav); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-6); padding: var(--space-6) var(--gutter); }
+.al-nav { position: relative; z-index: var(--z-nav); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-6); min-height: var(--bar); padding: var(--space-2) var(--gutter); }
 .al-nav__links { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
 .al-nav__links li { display: flex; align-items: center; }
 .al-nav__links li + li::before { content: ""; width: 1px; height: 18px; margin: 0 var(--space-6); background: var(--sumi); opacity: 0.75; }
@@ -29,12 +33,11 @@
   .al-nav__link { font-size: 14px; letter-spacing: 0.12em; }
 }
 @media (max-width: 960px) {
-  .al-nav { grid-template-columns: 1fr auto; padding: var(--space-4) var(--gutter); }
+  .al-nav { grid-template-columns: 1fr auto; }
   .al-nav__links { display: none; }
   .al-nav .al-menu { display: inline-flex; }
-  .al-wordmark { font-size: 15px; letter-spacing: 0.28em; gap: var(--space-3); }
-  .al-crest { width: 44px; height: 44px; }
-  .al-crest svg { width: 26px; height: 26px; }
+  .al-wordmark { font-size: 24px; gap: var(--space-2); }
+  .logo-mark { width: 50px; height: 50px; }
   .al-nav__sheet[data-open] {
     display: grid; gap: var(--space-1); position: absolute; top: calc(100% - var(--space-2)); right: var(--gutter); min-width: 220px;
     padding: var(--space-3); border-radius: var(--radius-sheet); box-shadow: var(--shadow-sheet);

@@ -38,7 +38,7 @@ The contract enforces the plan without anyone holding the funds: no custodian, n
 
 ## Brand Commitments
 
-Name: AfterLife. The logo is an hourglass with a keyhole. The tone is calm and plain, never morbid, never hype.
+Name: AfterLife. The logo is a cherry blossom with a keyhole at its heart. The tone is calm and plain, never morbid, never hype.
 
 ## Evidence on Hand
 

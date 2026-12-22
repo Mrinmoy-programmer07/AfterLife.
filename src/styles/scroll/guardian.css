@@ -25,8 +25,8 @@
 .gd-hero__owner { position: absolute; z-index: 2; left: var(--axis); bottom: calc(var(--u) * 9); height: calc(var(--u) * 72); transform: translateX(-38%); }
 .gd-hero__guardian { position: absolute; z-index: 3; left: calc(var(--axis) + var(--u) * 9); bottom: calc(var(--u) * 4); height: calc(var(--u) * 32); }
 .gd-hero__hill { position: absolute; z-index: 4; left: calc(var(--axis) - var(--u) * 52); right: calc(var(--u) * -12); bottom: 0; height: calc(var(--u) * 13); }
-.gd-hero__branch--tl { z-index: 5; width: calc(var(--u) * 26); top: calc(var(--u) * 8); }
-.gd-hero__branch--tr { z-index: 5; width: calc(var(--u) * 44); top: calc(var(--u) * 9); }
+.gd-hero__branch--tl { z-index: 5; width: calc(var(--u) * 19); top: max(calc(var(--u) * 9), var(--bar)); }
+.gd-hero__branch--tr { z-index: 5; width: calc(var(--u) * 44); top: max(calc(var(--u) * 9), var(--bar)); }
 
 .gd-hero__words { position: relative; z-index: 6; width: min(40%, 560px); margin-left: max(var(--gutter), calc(50% - 680px)); padding-block: 120px var(--space-16); }
 .gd-hero__mark { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4); font: 600 13px/1 var(--font-mincho); letter-spacing: 0.22em; text-transform: uppercase; }

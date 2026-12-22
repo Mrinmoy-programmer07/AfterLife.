@@ -40,19 +40,21 @@
 .hero__cloud--left { left: calc(var(--axis) - var(--u) * 42); bottom: calc(var(--u) * 19); }
 .hero__cloud--right { right: calc(var(--u) * 10); bottom: calc(var(--u) * 41); width: calc(var(--u) * 15); }
 
-.hero__owner { position: absolute; z-index: 2; left: var(--axis); bottom: calc(var(--u) * 10.3); height: calc(var(--u) * 73); transform: translateX(-38%); }
+/* as wide as he is, not as the space right of the axis, which would cut his cape on a phone */
+.hero__owner { width: max-content; position: absolute; z-index: 2; left: var(--axis); bottom: calc(var(--u) * 10.3); height: calc(var(--u) * 73); transform: translateX(-38%); }
 .hero__hill { position: absolute; z-index: 3; left: calc(var(--axis) - var(--u) * 75); bottom: 0; width: calc(var(--u) * 150); height: calc(var(--u) * 16); }
 
 .hero__branch { z-index: 4; }
-.hero__branch--tl { width: calc(var(--u) * 42); top: calc(var(--u) * 8); }
-.hero__branch--tr { width: calc(var(--u) * 50); }
+/* both upper boughs hang below the nav */
+.hero__branch--tl { width: calc(var(--u) * 42); top: max(calc(var(--u) * 9), var(--bar)); }
+.hero__branch--tr { width: calc(var(--u) * 44); top: max(calc(var(--u) * 9), var(--bar)); }
 .hero__branch--right { top: auto; bottom: calc(var(--u) * 13); width: calc(var(--u) * 38); }
 .hero__branch--bl { width: calc(var(--u) * 30); bottom: calc(var(--u) * 1); }
 .hero__edge { display: none; }
 
-/* 16:10 and squarer: the right branch steps back from the nav */
+/* 16:10 and squarer: the right branch steps back from the owner */
 @media (max-aspect-ratio: 17/10) {
-  .hero__branch--tr { width: calc(var(--u) * 42); }
+  .hero__branch--tr { width: calc(var(--u) * 40); }
 }
 
 /* the words: a small note in the corner, on the dark ground beneath the branch, clear of the owner and the wordmark */
@@ -85,12 +87,14 @@
   .hero__ridge--left { width: calc(var(--u) * 56); }
   .hero__temple--hall, .hero__temple--small, .hero__cloud--right { display: none; }
   /* the branches frame the owner, never cross his face */
-  .hero__branch--tl { width: calc(var(--u) * 30); top: calc(var(--u) * 13); }
-  .hero__branch--tr { width: calc(var(--u) * 32); top: calc(var(--u) * 12); }
+  .hero__branch--tl { width: calc(var(--u) * 30); top: max(calc(var(--u) * 13), var(--bar)); }
+  .hero__branch--tr { width: calc(var(--u) * 32); top: max(calc(var(--u) * 12), var(--bar)); }
   .hero__branch--right { width: calc(var(--u) * 24); bottom: calc(var(--u) * 10); }
   .hero__branch--bl { width: calc(var(--u) * 22); }
   .hero__edge { display: block; position: absolute; z-index: 4; left: 0; right: 0; bottom: -1px; height: calc(var(--u) * 5); }
   .hero__copy { position: relative; right: auto; bottom: auto; width: auto; padding: var(--space-6) var(--gutter) var(--space-12); background: var(--sumi); color: var(--washi); text-align: left; }
+  /* here the words carry the dark ground they sit on, so it is there from the start */
+  .hero__copy { animation: none; }
 }
 
 /* ---------- below the painting: one painted scene per fact ---------- */
