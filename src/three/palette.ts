@@ -7,7 +7,11 @@ export interface Palette {
   ink: THREE.Color;
   muted: THREE.Color;
   accent: THREE.Color;
+  paper2: THREE.Color;
   paper3: THREE.Color;
+  /** the hourglass frame: varnished wood and brass fittings */
+  wood: THREE.Color;
+  brass: THREE.Color;
 }
 
 function token(name: string): THREE.Color {
@@ -26,7 +30,10 @@ export function usePalette(): Palette {
     ink: token('--color-ink'),
     muted: token('--color-muted'),
     accent: token('--color-accent'),
+    paper2: token('--color-paper-2'),
     paper3: token('--color-paper-3'),
+    wood: token('--color-wood'),
+    brass: token('--color-brass'),
   }), []);
 }
 
