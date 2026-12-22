@@ -5,7 +5,7 @@
 @import url("./controls.css");
 
 /* ---------- nav: a slab ---------- */
-.lp-nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper-2); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.lp-nav { background: var(--color-paper-2); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .lp-nav__inner { display: flex; align-items: center; gap: var(--space-xl); max-width: var(--container); min-height: 72px; margin-inline: auto; padding-inline: var(--gutter); }
 .lp-nav__home { color: var(--color-ink); text-decoration: none; border-radius: var(--radius-well); }
 .lp-nav__links { display: flex; gap: var(--space-lg); margin-left: auto; }

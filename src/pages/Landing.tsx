@@ -87,7 +87,7 @@ const ROLES = [
   },
   {
     key: 'beneficiary', tab: 'Beneficiary', title: 'Claim what has vested.',
-    line: 'Linear shares unlock ledger by ledger. Cliff shares unlock all at once when the term ends.',
+    line: 'Linear shares vest ledger by ledger. Cliff shares pay out all at once when the term ends.',
     facts: [['Fee', '10% of each claim'], ['Revival', 'the owner can undo it within 120 ledgers'], ['Claims', 'as often as you like']],
     label: 'Example orbit: 55% vested, 30% claimed',
   },
@@ -169,7 +169,7 @@ const CONTRAST = [
 export default function Landing() {
   return (
     <div className="lp">
-      <header className="lp-nav">
+      <header className="lp-nav topbar">
         <div className="lp-nav__inner">
           <Link to="/" className="lp-nav__home" aria-label="AfterLife home"><Wordmark /></Link>
           <nav aria-label="Page" className="lp-nav__links">

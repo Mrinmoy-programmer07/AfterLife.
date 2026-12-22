@@ -10,7 +10,7 @@
 .app h2 { font-size: var(--text-xl); max-width: 32ch; }
 .app h3 { font-size: var(--text-lg); line-height: 1.2; }
 
-.appbar { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.appbar { background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .appbar__inner { display: flex; align-items: center; gap: var(--space-lg); max-width: var(--container); min-height: 64px; margin-inline: auto; padding-inline: var(--gutter); }
 .appbar__home { color: var(--color-ink); text-decoration: none; border-radius: var(--radius-well); }
 .appbar__roles { display: flex; gap: var(--space-2xs); overflow-x: auto; }
@@ -102,3 +102,18 @@
 .vault .stats { padding-block: var(--space-md); border-block: var(--rule-hair) solid var(--color-rule); }
 .vault__form { display: grid; gap: var(--space-md); justify-items: start; }
 .vault__amount { width: 100%; }
+
+/* ---------- owner: panels and inline add rows ---------- */
+.panel { display: grid; gap: var(--space-lg); }
+.panel__head { display: grid; gap: var(--space-xs); }
+.panel__head p { max-width: 65ch; }
+.row-name { font-weight: 500; text-align: left; white-space: nowrap; }
+.addrow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 4fr) auto; gap: var(--space-sm); align-items: start; padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.addrow--heir { grid-template-columns: minmax(0, 2fr) minmax(0, 4fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 2.5fr) auto; }
+.addrow--threshold { grid-template-columns: minmax(0, 22rem) auto; border-top: 0; padding-top: 0; }
+.addrow__btn { margin-top: calc(var(--space-lg) - var(--space-3xs)); }
+.addrow__help { grid-column: 1 / -1; }
+@media (max-width: 60rem) {
+  .addrow, .addrow--heir, .addrow--threshold { grid-template-columns: minmax(0, 1fr); }
+  .addrow__btn { margin-top: 0; justify-self: start; }
+}

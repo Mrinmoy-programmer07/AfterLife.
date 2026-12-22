@@ -20,7 +20,7 @@ export function AppLayout() {
 
   return (
     <div className="app">
-      <header className="appbar">
+      <header className="appbar topbar">
         <div className="appbar__inner">
           <Link to="/" className="appbar__home" aria-label="AfterLife home"><Wordmark /></Link>
           <nav aria-label="Role" className="appbar__roles">

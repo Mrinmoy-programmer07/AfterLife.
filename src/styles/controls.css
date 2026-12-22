@@ -120,6 +120,9 @@
 html:not(.js) .scene__pause { display: none; }
 @media (prefers-reduced-motion: reduce) { .scene__pause { display: none; } }
 
+/* ---------- the one sticky top bar (landing slab or app bar, never both on a page) ---------- */
+.topbar { position: sticky; top: 0; z-index: var(--z-sticky-nav); }
+
 /* ---------- skip link ---------- */
 .skip { position: absolute; left: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); }
 .skip:focus-visible { top: var(--space-md); }

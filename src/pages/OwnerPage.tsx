@@ -4,6 +4,9 @@ import { ConnectGate, ErrorState, Loading } from '@/components/ui';
 import { RegisterPanel } from './owner/RegisterPanel';
 import { ClockPanel } from './owner/ClockPanel';
 import { VaultPanel } from './owner/VaultPanel';
+import { GuardiansPanel } from './owner/GuardiansPanel';
+import { BeneficiariesPanel } from './owner/BeneficiariesPanel';
+import { ThresholdPanel } from './owner/ThresholdPanel';
 
 function OwnerDashboard({ owner }: { owner: string }) {
   const vault = useVault(owner);
@@ -19,6 +22,9 @@ function OwnerDashboard({ owner }: { owner: string }) {
         <ClockPanel protocol={vault.protocol} reading={vault.reading} votes={vault.votes} />
         <VaultPanel protocol={vault.protocol} balance={vault.balance} guardianCount={vault.guardians.length} />
       </div>
+      <GuardiansPanel guardians={vault.guardians} votes={vault.votes} frozen={vault.protocol.isDead} />
+      <BeneficiariesPanel protocol={vault.protocol} beneficiaries={vault.beneficiaries} frozen={vault.protocol.isDead} />
+      <ThresholdPanel protocol={vault.protocol} />
     </div>
   );
 }
