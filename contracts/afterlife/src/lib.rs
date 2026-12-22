@@ -52,6 +52,22 @@ fn deadline(p: &Protocol) -> u32 {
         .saturating_add(p.inactivity_threshold_ledgers)
 }
 
+/// Votes needed to declare death: a strict majority of current guardians.
+fn required_votes(guardian_count: u32) -> u32 {
+    guardian_count / 2 + 1
+}
+
+/// The current round's votes, keeping only wallets that are still guardians.
+fn live_votes(env: &Env, owner: &Address, guardians: &Vec<Guardian>) -> Vec<Address> {
+    let mut out = Vec::new(env);
+    for v in storage::get_votes(env, owner).iter() {
+        if guardians.iter().any(|g| g.wallet == v) {
+            out.push_back(v);
+        }
+    }
+    out
+}
+
 /// End of the revival window (exclusive).
 fn grace_end(p: &Protocol) -> u32 {
     p.death_declaration_ledger
@@ -390,5 +406,56 @@ impl AfterLifeContract {
 
         env.events()
             .publish((symbol_short!("withdraw"), caller), amount);
+    }
+
+    // -----------------------------------------------------------------------
+    // Guardian: inactivity vote
+    // -----------------------------------------------------------------------
+
+    /// A guardian confirms that `owner` has passed their inactivity threshold.
+    /// Death is declared once a strict majority of current guardians agree;
+    /// until then the protocol is pending. A heartbeat clears the round.
+    pub fn confirm_inactivity(env: Env, guardian: Address, owner: Address) {
+        guardian.require_auth();
+        storage::bump_instance(&env);
+
+        let mut protocol = load(&env, &owner);
+        if protocol.is_dead {
+            panic_with_error!(&env, Error::AlreadyDead);
+        }
+
+        let guardians = storage::get_guardians(&env, &owner);
+        if !guardians.iter().any(|g| g.wallet == guardian) {
+            panic_with_error!(&env, Error::NotGuardian);
+        }
+
+        let now = env.ledger().sequence();
+        if now <= deadline(&protocol) {
+            panic_with_error!(&env, Error::OwnerStillActive);
+        }
+
+        let mut votes = live_votes(&env, &owner, &guardians);
+        if votes.iter().any(|v| v == guardian) {
+            panic_with_error!(&env, Error::AlreadyVoted);
+        }
+        votes.push_back(guardian.clone());
+        env.events()
+            .publish((symbol_short!("vote"), owner.clone()), guardian);
+
+        if votes.len() < required_votes(guardians.len()) {
+            storage::set_votes(&env, &owner, &votes);
+            return;
+        }
+
+        // Majority reached: declare death and start vesting
+        protocol.is_dead = true;
+        protocol.vesting_start_ledger = now;
+        protocol.death_declaration_ledger = now;
+        protocol.initial_vault_balance = storage::get_balance(&env, &owner);
+        storage::set_protocol(&env, &owner, &protocol);
+        storage::clear_votes(&env, &owner);
+
+        env.events()
+            .publish((symbol_short!("dead"), owner), now);
     }
 }
