@@ -55,7 +55,7 @@
 .stat:first-child { padding-left: 0; border-left: 0; }
 .stat dt { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 .stat dd { margin: 0; }
-.stat .figure { font-size: var(--text-2xl); }
+.stat .figure { font-size: var(--text-2xl); font-variant-numeric: lining-nums tabular-nums; }
 .stat .figure small { font-family: var(--font-body); font-size: var(--text-sm); letter-spacing: 0; color: var(--color-muted); }
 .stat__note { font-size: var(--text-sm); color: var(--color-muted); }
 
@@ -75,3 +75,30 @@
 .picker__line { color: var(--color-ink-2); }
 .picker__action { margin-top: var(--space-md); font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 0.2em; }
 @media (max-width: 60rem) { .picker__list { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- forms ---------- */
+.duration { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 8rem); gap: var(--space-xs); }
+
+/* ---------- owner: register (the empty state) ---------- */
+.register { display: grid; gap: var(--space-lg); max-width: 44rem; margin: var(--space-xl) auto; padding: var(--space-xl); }
+.register__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-md); align-items: start; }
+.register__form .btn { margin-top: calc(var(--space-lg) + var(--space-2xs)); }
+@media (max-width: 40rem) { .register__form { grid-template-columns: minmax(0, 1fr); } .register__form .btn { margin-top: 0; } }
+
+/* ---------- owner: dashboard ---------- */
+.owner { display: grid; gap: var(--space-3xl); }
+.owner__top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-xl); align-items: start; }
+@media (max-width: 60rem) { .owner__top { grid-template-columns: minmax(0, 1fr); } }
+
+.clock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; overflow: hidden; color: var(--color-ink); }
+.clock__scene { height: 420px; }
+.clock__body { display: grid; justify-items: start; gap: var(--space-md); padding: var(--space-xl) var(--space-xl) var(--space-xl) 0; }
+.clock__line { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); line-height: 1.2; max-width: 22ch; }
+.clock__meta { font-size: var(--text-sm); }
+.clock__action { margin-top: var(--space-xs); }
+@media (max-width: 40rem) { .clock { grid-template-columns: minmax(0, 1fr); } .clock__scene { height: 320px; } .clock__body { padding: 0 var(--space-lg) var(--space-lg); } }
+
+.vault { display: grid; gap: var(--space-lg); }
+.vault .stats { padding-block: var(--space-md); border-block: var(--rule-hair) solid var(--color-rule); }
+.vault__form { display: grid; gap: var(--space-md); justify-items: start; }
+.vault__amount { width: 100%; }
