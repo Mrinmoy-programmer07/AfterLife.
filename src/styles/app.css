@@ -129,3 +129,9 @@
 .role-view__why { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); line-height: 1.2; max-width: 30ch; }
 .role-view__note { font-size: var(--text-sm); }
 @media (max-width: 60rem) { .role-view { grid-template-columns: minmax(0, 1fr); } .role-view__scene { height: 340px; } }
+
+/* ---------- beneficiary: the claim ---------- */
+.claim { display: grid; gap: var(--space-lg); width: 100%; }
+.claim__now { display: grid; gap: var(--space-sm); justify-items: start; padding: var(--space-lg); color: var(--color-ink); }
+.claim__now p:first-child { display: grid; gap: var(--space-2xs); }
+.claim__figure { font-size: var(--text-3xl); }
