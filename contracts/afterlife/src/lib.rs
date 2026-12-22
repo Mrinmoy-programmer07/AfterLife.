@@ -335,4 +335,60 @@ impl AfterLifeContract {
         env.events()
             .publish((symbol_short!("b_rm"), caller), wallet);
     }
+
+    // -----------------------------------------------------------------------
+    // Owner: vault (native XLM, in stroops)
+    // -----------------------------------------------------------------------
+
+    /// Moves `amount` stroops of XLM from the owner into the vault.
+    pub fn deposit(env: Env, caller: Address, amount: i128) {
+        caller.require_auth();
+        storage::bump_instance(&env);
+
+        if amount <= 0 {
+            panic_with_error!(&env, Error::InvalidAmount);
+        }
+        // After a declaration the vesting base is fixed; a late deposit
+        // would sit outside every beneficiary's entitlement.
+        load_alive(&env, &caller);
+
+        token::Client::new(&env, &storage::native_token(&env)).transfer(
+            &caller,
+            &env.current_contract_address(),
+            &amount,
+        );
+
+        let bal = storage::get_balance(&env, &caller);
+        storage::set_balance(&env, &caller, &(bal + amount));
+
+        env.events()
+            .publish((symbol_short!("deposit"), caller), amount);
+    }
+
+    /// Returns `amount` stroops to the owner. Only while alive.
+    pub fn withdraw(env: Env, caller: Address, amount: i128) {
+        caller.require_auth();
+        storage::bump_instance(&env);
+
+        if amount <= 0 {
+            panic_with_error!(&env, Error::InvalidAmount);
+        }
+        load_alive(&env, &caller);
+
+        let bal = storage::get_balance(&env, &caller);
+        if bal < amount {
+            panic_with_error!(&env, Error::InsufficientBalance);
+        }
+
+        // Effects before the interaction
+        storage::set_balance(&env, &caller, &(bal - amount));
+        token::Client::new(&env, &storage::native_token(&env)).transfer(
+            &env.current_contract_address(),
+            &caller,
+            &amount,
+        );
+
+        env.events()
+            .publish((symbol_short!("withdraw"), caller), amount);
+    }
 }
