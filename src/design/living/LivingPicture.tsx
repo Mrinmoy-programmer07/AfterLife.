@@ -22,6 +22,8 @@ type Shape = { ellipse: [cx: number, cy: number, rx: number, ry: number] } | { p
 export type Region = Shape & { s?: number };
 
 export interface Motion {
+  /** How far each region's edge fades into the still picture, in percent of its width (default 6). */
+  soft?: number;
   flutter?: { regions: Region[]; amp?: number; freq?: number; speed?: number };
   /** dir is the way the warp travels (picture x right, y down); reach is how far a pixel strays. */
   drift?: { regions: Region[]; dir?: [number, number]; speed?: number; reach?: number };
@@ -112,8 +114,8 @@ void main() {
 }`;
 
 /** Paint the regions of up to three motions into the colour channels of a small, soft mask. */
-function paintMask(width: number, height: number, channels: (Region[] | undefined)[]) {
-  const mw = 72;
+function paintMask(width: number, height: number, soft: number, channels: (Region[] | undefined)[]) {
+  const mw = 128;
   const mh = Math.max(8, Math.round((mw * height) / width));
   const canvas = document.createElement('canvas');
   canvas.width = mw;
@@ -123,7 +125,8 @@ function paintMask(width: number, height: number, channels: (Region[] | undefine
   g.fillStyle = '#000';
   g.fillRect(0, 0, mw, mh);
   g.globalCompositeOperation = 'lighter';
-  g.filter = `blur(${(mw * 0.022).toFixed(2)}px)`;
+  // the fade spans about three blur radii
+  g.filter = `blur(${((mw * soft) / 300).toFixed(2)}px)`;
   channels.forEach((regions, ch) => {
     for (const r of regions ?? []) {
       const v = Math.round(255 * Math.min(1, Math.max(0, r.s ?? 1)));
@@ -170,7 +173,9 @@ export function LivingPicture({ src, w, h, motion, alt = '', className = '', nat
 
     const size = () => {
       if (!gl) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      // no sharper than the picture itself: past its own pixel count the shader only adds work
+      const area = Math.max(1, canvas.clientWidth * canvas.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt((w * h) / area));
       const cw = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const ch = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
@@ -234,8 +239,8 @@ export function LivingPicture({ src, w, h, motion, alt = '', className = '', nat
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
       texture(0, img, true);
-      texture(1, paintMask(w, h, [motion.flutter?.regions, motion.shimmer?.regions, motion.glow?.regions]), true);
-      texture(2, paintMask(w, h, [motion.drift?.regions, motion.sway?.regions]), true);
+      texture(1, paintMask(w, h, motion.soft ?? 6, [motion.flutter?.regions, motion.shimmer?.regions, motion.glow?.regions]), true);
+      texture(2, paintMask(w, h, motion.soft ?? 6, [motion.drift?.regions, motion.sway?.regions]), true);
       gl.uniform1i(u.u_img, 0);
       gl.uniform1i(u.u_m1, 1);
       gl.uniform1i(u.u_m2, 2);

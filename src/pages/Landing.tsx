@@ -4,7 +4,7 @@ import { shortAddress } from '@/lib/format';
 import { Sun, Mountains, Hill, Clouds, Pagoda, Shrine, InkEdge } from '@/design/scenery/Scenery';
 import { Backdrop } from '@/design/scenery/Backdrop';
 import { Birds, Motes } from '@/design/scenery/Ambient';
-import { BellScene, GuildScene, ToriiScene } from '@/design/scenery/Paintings';
+import { BellScene } from '@/design/scenery/Paintings';
 import { MangaStrip, MangaPanel } from '@/design/manga/MangaStrip';
 import type { Motion } from '@/design/living/LivingPicture';
 import { ChapterHeading } from '@/design/type/ChapterHeading';
@@ -218,13 +218,39 @@ function Roles() {
   );
 }
 
+/**
+ * How the guild's painting moves (LivingPicture), in percent of the picture: the war banners
+ * stream, the paper streamers on the rope stir, the sun and the seal on the door breathe
+ * together, and clouds roll through the dusk and the sea of cloud below the plateau.
+ */
+const VAULT_LIFE: Motion = {
+  soft: 2.5,
+  flutter: {
+    amp: 0.006, freq: 18, speed: 3.2,
+    regions: [
+      { poly: [[47, 31.5], [50.6, 31.5], [50.6, 56], [47, 56]] },
+      { poly: [[92.4, 24.5], [96.4, 24.5], [96.4, 53], [92.4, 53]] },
+      ...[61.9, 65.2, 70, 73.9, 77.2].map((x) => ({ ellipse: [x, 43.2, 1.2, 3.2] as [number, number, number, number], s: 0.5 })),
+    ],
+  },
+  glow: { color: [1, 0.48, 0.22], strength: 0.24, speed: 0.9, regions: [{ ellipse: [74, 11.5, 13, 9.5] }, { ellipse: [69.7, 51, 1.6, 4.5], s: 0.8 }] },
+  drift: {
+    dir: [1, 0], speed: 0.2, reach: 0.012,
+    regions: [
+      { poly: [[0, 40], [46, 30], [46, 44], [36, 46], [0, 56]], s: 0.8 },
+      { poly: [[44, 10], [61, 6], [61, 16], [55, 20], [44, 21]], s: 0.7 },
+      { poly: [[84, 3], [100, 3], [100, 14], [90, 13]], s: 0.7 },
+      { poly: [[0, 68], [24, 66], [33, 71], [30, 84], [0, 86]] },
+    ],
+  },
+};
+
 /** The guild holds the vault: seven guardians on watch around it, facing out, never touching it. */
 function Vow() {
   return (
     <Scene id="vow" className="home-vow al-ink" label="vow-head">
-      <Backdrop w={1600} h={900} focus={1} className="home-vow__art">
-        <GuildScene />
-        <Birds x={78} y={16} />
+      <Backdrop src="/art/scenes/guild-vault.webp" w={1536} h={864} focus={1} motion={VAULT_LIFE} className="home-vow__art">
+        <Birds x={57} y={9} />
         <Motes x={50} y={30} w={44} h={44} seed={5} />
       </Backdrop>
       <PetalField count={8} seed={47} />
@@ -346,12 +372,40 @@ const NEEDS: { dt: string; dd: ReactNode }[] = [
   { dt: 'The fee', dd: '10% of each claim, paid to the platform treasury, and nothing else' },
 ];
 
+/**
+ * How the torii painting moves (LivingPicture): the cherry trees beside the stair sway, the sun
+ * behind the summit breathes, and mist and cloud roll through the valleys.
+ */
+const TORII_LIFE: Motion = {
+  soft: 4,
+  flutter: {
+    amp: 0.0035, freq: 8, speed: 1.4,
+    regions: [
+      { poly: [[85, 26], [92, 16], [100, 14], [100, 66], [96, 66], [91, 62], [87.5, 50]], s: 0.8 },
+      { poly: [[34, 100], [36, 86], [42, 72], [50, 60], [57, 52], [64, 50], [66, 56], [60, 66], [58, 74], [52, 86], [48, 100]], s: 0.8 },
+    ],
+  },
+  glow: { color: [1, 0.4, 0.2], strength: 0.22, speed: 0.8, regions: [{ ellipse: [77.8, 6, 9, 5.5] }, { ellipse: [68.8, 15, 1.6, 7] }, { ellipse: [86, 13, 2.5, 8] }] },
+  drift: {
+    dir: [1, 0], speed: 0.2, reach: 0.012,
+    regions: [
+      { ellipse: [18, 75.5, 18, 3] },
+      { ellipse: [32, 90, 7, 7], s: 0.7 },
+      { ellipse: [46, 59, 6, 4], s: 0.8 },
+      { ellipse: [10, 38, 10, 4] },
+      { ellipse: [20, 60.5, 11, 2.5], s: 0.8 },
+      { ellipse: [60, 27.5, 7, 2.5], s: 0.8 },
+      { ellipse: [68, 16.5, 6, 2], s: 0.6 },
+      { poly: [[88, 6], [100, 4], [100, 22], [94, 22]], s: 0.6 },
+    ],
+  },
+};
+
 /** The torii stairway at sunrise: what to bring, written on votive plaques, and the first step. */
 function Needs() {
   return (
     <Scene id="needs" className="home-needs" label="needs-head">
-      <Backdrop w={1600} h={900} focus={0.62} className="home-needs__art">
-        <ToriiScene />
+      <Backdrop src="/art/scenes/torii-stair.webp" w={1536} h={864} focus={0.75} motion={TORII_LIFE} className="home-needs__art">
         <Birds x={50} y={20} count={4} />
       </Backdrop>
       <PetalField count={14} seed={59} />
