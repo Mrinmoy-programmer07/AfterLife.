@@ -191,6 +191,21 @@ export function BellScene() {
 /* ------------------------------------------------------------------ the guild at the vault */
 
 const SHIDE = 'M0 0H12V24H22V48H12V72H22V96H10V72H0V48H10V24H0Z';
+const dot = (x: number, y: number, r: number) => `M${f(x + r)} ${f(y)}a${r} ${r} 0 1 0 ${-2 * r} 0a${r} ${r} 0 1 0 ${2 * r} 0Z`;
+/** The vault's rivets: down both corner straps and along its base. */
+const VAULT_RIVETS = [
+  ...Array.from({ length: 8 }, (_, i) => dot(999, 528 + i * 23, 2.6) + dot(1221, 528 + i * 23, 2.6)),
+  ...Array.from({ length: 11 }, (_, i) => dot(994 + i * 23.2, 709, 2.4)),
+].join('');
+/** Sixteen rivets round the door's face. */
+const DOOR_RIVETS = Array.from({ length: 16 }, (_, i) => dot(1110 + 60 * Math.cos((i * Math.PI) / 8), 618 + 60 * Math.sin((i * Math.PI) / 8), 3)).join('');
+/** The door's wheel: six spokes through the hub, each ending in a grip. */
+const WHEEL = Array.from({ length: 6 }, (_, i) => {
+  const a = (i * Math.PI) / 3; const c = Math.cos(a); const sn = Math.sin(a);
+  return `M${f(1110 + 9 * c)} ${f(618 + 9 * sn)}L${f(1110 + 36 * c)} ${f(618 + 36 * sn)}` + dot(1110 + 38 * c, 618 + 38 * sn, 4.5);
+}).join('');
+/** Tile lines down the vault's roof. */
+const TILES = Array.from({ length: 23 }, (_, i) => `M${1110 + (i - 11) * 6} 442L${1110 + (i - 11) * 15} 512`).join('');
 
 /** Where each guardian stands: feet at (x, base), drawn at scale s, far rows paler with the haze. */
 type Post = { who: keyof typeof GUILD; x: number; base: number; s: number; row: 'far' | 'mid' | 'near'; flip?: boolean };
@@ -200,7 +215,7 @@ const POSTS: Post[] = [
   { who: 'staff', x: 724, base: 800, s: 1, row: 'mid', flip: true },
   { who: 'archer', x: 1504, base: 800, s: 1, row: 'mid' },
   { who: 'spear', x: 812, base: 906, s: 1.15, row: 'near', flip: true },
-  { who: 'kneel', x: 990, base: 906, s: 1.2, row: 'near' },
+  { who: 'kneel', x: 922, base: 906, s: 1.2, row: 'near' },
   { who: 'blade', x: 1408, base: 906, s: 1.2, row: 'near' },
 ]
 /** The order the guardians rise in: the nearest first, the one behind the vault last. */
@@ -256,7 +271,9 @@ export function GuildScene() {
         <Linear id="pg-sky" list={[[0, 'temple'], [0.32, 'ember'], [0.72, 'persimmon']]} />
         <Radial id="pg-glow" list={[[0, 'sakura', 0.6], [0.45, 'persimmon', 0.25], [1, 'persimmon', 0]]} />
         <Linear id="pg-ground" list={[[0, 'temple'], [0.3, 'sumi-2'], [1, 'sumi']]} />
-        <Linear id="pg-lacquer" list={[[0, 'sumi-2'], [1, 'sumi']]} />
+        <Linear id="pg-wall" list={[[0, 'temple'], [0.55, 'sumi-2'], [1, 'sumi']]} />
+        <radialGradient id="pg-door" cx="0.38" cy="0.3" r="0.8">{stops([[0, 'ember', 0.9], [0.35, 'temple'], [1, 'sumi']])}</radialGradient>
+        <clipPath id="pg-roof"><path d={roof(1110, 506, 158, 64)} /></clipPath>
         <Radial id="pg-ward" list={[[0, 'sakura', 0.05], [0.7, 'sakura', 0.12], [1, 'sakura', 0.3]]} />
         <Radial id="pg-seal" list={[[0, 'sakura', 0.9], [0.4, 'sun', 0.45], [1, 'sun', 0]]} />
       </defs>
@@ -280,33 +297,53 @@ export function GuildScene() {
       {POSTS.filter((p) => p.row === 'far').map((p) => <Member key={p.who} {...p} />)}
 
       {/* the ward: a dome of light over the vault and a ring turning at its foot */}
-      <path className="ptg-ward" d="M886 716A224 224 0 0 1 1334 716Z" fill="url(#pg-ward)" style={origin(1110, 716)} />
-      <ellipse className="ptg-ward-ring" cx="1110" cy="716" rx="224" ry="32" style={origin(1110, 716)} />
+      <path className="ptg-ward" d="M866 716A244 310 0 0 1 1354 716Z" fill="url(#pg-ward)" style={origin(1110, 716)} />
+      <ellipse className="ptg-ward-ring" cx="1110" cy="716" rx="244" ry="34" style={origin(1110, 716)} />
 
-      {/* the vault on its dais: bound, sealed, never opened */}
-      <g transform="translate(1110 722) scale(0.7) translate(-1070 -766)">
+      {/* the vault on its dais: a storehouse of stone and iron under a tiled roof, its round door bolted, roped and sealed */}
+      <g className="ptg-vault">
         <g filter="url(#ink-rough)">
-          <path className="ptg-stone-lit" d="M902 680L1238 680L1262 704L878 704Z" />
-          <path className="ptg-stone" d={rect(878, 704, 384, 62)} />
-          <path className="ptg-joints" d="M878 734H1262M960 704V766M1060 704V734M1160 704V766M1010 734V766M1110 734V766M1210 734V766" />
-          <path d="M922 538H1218V682H922Z" fill="url(#pg-lacquer)" />
-          <path d="M912 538Q1070 500 1228 538V548H912Z" fill="url(#pg-lacquer)" />
-          <path className="ptg-rim" d="M912 538Q1070 500 1228 538" />
-          <path className="ptg-iron" d="M922 548h36v12h-24v40h-12ZM1218 548h-36v12h24v40h12ZM922 682h36v-12h-24v-40h-12ZM1218 682h-36v-12h24v-40h12Z" />
-          <path className="ptg-iron" d="M1050 600h40v44h-40Z" />
-          <circle className="ptg-ring-iron" cx="1070" cy="632" r="8" />
+          <path className="ptg-stone-lit" d="M964 716L1256 716L1276 730L944 730Z" />
+          <path className="ptg-stone" d={rect(944, 730, 332, 40)} />
+          <path className="ptg-joints" d="M944 750H1276M1000 730V750M1080 730V750M1160 730V750M1240 730V750M1040 750V770M1120 750V770M1200 750V770" />
+          {/* walls, iron base and corner straps */}
+          <path d={rect(990, 508, 240, 208)} fill="url(#pg-wall)" />
+          <path className="ptg-strap" d={rect(982, 702, 256, 14) + rect(990, 516, 18, 186) + rect(1212, 516, 18, 186)} />
+          <path className="ptg-lit" d={rect(990, 516, 3, 186) + rect(1227, 516, 3, 186) + rect(982, 702, 256, 2)} />
+          {/* the roof: an eave beam, upturned tiles, a ridge cap */}
+          <path className="ptg-strap" d={rect(980, 504, 260, 12)} />
+          <path className="ptg-roof" d={roof(1110, 506, 158, 64) + rect(1064, 436, 92, 9) + rect(1058, 430, 12, 15) + rect(1150, 430, 12, 15)} />
+          <path className="ptg-tiles" d={TILES} clipPath="url(#pg-roof)" />
         </g>
-        <path className="ptg-rope-twist" d="M904 576Q1070 600 1236 576" />
-        <path className="ptg-rope-twist ptg-rope-twist--light" d="M904 576Q1070 600 1236 576" />
-        <ellipse className="ptg-knot" cx="1070" cy="592" rx="22" ry="16" />
-        {[956, 1018, 1122, 1184].map((x, i) => (
-          <g key={x} className="ptg-shide" style={{ ...origin(x + 6, 590), '--i': i } as CSSProperties}>
-            <path className="ptg-paper-strip" d={SHIDE} transform={`translate(${x} ${590 + (i === 1 || i === 2 ? 4 : 0)})`} />
+        <path className="ptg-rivet" d={VAULT_RIVETS} />
+
+        {/* the door: a frame, a riveted face, a hinge, a wheel, and the bolts that throw home each round */}
+        <circle className="ptg-door-frame" cx="1110" cy="618" r="80" />
+        <circle cx="1110" cy="618" r="70" fill="url(#pg-door)" />
+        <circle className="ptg-door-ring" cx="1110" cy="618" r="70" />
+        <path className="ptg-rivet" d={DOOR_RIVETS} />
+        <circle className="ptg-door-ring" cx="1110" cy="618" r="46" />
+        <path className="ptg-strap" d={rect(1024, 584, 20, 22) + rect(1024, 630, 20, 22)} />
+        <g className="ptg-bolts"><path className="ptg-bolt" d={rect(1170, 596, 30, 8) + rect(1172, 614, 30, 8) + rect(1170, 632, 30, 8)} /></g>
+        <g className="ptg-wheel">
+          <circle className="ptg-wheel__rim" cx="1110" cy="618" r="28" />
+          <path className="ptg-wheel__spokes" d={WHEEL} />
+          <circle className="ptg-strap" cx="1110" cy="618" r="9" />
+        </g>
+
+        {/* the shrine rope across its face, and paper streamers */}
+        <path className="ptg-rope-twist" d="M984 528Q1110 562 1236 528" />
+        <path className="ptg-rope-twist ptg-rope-twist--light" d="M984 528Q1110 562 1236 528" />
+        {[1004, 1206].map((x, i) => (
+          <g key={x} className="ptg-shide" style={{ ...origin(x + 4, 534), '--i': i } as CSSProperties}>
+            <path className="ptg-paper-strip" d={SHIDE} transform={`translate(${x} 534) scale(0.62)`} />
           </g>
         ))}
-        {/* the seal across the lid glows each time the guild has stood its round */}
-        <circle className="ptg-seal-glow" cx="1070" cy="527" r="46" fill="url(#pg-seal)" style={origin(1070, 527)} />
-        <path className="ptg-seal-paper" d={rect(1058, 508, 24, 40)} />
+        {/* the seal hangs from the rope's knot; it glows each time the guild has stood its round */}
+        <circle className="ptg-seal-glow" cx="1110" cy="566" r="56" fill="url(#pg-seal)" style={origin(1110, 566)} />
+        <ellipse className="ptg-knot" cx="1110" cy="545" rx="17" ry="12" />
+        <path className="ptg-seal-paper" d={rect(1098, 554, 24, 44)} />
+        <text className="ptg-seal-kanji" x="1110" y="583" textAnchor="middle">封</text>
       </g>
 
       {/* the nearer ranks, facing out */}

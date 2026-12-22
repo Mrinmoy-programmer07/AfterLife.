@@ -50,12 +50,19 @@
 .ptg-tip { fill: var(--washi); opacity: 0; }
 .ptg-ward { stroke: var(--sakura); stroke-width: 2; stroke-opacity: 0.4; }
 .ptg-ward-ring { fill: none; stroke: var(--sakura); stroke-width: 3; stroke-dasharray: 2 14 26 14; opacity: 0.7; }
-.ptg-seal-paper { fill: var(--sun); stroke: var(--washi); stroke-width: 1.5; }
+.ptg-seal-paper { fill: var(--washi); stroke: var(--sun-deep); stroke-width: 2; }
+.ptg-seal-kanji { fill: var(--sun-deep); font: 700 20px/1 var(--font-mincho); }
+/* the vault: stone walls, iron straps and rivets, a tiled roof, a round door */
+.ptg-roof { fill: var(--sumi); stroke: var(--ember); stroke-width: 2; stroke-opacity: 0.7; }
+.ptg-strap { fill: var(--sumi); }
+.ptg-rivet { fill: var(--ember); opacity: 0.85; }
+.ptg-door-frame { fill: var(--sumi); stroke: var(--sumi-2); stroke-width: 6; }
+.ptg-door-ring { fill: none; stroke: var(--ember); stroke-width: 2; opacity: 0.6; }
+.ptg-bolt { fill: var(--sumi-2); stroke: var(--ember); stroke-width: 1.5; stroke-opacity: 0.7; }
+.ptg-wheel__rim { fill: none; stroke: var(--sumi); stroke-width: 6; }
+.ptg-wheel__spokes { fill: var(--sumi); stroke: var(--sumi); stroke-width: 5; stroke-linecap: round; }
 .ptg-stone-lit { fill: var(--ember); }
-.ptg-rim { fill: none; stroke: var(--sakura); stroke-width: 2.5; opacity: 0.65; }
-.ptg-iron { fill: var(--sumi-2); stroke: var(--ember); stroke-width: 1.5; stroke-opacity: 0.6; }
-.ptg-ring-iron { fill: none; stroke: var(--ember); stroke-width: 3; }
-.ptg-rope-twist { fill: none; stroke: var(--edge); stroke-width: 18; stroke-linecap: round; }
+.ptg-rope-twist { fill: none; stroke: var(--edge); stroke-width: 12; stroke-linecap: round; }
 .ptg-rope-twist--light { stroke: var(--ember); stroke-dasharray: 4 8; opacity: 0.7; }
 .ptg-knot { fill: var(--edge); stroke: var(--ember); stroke-width: 3; }
 .ptg-paper-strip { fill: var(--washi); stroke: var(--edge); stroke-width: 1; }
@@ -91,6 +98,8 @@
   .ptg-seal-glow { animation: ptg-seal 8s var(--ease-sway) infinite; }
   .ptg-ward { animation: ptg-ward 8s var(--ease-sway) infinite; }
   .ptg-ward-ring { animation: ptg-turn 14s linear infinite; }
+  /* and the door's bolts throw home with it */
+  .ptg-bolts { animation: ptg-bolt 8s var(--ease-out) infinite; }
 
   /* the lamps light one by one up the mountain, then all fade together */
   .ptg-lamp { animation: ptg-lamp 9s var(--ease-out) calc(var(--i) * 0.4s) infinite; }
@@ -137,4 +146,5 @@
 @keyframes ptg-seal { 0%, 22% { opacity: 0.35; scale: 0.9; } 32% { opacity: 1; scale: 1.15; } 60%, 100% { opacity: 0.35; scale: 0.9; } }
 @keyframes ptg-ward { 0%, 22% { opacity: 0.55; } 34% { opacity: 1; } 64%, 100% { opacity: 0.55; } }
 @keyframes ptg-turn { to { stroke-dashoffset: -168; } }
+@keyframes ptg-bolt { 0%, 22% { translate: 0 0; } 26% { translate: -7px 0; } 29% { translate: 2px 0; } 32%, 100% { translate: 0 0; } }
 @keyframes ptg-lamp { 0% { opacity: 0.25; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0.25; } }
