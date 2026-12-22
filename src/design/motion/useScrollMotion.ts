@@ -9,6 +9,8 @@ import { useEffect, type RefObject } from 'react';
  *   --shift   px between the viewport's centre and the scene's: layers marked data-depth move by
  *             a share of it, so far things lag and near things lead (parallax)
  *   --leave   0 to 1 as the scene scrolls up and out: dusk gathers, the sun sinks
+ *   --through 0 to 1 from the scene's top entering at the bottom to its bottom leaving at the
+ *             top: a whole passage, for things that travel across a scene, like a setting sun
  * On each scene and each [data-wipe] or [data-step] element:
  *   --arrive  0 to 1 as it rises into view: paintings brush in, characters step forward
  * On the page:
@@ -42,6 +44,7 @@ export function useScrollMotion(root: RefObject<HTMLElement | null>) {
           el.style.setProperty('--shift', `${shift.toFixed(1)}px`);
           el.style.setProperty('--leave', clamp(-r.top / Math.max(r.height, 1), 0, 1).toFixed(3));
           el.style.setProperty('--arrive', clamp((vh - r.top) / (vh * 0.6), 0, 1).toFixed(3));
+          el.style.setProperty('--through', clamp((vh - r.top) / (vh + r.height), 0, 1).toFixed(3));
         }
         for (const el of wipes) {
           // a painting brushes in over the first three quarters of its own height on screen
@@ -74,7 +77,7 @@ export function useScrollMotion(root: RefObject<HTMLElement | null>) {
         frame = 0;
         delete page.dataset.motion;
         page.style.removeProperty('--v');
-        for (const el of [...scenes, ...wipes, ...steps]) ['--shift', '--leave', '--arrive'].forEach((p) => el.style.removeProperty(p));
+        for (const el of [...scenes, ...wipes, ...steps]) ['--shift', '--leave', '--arrive', '--through'].forEach((p) => el.style.removeProperty(p));
       };
     };
 

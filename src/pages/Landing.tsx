@@ -1,7 +1,10 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { config, explorerLink, isContractConfigured } from '@/config/network';
 import { shortAddress } from '@/lib/format';
-import { Sun, Mountains, Hill, Clouds, Pagoda, InkEdge } from '@/design/scenery/Scenery';
+import { Sun, Mountains, Hill, Clouds, Pagoda, Shrine, InkEdge } from '@/design/scenery/Scenery';
+import { Backdrop } from '@/design/scenery/Backdrop';
+import { Birds, Beams, Glow, Mist, Motes, Toll } from '@/design/scenery/Ambient';
+import { ChapterHeading } from '@/design/type/ChapterHeading';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
 import { PetalField } from '@/design/sakura/PetalField';
 import { Character } from '@/design/characters/Character';
@@ -18,6 +21,7 @@ const SECTIONS = [
   { id: 'top', label: 'AfterLife' },
   { id: 'about', label: 'About' },
   { id: 'roles', label: 'Three people, one vault' },
+  { id: 'vow', label: 'Guardians never touch the XLM' },
   { id: 'schedule', label: 'Five states, one clock' },
   { id: 'needs', label: 'What you need' },
 ];
@@ -80,8 +84,15 @@ function Hero() {
 }
 
 // ---------------------------------------------------------------------------
-// Below the painting: the facts the old home page carried, on the new paper
+// Below the painting: each fact the old home page carried, now in a painting of its own
 // ---------------------------------------------------------------------------
+
+/** A painted scene that pauses its petals and ambient life once it scrolls away. */
+function Scene({ id, className, label, dusk, style, children }: { id: string; className: string; label: string; dusk?: boolean; style?: CSSProperties; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  useScene(ref);
+  return <section ref={ref} id={id} className={`home-scene scene ${className}`} data-dusk={dusk || undefined} aria-labelledby={label} style={style}>{children}</section>;
+}
 
 const CONTRAST = [
   { what: 'The keys', without: 'Your seed phrase goes with you.', with: 'Nothing to hand over. The contract holds the XLM.' },
@@ -89,20 +100,28 @@ const CONTRAST = [
   { what: 'What heirs get', without: 'An address they can see and never open.', with: 'Their share, on the vesting schedule you set.' },
 ];
 
+/** The temple bell at dusk: the clock that keeps the vault, tolling. */
 function About() {
   return (
-    <section id="about" className="home-about al-ink" aria-labelledby="about-head">
+    <Scene id="about" className="home-about al-ink" label="about-head">
       <InkEdge className="home-about__edge" />
-      <div className="al-wrap home-about__grid">
-        <div className="home-about__intro">
-          <h2 id="about-head" className="al-heading">Inheritance for XLM, kept by a clock</h2>
-          <p className="al-lede">Check in now and then. Go quiet, and your heirs claim.</p>
-          <div className="home-actions">
-            <InkLink to="/app" look="paper">Open the vault</InkLink>
-            <a className="al-link" href={SOURCE} target="_blank" rel="noreferrer">Read the contract</a>
-          </div>
+      <Backdrop src="/art/plates/bell.webp" w={1536} h={864} focus={0.5} className="home-about__art">
+        <Glow x={62.5} y={25} size={30} />
+        <Toll x={79.8} y={60} size={34} />
+        <Mist x={36} y={56} w={40} h={16} />
+        <Birds x={50} y={14} />
+      </Backdrop>
+      <PetalField count={10} seed={21} />
+      <div className="al-wrap home-words">
+        <ChapterHeading
+          id="about-head" kanji="鐘" mark="The vault" title="Inheritance for XLM, kept by a clock"
+          voice="Check in now and then. Go quiet, and your heirs claim."
+        />
+        <div className="home-actions">
+          <InkLink to="/app" look="paper">Open the vault</InkLink>
+          <a className="al-link" href={SOURCE} target="_blank" rel="noreferrer">Read the contract</a>
         </div>
-        <div className="home-about__table">
+        <div className="home-about__table" data-wipe>
           <h3 className="home-about__sub">What a silent wallet turns into</h3>
           <div className="home-rows" role="table" aria-label="What a silent wallet turns into">
             <div role="row" className="home-rows__row home-rows__row--head">
@@ -120,7 +139,7 @@ function About() {
           </div>
         </div>
       </div>
-    </section>
+    </Scene>
   );
 }
 
@@ -142,6 +161,10 @@ const ROLES = [
   },
 ] as const;
 
+/**
+ * The three of them on one hill at sunset: choosing a part brings that figure into colour
+ * and moves the sun behind them; the other two fall back into ink.
+ */
 function Roles() {
   const [active, setActive] = useState(0);
   const select = (i: number) => {
@@ -152,43 +175,70 @@ function Roles() {
     if (e.key === 'ArrowRight') select((active + 1) % ROLES.length);
     if (e.key === 'ArrowLeft') select((active + ROLES.length - 1) % ROLES.length);
   };
+  const who = ROLES[active].key;
 
   return (
-    <section id="roles" className="home-roles" aria-labelledby="roles-head">
-      <div className="al-wrap home-roles__grid">
-        <div className="home-roles__head">
-          <h2 id="roles-head" className="al-heading">Three people, one vault</h2>
-          <div className="home-tabs" role="tablist" aria-label="Role" onKeyDown={onKey}>
-            {ROLES.map((r, i) => (
-              <button
-                key={r.key} id={`role-tab-${r.key}`} type="button" role="tab" className="home-tab"
-                aria-selected={i === active} aria-controls={`role-${r.key}`} tabIndex={i === active ? 0 : -1}
-                onClick={() => setActive(i)}
-              >
-                {r.tab}
-              </button>
-            ))}
-          </div>
+    <Scene id="roles" className="home-roles" label="roles-head" dusk>
+      <div className="home-roles__stage" data-active={who} aria-hidden="true">
+        <div className="home-roles__sun" data-depth="far"><Sun /></div>
+        <div className="home-roles__ridge" data-depth="mid"><Mountains seed={17} /></div>
+        <div className="home-roles__shrine" data-depth="mid"><Shrine /></div>
+        <div className="home-roles__who home-roles__who--beneficiary" data-on={who === 'beneficiary' || undefined} data-depth="near" data-step><Character pose="successor-kneel" decorative /></div>
+        <div className="home-roles__who home-roles__who--owner" data-on={who === 'owner' || undefined} data-depth="near" data-step><Character pose="owner-stand" decorative /></div>
+        <div className="home-roles__who home-roles__who--guardian" data-on={who === 'guardian' || undefined} data-depth="near" data-step><Character pose="guardian-kneel" decorative /></div>
+        <div className="home-roles__hill" data-depth="near"><Hill crown={0.45} /></div>
+        <SakuraBranch corner="tr" seed={27} bloom={0.42} className="home-roles__branch" />
+        <PetalField count={14} seed={33} />
+      </div>
+      <div className="al-wrap home-roles__words">
+        <ChapterHeading
+          id="roles-head" kanji="三" mark="The people" title="Three people, one vault"
+          voice="I keep the vault. My guardians watch the clock. My heirs receive what I set aside."
+        />
+        <div className="home-tabs" role="tablist" aria-label="Role" onKeyDown={onKey}>
+          {ROLES.map((r, i) => (
+            <button
+              key={r.key} id={`role-tab-${r.key}`} type="button" role="tab" className="home-tab"
+              aria-selected={i === active} aria-controls={`role-${r.key}`} tabIndex={i === active ? 0 : -1}
+              onClick={() => setActive(i)}
+            >
+              {r.tab}
+            </button>
+          ))}
         </div>
         {ROLES.map((r, i) => (
-          <div
-            key={r.key} id={`role-${r.key}`} role="tabpanel" aria-labelledby={`role-tab-${r.key}`}
-            hidden={i !== active} className="home-role al-sheet al-paper"
-          >
+          <div key={r.key} id={`role-${r.key}`} role="tabpanel" aria-labelledby={`role-tab-${r.key}`} hidden={i !== active} className="home-role">
             <h3 className="home-role__title">{r.title}</h3>
             <p className="home-role__line">{r.line}</p>
             <dl className="home-facts">
               {r.facts.map(([dt, dd]) => <div key={dt}><dt>{dt}</dt><dd>{dd}</dd></div>)}
             </dl>
-            <InkLink to={r.to} look="brush">{r.go}</InkLink>
+            <InkLink to={r.to} look="ink">{r.go}</InkLink>
           </div>
         ))}
-        <div className="home-roles__statement">
-          <p>Guardians can vote but never touch the XLM</p>
-          <a className="al-link" href={SOURCE} target="_blank" rel="noreferrer">See confirm_inactivity in the source</a>
-        </div>
       </div>
-    </section>
+    </Scene>
+  );
+}
+
+/** The guardian kneels before the sealed treasure and never lays a hand on it. */
+function Vow() {
+  return (
+    <Scene id="vow" className="home-vow al-ink" label="vow-head">
+      <Backdrop src="/art/plates/sealed.webp" w={1536} h={864} focus={1} className="home-vow__art">
+        <Glow x={69.5} y={24} size={20} />
+        <Beams x={44} y={66} w={56} h={34} />
+        <Motes x={60} y={14} w={26} h={56} seed={5} />
+      </Backdrop>
+      <PetalField count={8} seed={47} />
+      <div className="al-wrap home-words">
+        <ChapterHeading
+          id="vow-head" kanji="封" mark="The seal" title="Guardians can vote but never touch the XLM"
+          voice="They can say I am gone. They can never take a single coin."
+        />
+        <a className="al-link home-vow__link" href={SOURCE} target="_blank" rel="noreferrer">See confirm_inactivity in the source</a>
+      </div>
+    </Scene>
   );
 }
 
@@ -200,53 +250,86 @@ const SCHEDULE: { key: string; state: string; when: string; who: string }[] = [
   { key: 'completed', state: 'Completed', when: 'Every heir has claimed in full', who: 'Nobody' },
 ];
 
+/**
+ * The clock as a day: the sun crosses the sky as the page scrolls, from the owner's morning
+ * to the night when every heir has claimed, and each state lights as the sun reaches it.
+ */
 function Schedule() {
   return (
-    <section id="schedule" className="home-schedule" aria-labelledby="schedule-head">
+    <Scene id="schedule" className="home-clock" label="schedule-head">
       <div className="al-wrap">
-        <div className="al-sheet al-paper home-schedule__sheet">
-          <h2 id="schedule-head" className="al-heading">Five states, one clock</h2>
-          <div className="home-table-wrap">
-            <table className="home-table">
-              <thead><tr><th scope="col">State</th><th scope="col">Begins when</th><th scope="col">Who acts</th></tr></thead>
-              <tbody>
-                {SCHEDULE.map((s) => (
-                  <tr key={s.key}>
-                    <th scope="row"><span className="al-state" data-state={s.key}>{s.state}</span></th>
-                    <td>{s.when}</td>
-                    <td>{s.who}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <ChapterHeading
+          id="schedule-head" kanji="時" mark="The clock" title="Five states, one clock"
+          voice="The sun crosses the sky once. A check-in brings it back to morning."
+        />
       </div>
-    </section>
+      <div className="home-clock__sky" aria-hidden="true">
+        <div className="home-clock__night" />
+        <svg className="home-clock__arc" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M10 14 Q50 14 90 76" />
+        </svg>
+        {SCHEDULE.map((s, i) => (
+          <span key={s.key} className="home-clock__mark" style={{ '--ti': i / 4 } as CSSProperties} />
+        ))}
+        <div className="home-clock__sun"><Sun ring={false} /></div>
+        <div className="home-clock__ridge"><Hill crown={0.4} /></div>
+        <Birds x={18} y={30} />
+      </div>
+      <ol className="al-wrap home-clock__states">
+        {SCHEDULE.map((s, i) => (
+          <li key={s.key} className="home-clock__state" style={{ '--ti': i / 4 } as CSSProperties}>
+            <span className="al-state" data-state={s.key}>{s.state}</span>
+            <span className="home-clock__when">{s.when}</span>
+            <span className="home-clock__who">{s.who}</span>
+          </li>
+        ))}
+      </ol>
+    </Scene>
   );
 }
 
+const NEEDS: { dt: string; dd: ReactNode }[] = [
+  { dt: 'A Stellar wallet', dd: 'Freighter, Albedo, xBull or Lobstr' },
+  {
+    dt: 'A funded account',
+    dd: <>On testnet, <a className="al-link" href="https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot" target="_blank" rel="noreferrer">Friendbot</a> sends free test XLM</>,
+  },
+  {
+    dt: 'The contract',
+    dd: <>
+      {isContractConfigured
+        ? <a className="al-link home-ema__address" href={explorerLink.contract(config.contractId)} target="_blank" rel="noreferrer">{shortAddress(config.contractId, 8)}</a>
+        : 'Not configured in this build'}
+      {isContractConfigured && <> on Stellar {config.network === 'mainnet' ? 'mainnet' : 'testnet'}</>}
+    </>,
+  },
+  { dt: 'The fee', dd: '10% of each claim, paid to the platform treasury, and nothing else' },
+];
+
+/** The torii stairway at sunrise: what to bring, written on votive plaques, and the first step. */
 function Needs() {
   return (
-    <section id="needs" className="home-needs" aria-labelledby="needs-head">
-      <div className="al-wrap">
-        <h2 id="needs-head" className="al-heading">What you need</h2>
-        <dl className="home-index">
-          <div><dt>A Stellar wallet</dt><dd>Freighter, Albedo, xBull or Lobstr</dd></div>
-          <div>
-            <dt>A funded account</dt>
-            <dd>On testnet, <a className="al-link" href="https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot" target="_blank" rel="noreferrer">Friendbot</a> sends free test XLM</dd>
-          </div>
-          <div>
-            <dt>The contract</dt>
-            <dd>
-              {isContractConfigured
-                ? <a className="al-link home-index__address" href={explorerLink.contract(config.contractId)} target="_blank" rel="noreferrer">{shortAddress(config.contractId, 8)}</a>
-                : 'Not configured in this build'}
-              {isContractConfigured && <> on Stellar {config.network === 'mainnet' ? 'mainnet' : 'testnet'}</>}
-            </dd>
-          </div>
-          <div><dt>The fee</dt><dd>10% of each claim, paid to the platform treasury, and nothing else</dd></div>
+    <Scene id="needs" className="home-needs" label="needs-head">
+      <Backdrop src="/art/plates/torii.webp" w={1536} h={864} focus={0.5} className="home-needs__art">
+        <Glow x={74.4} y={11} size={28} />
+        <Birds x={34} y={22} count={4} />
+        <Mist x={0} y={72} w={44} h={18} />
+      </Backdrop>
+      <PetalField count={14} seed={59} />
+      <div className="al-wrap home-words">
+        <ChapterHeading
+          id="needs-head" kanji="始" mark="To begin" title="What you need"
+          voice="A wallet, some test XLM, and two minutes to try it."
+        />
+        <dl className="home-ema">
+          {NEEDS.map((n, i) => (
+            <div key={n.dt} className="home-ema__plaque" data-step style={{ '--swing': `${(i % 2 ? 1 : -1) * (5 + i)}deg` } as CSSProperties}>
+              <div className="home-ema__wood">
+                <dt>{n.dt}</dt>
+                <dd>{n.dd}</dd>
+              </div>
+            </div>
+          ))}
         </dl>
         <div className="home-close">
           <p className="home-close__line">Try a two-minute threshold on testnet</p>
@@ -256,7 +339,7 @@ function Needs() {
           </div>
         </div>
       </div>
-    </section>
+    </Scene>
   );
 }
 
@@ -266,6 +349,7 @@ export default function Landing() {
       <Hero />
       <About />
       <Roles />
+      <Vow />
       <Schedule />
       <Needs />
     </ScrollPage>

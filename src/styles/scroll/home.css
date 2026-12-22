@@ -120,23 +120,55 @@
   .hero__cue-ring { display: none; }
 }
 
-/* ---------- about: a band of ink below the hill ---------- */
-.home-about { position: relative; padding-block: var(--space-16) var(--space-24); }
-.home-about__edge { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); }
-.home-about__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-16); align-items: start; }
-.home-about .al-heading { color: var(--persimmon); }
-.home-about .al-lede { margin-top: var(--space-6); }
-.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin-top: var(--space-8); }
-.home-about__sub { margin: 0 0 var(--space-4); font: 600 22px/1.3 var(--font-mincho); }
-.home-rows__row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); padding-block: var(--space-4); border-top: 1px solid var(--rule-washi); font: 400 16px/1.6 var(--font-gothic); }
-.home-rows__row--head { border-top: 0; padding-bottom: var(--space-2); font: 500 14px/1.3 var(--font-gothic); color: var(--sakura); }
-.home-rows__what { font: 600 17px/1.45 var(--font-mincho); }
+/* ---------- below the painting: one painted scene per fact ---------- */
+/* clip, not hidden: a hidden overflow would make each scene its own scroller and unpin the backdrop */
+.home-scene { position: relative; isolation: isolate; overflow: clip; }
+/* the words of a painted scene stand on its calm side, over the painting's own empty sky */
+.home-words { position: relative; z-index: 6; display: grid; justify-items: start; gap: var(--space-8); }
+.home-words > * { max-width: min(100%, var(--words, 600px)); }
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); }
+.home-about, .home-vow, .home-needs { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100svh; }
+:is(.home-about, .home-vow, .home-needs) > :is(.backdrop, .home-words) { grid-area: 1 / 1; }
+.home-about > .home-words, .home-vow > .home-words, .home-needs > .home-words { padding-block: 128px var(--space-24); }
+.home-vow > .home-words { min-height: 100svh; align-content: center; --words: 460px; }
+.home-needs { --scrim: rgba(248, 101, 6, 0.9); --scrim-mid: rgba(248, 101, 6, 0.55); }
+.home-about .al-chapter__voice, .home-vow .al-chapter__voice { color: var(--washi); }
+
+/* the bell: the torn ink edge rises into the hill above it */
+.home-about { overflow: visible; }
+.home-about__edge { position: absolute; z-index: 7; left: 0; right: 0; bottom: calc(100% - 1px); }
+.home-about__sub { margin: 0 0 var(--space-4); font: 600 22px/1.3 var(--font-mincho); color: var(--washi); }
+.home-about__table { width: 100%; padding: var(--space-6) var(--space-6) var(--space-2); background: rgba(30, 9, 3, 0.72); border-top: 2px solid var(--persimmon); }
+.home-rows__row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-4); border-top: 1px solid var(--rule-washi); font: 400 15px/1.55 var(--font-gothic); color: var(--washi); }
+.home-rows__row--head { border-top: 0; padding-top: 0; padding-bottom: var(--space-2); font: 500 14px/1.3 var(--font-gothic); color: var(--sakura); }
+.home-rows__what { font: 600 17px/1.4 var(--font-mincho); }
 .home-rows__without { opacity: 0.78; }
 
-/* ---------- roles ---------- */
-.home-roles { padding-block: var(--space-24); }
-.home-roles__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-12) var(--space-16); align-items: start; }
-.home-roles__head { display: grid; gap: var(--space-8); justify-items: start; }
+/* ---------- the three on one hill ---------- */
+.home-roles { min-height: max(100svh, 760px); display: flex; align-items: center; padding-block: 128px var(--space-24); }
+.home-roles__stage {
+  position: absolute; z-index: 0; top: 0; bottom: 0; left: 42%; right: 0; container-type: size;
+  --u: min(0.86cqh, 0.92cqw);
+  --axis: calc(50cqw - var(--u) * 11);
+  --dx: 0px;
+}
+.home-roles__stage[data-active="beneficiary"] { --dx: calc(var(--u) * -23); }
+.home-roles__stage[data-active="guardian"] { --dx: calc(var(--u) * 37); }
+.home-roles__sun { position: absolute; width: calc(var(--u) * 58); aspect-ratio: 1; left: calc(var(--axis) - var(--u) * 29); bottom: calc(var(--u) * 22); transform: translateX(var(--dx)); transition: transform 1100ms var(--ease-out); }
+.home-roles__ridge { position: absolute; left: -10%; right: 0; bottom: calc(var(--u) * 6); height: calc(var(--u) * 24); -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%); mask-image: linear-gradient(90deg, transparent, #000 24%); }
+.home-roles__ridge .mountains { overflow: visible; }
+.home-roles__shrine { position: absolute; right: calc(var(--u) * -16); bottom: calc(var(--u) * 9); height: calc(var(--u) * 17); --sil: var(--temple); }
+.home-roles__who { position: absolute; z-index: 2; }
+.home-roles__who--owner { left: var(--axis); bottom: calc(var(--u) * 9); height: calc(var(--u) * 62); transform: translateX(-38%); }
+.home-roles__who--beneficiary { z-index: 3; left: calc(var(--axis) - var(--u) * 40); bottom: calc(var(--u) * 5); height: calc(var(--u) * 38); }
+.home-roles__who--guardian { z-index: 3; left: calc(var(--axis) + var(--u) * 13); bottom: calc(var(--u) * 4); height: calc(var(--u) * 26); }
+/* the chosen one in colour; the others fall back into ink */
+.home-roles__who .cast { transition: filter 800ms var(--ease-out), opacity 800ms var(--ease-out); }
+.home-roles__who:not([data-on]) .cast { filter: brightness(0); opacity: 0.82; }
+.home-roles__hill { position: absolute; z-index: 4; left: calc(var(--axis) - var(--u) * 62); right: calc(var(--u) * -10); bottom: 0; height: calc(var(--u) * 11); }
+.home-roles__branch { z-index: 5; width: calc(var(--u) * 40); }
+.home-roles__words { position: relative; z-index: 6; display: grid; justify-items: start; gap: var(--space-8); --words: min(520px, 36vw); }
+.home-roles__words > * { max-width: var(--words); }
 .home-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .home-tab {
   min-height: 44px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer;
@@ -148,42 +180,91 @@
 .home-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .home-role { display: grid; gap: var(--space-6); justify-items: start; }
 .home-role[hidden] { display: none; }
-.home-role__title { margin: 0; font: 600 clamp(24px, 2.4vw, 32px)/1.2 var(--font-mincho); }
-.home-role__line { margin: 0; max-width: 52ch; font: 400 18px/1.7 var(--font-mincho); color: var(--sumi-2); }
-.home-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); width: 100%; margin: 0; padding-top: var(--space-6); border-top: 1px solid var(--rule); }
+.home-role__title { margin: 0; font: 600 clamp(24px, 2.2vw, 30px)/1.2 var(--font-mincho); }
+.home-role__line { margin: 0; max-width: 44ch; font: 400 18px/1.65 var(--font-mincho); }
+.home-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); width: 100%; margin: 0; padding-top: var(--space-4); border-top: 2px solid var(--sumi); }
 .home-facts dt { font: 500 14px/1.3 var(--font-gothic); color: var(--sumi-2); }
-.home-facts dd { margin: var(--space-1) 0 0; font: 500 17px/1.45 var(--font-gothic); }
-.home-roles__statement { grid-column: 1 / -1; display: grid; gap: var(--space-4); justify-items: start; padding-top: var(--space-8); }
-.home-roles__statement p { margin: 0; max-width: 22ch; font: 400 clamp(30px, 3.6vw, 52px)/1.02 var(--font-brush); text-transform: uppercase; }
+.home-facts dd { margin: var(--space-1) 0 0; font: 500 16px/1.45 var(--font-gothic); }
+@media (prefers-reduced-motion: no-preference) {
+  .home-role:not([hidden]) { animation: home-role-in 600ms var(--ease-out) both; }
+}
+@keyframes home-role-in { from { opacity: 0; transform: translateY(10px); } }
 
-/* ---------- schedule ---------- */
-.home-schedule { padding-bottom: var(--space-24); }
-.home-schedule__sheet { display: grid; gap: var(--space-8); }
-.home-table-wrap { overflow-x: auto; }
-.home-table { width: 100%; min-width: 560px; border-collapse: collapse; font: 400 16px/1.55 var(--font-gothic); }
-.home-table th, .home-table td { padding: var(--space-4) var(--space-6) var(--space-4) 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
-.home-table thead th { padding-block: 0 var(--space-3); border-top: 0; font: 500 14px/1.3 var(--font-gothic); color: var(--sumi-2); }
-.home-table td:last-child { color: var(--sumi-2); }
+/* ---------- the sealed treasure ---------- */
+.home-vow__link { color: var(--washi); }
 
-/* ---------- what you need, and the close ---------- */
-.home-needs { padding-bottom: var(--space-24); }
-.home-index { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); margin: var(--space-8) 0 0; }
-.home-index > div { padding-top: var(--space-4); border-top: 2px solid var(--sumi); }
-.home-index dt { font: 600 19px/1.3 var(--font-mincho); }
-.home-index dd { margin: var(--space-2) 0 0; font: 400 16px/1.6 var(--font-gothic); }
-.home-index .al-link { font: inherit; }
-.home-index__address { font-variant-numeric: tabular-nums; }
-.home-close { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-6); margin-top: var(--space-24); }
-.home-close__line { margin: 0; max-width: 16ch; font: 400 clamp(32px, 4.2vw, 60px)/1 var(--font-brush); text-transform: uppercase; }
-.home-close .home-actions { margin-top: 0; }
+/* ---------- the clock as a day ---------- */
+.home-clock {
+  padding-top: 128px;
+  /* the sun's place in its day, 0 morning to 1 night, as the scene passes through the screen */
+  --t: clamp(0, (var(--through, 0.55) - 0.24) / 0.44, 1);
+}
+.home-clock__sky { position: relative; height: clamp(340px, 54svh, 600px); margin-top: var(--space-8); container-type: size; overflow: hidden; }
+.home-clock__night { position: absolute; inset: 0; background: linear-gradient(rgba(30, 9, 3, 0), var(--sumi) 34%, var(--temple) 90%); opacity: calc(var(--t) * 0.78); }
+.home-clock__arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.home-clock__arc path { fill: none; stroke: var(--sumi); stroke-width: 1.5; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.6; }
+.home-clock__mark { position: absolute; left: calc(10% + 80% * var(--ti)); top: calc(14% + 62% * var(--ti) * var(--ti)); width: 14px; height: 14px; translate: -50% -50%; border-radius: 50%; background: var(--washi); box-shadow: 0 0 0 3px var(--sumi); }
+.home-clock__sun { position: absolute; left: 10%; top: 14%; width: min(34cqh, 20cqw); aspect-ratio: 1; translate: calc(-50% + var(--t) * 80cqw) calc(-50% + var(--t) * var(--t) * 62cqh); }
+.home-clock__ridge { position: absolute; z-index: 1; left: -2%; right: -2%; bottom: -1px; height: 22%; }
+.home-clock__ridge .hill path { fill: var(--sumi); }
+.home-clock .amb-birds { z-index: 1; }
+.home-clock__states { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); margin: 0 auto; padding-top: var(--space-8); padding-bottom: var(--space-24); list-style: none; }
+.home-clock__state { display: grid; align-content: start; justify-items: start; gap: var(--space-2); padding-top: var(--space-4); border-top: 2px solid var(--sumi); }
+.home-clock__when { font: 600 17px/1.35 var(--font-mincho); }
+.home-clock__who { font: 400 15px/1.5 var(--font-gothic); color: var(--sumi-2); }
+/* each state lights as the sun reaches it */
+[data-motion] .home-clock__state, [data-motion] .home-clock__mark {
+  --d: max(var(--t) - var(--ti), var(--ti) - var(--t));
+  opacity: calc(1 - min(var(--d) * 2.6, 0.3));
+}
+[data-motion] .home-clock__state { translate: 0 calc(min(var(--d) * 2.6, 1) * 8px); }
 
-@media (max-width: 960px) {
-  .home-about__grid, .home-roles__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
-  .home-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* ---------- what you need, on votive plaques, and the first step ---------- */
+.home-needs { --words: 540px; }
+.home-ema { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); width: 100%; margin: 0; }
+.home-ema__plaque { position: relative; padding-top: 22px; filter: drop-shadow(0 12px 14px rgba(30, 9, 3, 0.3)); transform-origin: 50% 0; }
+.home-ema__plaque::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 0; width: 2px; height: 34px; translate: -50% 0; background: var(--sun-deep); }
+.home-ema__plaque::after { content: ""; position: absolute; z-index: 1; left: 50%; top: 30px; width: 10px; height: 10px; translate: -50% 0; border-radius: 50%; background: var(--sun-deep); }
+.home-ema__wood {
+  min-height: 148px; padding: 48px var(--space-6) var(--space-6);
+  clip-path: polygon(0 26px, 50% 0, 100% 26px, 100% 100%, 0 100%);
+  background: repeating-linear-gradient(90deg, rgba(88, 32, 13, 0.05) 0 2px, transparent 2px 13px), var(--washi);
+  box-shadow: inset 0 -5px 0 var(--sakura-shade); transform-origin: 50% -22px;
+}
+.home-ema dt { font: 600 18px/1.3 var(--font-mincho); }
+.home-ema dd { margin: var(--space-2) 0 0; font: 400 15px/1.55 var(--font-gothic); color: var(--sumi-2); }
+.home-ema .al-link { font: inherit; color: var(--sumi); }
+.home-ema__address { font-variant-numeric: tabular-nums; }
+[data-motion] .home-ema__plaque { rotate: calc((1 - var(--arrive, 1)) * var(--swing, 6deg)); }
+@media (prefers-reduced-motion: no-preference) {
+  .home-ema__wood { animation: home-ema-sway 5.5s var(--ease-sway) infinite alternate; }
+  .home-ema__plaque:nth-child(even) .home-ema__wood { animation-duration: 6.4s; animation-delay: -2s; }
+  .scene:not([data-inview]) .home-ema__wood { animation-play-state: paused; }
+}
+@keyframes home-ema-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+.home-close { display: grid; gap: var(--space-6); justify-items: start; }
+.home-close__line { margin: 0; max-width: 16ch; font: 400 clamp(32px, 3.6vw, 54px)/1 var(--font-brush); text-transform: uppercase; }
+
+/* ---------- narrow screens: each painting becomes a band above its words ---------- */
+@media (max-aspect-ratio: 5/4), (max-width: 960px) {
+  .home-about, .home-vow, .home-needs { min-height: 0; }
+  .home-about .backdrop, .home-vow .backdrop, .home-needs .backdrop { margin-bottom: calc(var(--space-12) * -1); }
+  .backdrop::after { content: none; }
+  .home-about > .home-words, .home-vow > .home-words, .home-needs > .home-words { grid-area: 2 / 1; padding-top: 0; min-height: 0; }
+  .home-words > * { max-width: 100%; }
+  .home-roles { flex-direction: column; align-items: stretch; min-height: 0; padding-top: var(--space-24); padding-bottom: 0; }
+  .home-roles__words > * { max-width: 100%; }
+  .home-roles__stage { position: relative; inset: auto; order: 2; height: min(86vw, 560px); margin-top: var(--space-8); }
+  .home-roles__words { --words: 100%; }
+}
+@media (max-width: 760px) {
+  .home-clock__states { grid-template-columns: minmax(0, 1fr); }
+  .home-clock__sky { height: 300px; }
 }
 @media (max-width: 600px) {
   .home-rows__row--head { display: none; }
   .home-rows__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2) var(--space-4); }
   .home-rows__what { grid-column: 1 / -1; }
-  .home-facts, .home-index { grid-template-columns: minmax(0, 1fr); }
+  .home-facts, .home-ema { grid-template-columns: minmax(0, 1fr); }
+  .home-about__table { padding-inline: var(--space-4); }
 }

@@ -55,3 +55,4 @@
 
 /* a painted plate pans inside its frame */
 [data-motion] .plate__img { translate: 0 calc(var(--shift, 0px) * -0.18); }
+
