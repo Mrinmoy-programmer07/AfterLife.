@@ -64,33 +64,17 @@
 .hero__tag { margin: 0 0 var(--space-1); font: 600 clamp(16px, calc(var(--u) * 2.3), 22px)/1.25 var(--font-mincho); }
 .hero__body { margin: 0; font: 400 clamp(12px, calc(var(--u) * 1.45), 14px)/1.5 var(--font-mincho); }
 
-/* scroll cue, on the hill */
-.hero__cue {
-  position: absolute; z-index: 6; left: var(--axis); bottom: calc(var(--u) * 2.5); transform: translateX(-50%);
-  display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6) var(--space-4) var(--space-1);
-  color: var(--washi); text-decoration: none; font: 600 13px/1 var(--font-mincho); letter-spacing: 0.24em; text-transform: uppercase; white-space: nowrap;
-}
-.hero__cue-ring { position: absolute; left: 50%; top: calc(var(--space-6) - 50px); width: 76px; height: 76px; transform: translateX(-50%); overflow: visible; }
-.hero__cue-ring circle { fill: none; stroke: var(--washi); stroke-width: 2.2; opacity: 0.85; }
-.hero__cue-arrow { width: 16px; height: 16px; overflow: visible; }
-.hero__cue-arrow path { fill: none; stroke: var(--washi); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.hero__cue:hover span { text-decoration: underline; text-underline-offset: 6px; }
-.hero__cue:focus-visible { outline: 2px solid var(--washi); outline-offset: 4px; border-radius: var(--radius-seal); }
-
 /* one entrance: the sun rises, the name is brushed on, the owner steps up, the words settle */
 @media (prefers-reduced-motion: no-preference) {
   .hero__sun { animation: hero-sun 1600ms var(--ease-out) both; }
   .hero__word .al-hero-word__name { animation: hero-brush var(--dur-enter) var(--ease-out) 250ms both; }
   .hero__owner { animation: hero-step var(--dur-enter) var(--ease-out) 550ms both; }
-  .hero__copy, .hero__cue { animation: hero-settle 900ms var(--ease-out) 1050ms both; }
-  .hero__cue-arrow { animation: hero-nudge 1800ms var(--ease-sway) 2200ms infinite alternate; }
-  .scene:not([data-inview]) .hero__cue-arrow { animation-play-state: paused; }
+  .hero__copy { animation: hero-settle 900ms var(--ease-out) 1050ms both; }
 }
 @keyframes hero-sun { from { opacity: 0; transform: translateY(calc(var(--u) * 3)) scale(0.96); } }
 @keyframes hero-brush { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -2% -20% 0); } }
 @keyframes hero-step { from { opacity: 0; transform: translate(-38%, calc(var(--u) * 2)); } }
 @keyframes hero-settle { from { opacity: 0; } }
-@keyframes hero-nudge { to { transform: translateY(4px); } }
 
 /* ---------- tall screens: the painting on top, the words on the hill below ---------- */
 @media (max-aspect-ratio: 5/4), (max-width: 760px) {
@@ -106,9 +90,7 @@
   .hero__branch--right { width: calc(var(--u) * 24); bottom: calc(var(--u) * 10); }
   .hero__branch--bl { width: calc(var(--u) * 22); }
   .hero__edge { display: block; position: absolute; z-index: 4; left: 0; right: 0; bottom: -1px; height: calc(var(--u) * 5); }
-  .hero__copy { position: relative; right: auto; bottom: auto; width: auto; padding: var(--space-6) var(--gutter) var(--space-4); background: var(--sumi); color: var(--washi); text-align: left; }
-  .hero__cue { position: relative; left: auto; bottom: auto; transform: none; justify-items: start; padding: var(--space-6) var(--gutter) var(--space-12); background: var(--sumi); }
-  .hero__cue-ring { display: none; }
+  .hero__copy { position: relative; right: auto; bottom: auto; width: auto; padding: var(--space-6) var(--gutter) var(--space-12); background: var(--sumi); color: var(--washi); text-align: left; }
 }
 
 /* ---------- below the painting: one painted scene per fact ---------- */

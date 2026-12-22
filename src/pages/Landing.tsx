@@ -63,14 +63,6 @@ function Hero() {
           Protect what matters. Preserve what remains.
         </p>
       </div>
-
-      <a className="hero__cue" href="#about">
-        <svg className="hero__cue-ring" viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="44" pathLength={100} strokeDasharray="78 22" transform="rotate(-50 50 50)" filter="url(#ink-rough)" />
-        </svg>
-        <span>Scroll to explore</span>
-        <svg className="hero__cue-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2V14M3 9L8 14L13 9" /></svg>
-      </a>
     </section>
   );
 }
