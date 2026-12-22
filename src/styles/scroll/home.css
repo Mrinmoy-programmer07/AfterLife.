@@ -122,43 +122,8 @@
 :is(.home-about, .home-vow, .home-needs) > :is(.backdrop, .home-words) { grid-area: 1 / 1; }
 .home-about > .home-words, .home-vow > .home-words, .home-needs > .home-words { padding-block: 128px var(--space-24); }
 .home-vow > .home-words { min-height: 100svh; align-content: center; --words: 460px; }
-
-/* ---------- the seal: one painted hall at sunset, its light alive, the words on a talisman ---------- */
-/* the talisman's paper carries the words, so the painting needs only a light scrim */
-.home-vow { --scrim: rgba(30, 9, 3, 0.5); --scrim-mid: rgba(30, 9, 3, 0.12); }
-/* every light sits on the painting's own percentages */
-.home-vow__glow, .home-vow__ward { position: absolute; translate: -50% -50%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen; pointer-events: none; }
-.home-vow__glow--sun { left: 64.1%; top: 24.9%; width: 26%; background: radial-gradient(closest-side, rgba(255, 213, 170, 0.45), rgba(248, 101, 6, 0.18) 55%, transparent); }
-.home-vow__glow--lamp { left: 6.8%; top: 14.8%; width: 11%; background: radial-gradient(closest-side, rgba(255, 213, 170, 0.6), rgba(248, 101, 6, 0.22) 50%, transparent); }
-/* the paper seal on the chest's lid holds a little fire */
-.home-vow__ward { left: 53.7%; top: 51%; width: 5%; background: radial-gradient(closest-side, rgba(248, 101, 6, 0.75), rgba(220, 60, 8, 0.25) 50%, transparent); }
-/* the sun's path on the lake and its reflection on the floor, broken by moving ripples */
-.home-vow__shimmer { position: absolute; mix-blend-mode: screen; pointer-events: none;
-  background: repeating-linear-gradient(180deg, rgba(255, 213, 170, 0) 0 5px, rgba(255, 213, 170, 0.32) 5px 7px, rgba(255, 213, 170, 0) 7px 13px);
-  background-size: 100% 26px;
-  mask-image: radial-gradient(closest-side, #000 30%, transparent); }
-.home-vow__shimmer--lake { left: 61.4%; top: 45.5%; width: 6%; height: 18.5%; }
-.home-vow__shimmer--floor { left: 59.6%; top: 74%; width: 9.6%; height: 26%; background-size: 100% 40px; opacity: 0.7; }
-/* a glint that runs down the guardian's blade now and then */
-.home-vow__glint { position: absolute; left: 71.2%; top: 63%; width: 1.1%; height: 19.5%; overflow: hidden; mix-blend-mode: screen; pointer-events: none; }
-.home-vow__glint::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(rgba(247, 234, 216, 0), rgba(247, 234, 216, 0.95) 50%, rgba(247, 234, 216, 0)); translate: 0 -120%; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .home-vow__glow--sun { animation: vow-breathe 7s var(--ease-sway) infinite alternate; }
-  .home-vow__glow--lamp { animation: vow-flicker 3.4s linear infinite; }
-  .home-vow__ward { animation: vow-breathe 3.2s var(--ease-sway) infinite alternate; }
-  .home-vow__shimmer { animation: vow-ripple 2.6s linear infinite; }
-  .home-vow__shimmer--floor { animation-duration: 3.8s; }
-  .home-vow__glint::after { animation: vow-glint 8s linear 1.5s infinite; }
-  .scene:not([data-inview]) :is(.home-vow__glow, .home-vow__ward, .home-vow__shimmer) { animation-play-state: paused; }
-  .scene:not([data-inview]) .home-vow__glint::after { animation-play-state: paused; }
-}
-@keyframes vow-breathe { from { opacity: 0.55; scale: 0.95; } to { opacity: 1; scale: 1.05; } }
-@keyframes vow-flicker { 0% { opacity: 0.7; } 12% { opacity: 1; } 20% { opacity: 0.8; } 38% { opacity: 0.95; } 52% { opacity: 0.72; } 70% { opacity: 1; } 86% { opacity: 0.82; } 100% { opacity: 0.7; } }
-@keyframes vow-ripple { from { background-position: 0 0; } to { background-position: 0 26px; } }
-@keyframes vow-glint { 0%, 78% { translate: 0 -120%; } 100% { translate: 0 560%; } }
 .home-needs { --scrim: rgba(248, 101, 6, 0.9); --scrim-mid: rgba(248, 101, 6, 0.55); }
-.home-about .al-chapter__voice { color: var(--washi); }
+.home-about .al-chapter__voice, .home-vow .al-chapter__voice { color: var(--washi); }
 
 /* the bell: the torn ink edge rises into the hill above it */
 .home-about { overflow: visible; }
@@ -217,6 +182,7 @@
 @keyframes home-role-in { from { opacity: 0; transform: translateY(10px); } }
 
 /* ---------- the sealed treasure ---------- */
+.home-vow__link { color: var(--washi); }
 
 /* ---------- the clock as a day ---------- */
 .home-clock {
@@ -273,8 +239,6 @@
 /* ---------- narrow screens: each painting becomes a band above its words ---------- */
 @media (max-aspect-ratio: 5/4), (max-width: 960px) {
   .home-about, .home-vow, .home-needs { min-height: 0; }
-  /* the band keeps the chest and the guardian, not the empty wall the talisman hangs on */
-  .home-vow .backdrop { --focus: 0.8 !important; }
   .home-about .backdrop, .home-vow .backdrop, .home-needs .backdrop { margin-bottom: calc(var(--space-12) * -1); }
   .backdrop::after { content: none; }
   .home-about > .home-words, .home-vow > .home-words, .home-needs > .home-words { grid-area: 2 / 1; padding-top: 0; min-height: 0; }

@@ -4,8 +4,7 @@ import { shortAddress } from '@/lib/format';
 import { Sun, Mountains, Hill, Clouds, Pagoda, Shrine, InkEdge } from '@/design/scenery/Scenery';
 import { Backdrop } from '@/design/scenery/Backdrop';
 import { Birds, Motes } from '@/design/scenery/Ambient';
-import { BellScene, ToriiScene } from '@/design/scenery/Paintings';
-import { Ofuda } from '@/design/scenery/Ofuda';
+import { BellScene, GuildScene, ToriiScene } from '@/design/scenery/Paintings';
 import { ChapterHeading } from '@/design/type/ChapterHeading';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
 import { PetalField } from '@/design/sakura/PetalField';
@@ -217,37 +216,22 @@ function Roles() {
   );
 }
 
-/**
- * The seal: one painting of a shrine hall at sunset, the sealed chest on its dais and the guardian
- * kneeling beside it, never touching it. Painted together so they share one light; the light is
- * what moves: the sun and the lantern breathe, the lake and the floor shimmer, the seal on the
- * chest glows, dust turns in the doorway and the blade catches the light. The words hang on a
- * paper talisman on the dark wall.
- */
+/** The guild holds the vault: seven guardians on watch around it, facing out, never touching it. */
 function Vow() {
   return (
     <Scene id="vow" className="home-vow al-ink" label="vow-head">
-      <Backdrop src="/art/plates/seal-vigil.webp" w={1536} h={864} focus={0.5} className="home-vow__art">
-        {/* one painting, its light alive: the sun and the lantern breathe, the water and the floor shimmer,
-            the seal on the chest glows, and the guardian's blade catches the light now and then */}
-        <span className="home-vow__glow home-vow__glow--sun" />
-        <span className="home-vow__glow home-vow__glow--lamp" />
-        <Birds x={73} y={17} />
-        <span className="home-vow__shimmer home-vow__shimmer--lake" />
-        <span className="home-vow__shimmer home-vow__shimmer--floor" />
-        <span className="home-vow__ward" />
-        <span className="home-vow__glint" />
-        <Motes x={44} y={14} w={42} h={56} seed={5} />
+      <Backdrop w={1600} h={900} focus={1} className="home-vow__art">
+        <GuildScene />
+        <Birds x={78} y={16} />
+        <Motes x={50} y={30} w={44} h={44} seed={5} />
       </Backdrop>
       <PetalField count={8} seed={47} />
       <div className="al-wrap home-words">
-        <Ofuda seal="封">
-          <ChapterHeading
-            id="vow-head" kanji="封" mark="The seal" title="Guardians can vote but never touch the XLM"
-            voice="They can say I am gone. They can never take a single coin."
-          />
-          <a className="al-link" href={SOURCE} target="_blank" rel="noreferrer">See confirm_inactivity in the source</a>
-        </Ofuda>
+        <ChapterHeading
+          id="vow-head" kanji="封" mark="The seal" title="Guardians can vote but never touch the XLM"
+          voice="They can say I am gone. They can never take a single coin."
+        />
+        <a className="al-link home-vow__link" href={SOURCE} target="_blank" rel="noreferrer">See confirm_inactivity in the source</a>
       </div>
     </Scene>
   );

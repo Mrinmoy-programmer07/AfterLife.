@@ -2,15 +2,19 @@ import { useMemo, type CSSProperties } from 'react';
 import { seeded } from '../seeded';
 import { grow, Wood, type LimbStart } from '../sakura/SakuraBranch';
 import { ridge, roof } from './Scenery';
+import { GUILD } from './guild';
 
 /**
- * Two of the homepage's paintings, drawn as vector scenes instead of pasted pictures, so they
+ * The homepage's three paintings, drawn as vector scenes instead of pasted pictures, so they
  * are sharp at any size and every part of them can move on its own. Each is one 1600 x 900
  * drawing meant for a Backdrop (w 1600, h 900): the canvas keeps that ratio and crops it, so
  * the words' side is always the calm side.
  *
  *  - BellScene: a temple belfry at dusk. A hanging log swings in and strikes the bell, the bell
  *    sways and its toll ripples out, mist drifts through the valley, a cherry branch sways.
+ *  - GuildScene: the vault on a plateau at sunset, held by a guild of seven guardians who face
+ *    outward and never touch it. They rise to their posts as the scene arrives, their banners
+ *    stream, their weapons catch the light one after another, and the ward over the vault turns.
  *  - ToriiScene: a tunnel of torii up a mountain to the shrine on its summit, the sun behind it.
  *    The lamps beside the stairs light one by one up the mountain, the cherry trees sway.
  *
@@ -180,6 +184,133 @@ export function BellScene() {
       </g>
 
       <g className="ptg-sway" style={origin(W, 8)}><Wood limbs={art.branch.limbs} blooms={art.branch.blooms} /></g>
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ the guild at the vault */
+
+const SHIDE = 'M0 0H12V24H22V48H12V72H22V96H10V72H0V48H10V24H0Z';
+
+/** Where each guardian stands: feet at (x, base), drawn at scale s, far rows paler with the haze. */
+type Post = { who: keyof typeof GUILD; x: number; base: number; s: number; row: 'far' | 'mid' | 'near'; flip?: boolean };
+const POSTS: Post[] = [
+  { who: 'naginata', x: 870, base: 706, s: 0.8, row: 'far' },
+  { who: 'crossed', x: 1352, base: 706, s: 0.8, row: 'far' },
+  { who: 'staff', x: 724, base: 800, s: 1, row: 'mid', flip: true },
+  { who: 'archer', x: 1504, base: 800, s: 1, row: 'mid' },
+  { who: 'spear', x: 812, base: 906, s: 1.15, row: 'near', flip: true },
+  { who: 'kneel', x: 990, base: 906, s: 1.2, row: 'near' },
+  { who: 'blade', x: 1408, base: 906, s: 1.2, row: 'near' },
+]
+/** The order the guardians rise in: the nearest first, the one behind the vault last. */
+const RISE = ['spear', 'blade', 'kneel', 'staff', 'archer', 'naginata', 'crossed'];
+
+/** One guardian: placed, then free to breathe about its feet. Its weapon's tip catches the light in turn. */
+function Member({ who, x, base, s, row, flip }: Post) {
+  const g = GUILD[who];
+  const left = x - (g.w * s) / 2;
+  const top = base - g.h * s;
+  const tipX = left + (flip ? g.w - g.tip[0] : g.tip[0]) * s;
+  const tipY = top + g.tip[1] * s;
+  const place = `translate(${f(flip ? left + g.w * s : left)} ${f(top)}) scale(${flip ? -s : s} ${s})`;
+  const armed = who === 'naginata' || who === 'archer' || who === 'staff' || who === 'spear';
+  return (
+    <g className={`ptg-member ptg-member--${row}`} style={{ '--i': RISE.indexOf(who) } as CSSProperties}>
+      <g transform={place}><path className="ptg-member__body" d={g.d} /></g>
+      {armed && (
+        <g className="ptg-tip" style={{ ...origin(tipX, tipY), '--v': ['spear', 'naginata', 'archer', 'staff'].indexOf(who) } as CSSProperties}>
+          <path d={`M${f(tipX)} ${f(tipY - 16)}L${f(tipX + 3)} ${f(tipY - 3)}L${f(tipX + 16)} ${f(tipY)}L${f(tipX + 3)} ${f(tipY + 3)}L${f(tipX)} ${f(tipY + 16)}L${f(tipX - 3)} ${f(tipY + 3)}L${f(tipX - 16)} ${f(tipY)}L${f(tipX - 3)} ${f(tipY - 3)}Z`} />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** A war banner on its pole, the cloth streaming from the pole's side. */
+function Banner({ x, top, side }: { x: number; top: number; side: 1 | -1 }) {
+  const w = 52 * side;
+  return (
+    <g>
+      <path className="ptg-pole" d={rect(x - 3, top - 12, 6, 712 - top)} />
+      <path className="ptg-pole" d={`M${x} ${top}h${w + 4 * side}v5h${-w - 4 * side}Z`} />
+      <g className="ptg-banner" style={origin(x, top)}>
+        <path className="ptg-banner__cloth" d={`M${x} ${top + 5}h${w}v196l${-w / 2} -14l${-w / 2} 14Z`} />
+        <circle className="ptg-banner__mon" cx={x + w / 2} cy={top + 56} r={16} />
+      </g>
+    </g>
+  );
+}
+
+export function GuildScene() {
+  const art = useMemo(() => {
+    const far = ridge(71, W, H, [[300, 420, 220], [760, 470, 200], [1560, 400, 200]]);
+    const mid = ridge(72, W, H, [[120, 300, 200], [560, 350, 190], [1500, 330, 240]]);
+    return { far, mid };
+  }, []);
+  const plateau = 'M372 900Q420 772 548 700Q620 670 760 662Q960 650 1130 648Q1380 646 1600 660V900Z';
+
+  return (
+    <svg className="ptg ptg--guild" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <defs>
+        <Linear id="pg-sky" list={[[0, 'temple'], [0.32, 'ember'], [0.72, 'persimmon']]} />
+        <Radial id="pg-glow" list={[[0, 'sakura', 0.6], [0.45, 'persimmon', 0.25], [1, 'persimmon', 0]]} />
+        <Linear id="pg-ground" list={[[0, 'temple'], [0.3, 'sumi-2'], [1, 'sumi']]} />
+        <Linear id="pg-lacquer" list={[[0, 'sumi-2'], [1, 'sumi']]} />
+        <Radial id="pg-ward" list={[[0, 'sakura', 0.05], [0.7, 'sakura', 0.12], [1, 'sakura', 0.3]]} />
+        <Radial id="pg-seal" list={[[0, 'sakura', 0.9], [0.4, 'sun', 0.45], [1, 'sun', 0]]} />
+      </defs>
+
+      <rect width={W} height={H} fill="url(#pg-sky)" />
+      <PaintedSun id="pg-glow" cx={1110} cy={430} r={240} />
+      <path className="ptg-far" d={art.far} />
+      <ellipse className="ptg-mist ptg-drift" cx="420" cy="640" rx="420" ry="40" filter="url(#mist-blur)" />
+      <path className="ptg-mid" d={art.mid} />
+      <ellipse className="ptg-mist ptg-drift ptg-drift--slow" cx="380" cy="780" rx="460" ry="46" filter="url(#mist-blur)" />
+
+      {/* the plateau the guild holds, lit along its edge by the low sun */}
+      <path d={plateau} fill="url(#pg-ground)" filter="url(#ink-rough)" />
+      <path className="ptg-ridge-lit" d="M548 700Q620 670 760 662Q960 650 1130 648Q1380 646 1600 660" />
+      <ellipse className="ptg-shine" cx="1110" cy="668" rx="380" ry="22" fill="url(#pg-glow)" style={origin(1110, 668)} />
+
+      <Banner x={800} top={404} side={-1} />
+      <Banner x={1424} top={416} side={1} />
+
+      {/* the far rank stands behind the vault */}
+      {POSTS.filter((p) => p.row === 'far').map((p) => <Member key={p.who} {...p} />)}
+
+      {/* the ward: a dome of light over the vault and a ring turning at its foot */}
+      <path className="ptg-ward" d="M886 716A224 224 0 0 1 1334 716Z" fill="url(#pg-ward)" style={origin(1110, 716)} />
+      <ellipse className="ptg-ward-ring" cx="1110" cy="716" rx="224" ry="32" style={origin(1110, 716)} />
+
+      {/* the vault on its dais: bound, sealed, never opened */}
+      <g transform="translate(1110 722) scale(0.7) translate(-1070 -766)">
+        <g filter="url(#ink-rough)">
+          <path className="ptg-stone-lit" d="M902 680L1238 680L1262 704L878 704Z" />
+          <path className="ptg-stone" d={rect(878, 704, 384, 62)} />
+          <path className="ptg-joints" d="M878 734H1262M960 704V766M1060 704V734M1160 704V766M1010 734V766M1110 734V766M1210 734V766" />
+          <path d="M922 538H1218V682H922Z" fill="url(#pg-lacquer)" />
+          <path d="M912 538Q1070 500 1228 538V548H912Z" fill="url(#pg-lacquer)" />
+          <path className="ptg-rim" d="M912 538Q1070 500 1228 538" />
+          <path className="ptg-iron" d="M922 548h36v12h-24v40h-12ZM1218 548h-36v12h24v40h12ZM922 682h36v-12h-24v-40h-12ZM1218 682h-36v-12h24v-40h12Z" />
+          <path className="ptg-iron" d="M1050 600h40v44h-40Z" />
+          <circle className="ptg-ring-iron" cx="1070" cy="632" r="8" />
+        </g>
+        <path className="ptg-rope-twist" d="M904 576Q1070 600 1236 576" />
+        <path className="ptg-rope-twist ptg-rope-twist--light" d="M904 576Q1070 600 1236 576" />
+        <ellipse className="ptg-knot" cx="1070" cy="592" rx="22" ry="16" />
+        {[956, 1018, 1122, 1184].map((x, i) => (
+          <g key={x} className="ptg-shide" style={{ ...origin(x + 6, 590), '--i': i } as CSSProperties}>
+            <path className="ptg-paper-strip" d={SHIDE} transform={`translate(${x} ${590 + (i === 1 || i === 2 ? 4 : 0)})`} />
+          </g>
+        ))}
+        {/* the seal across the lid glows each time the guild has stood its round */}
+        <circle className="ptg-seal-glow" cx="1070" cy="527" r="46" fill="url(#pg-seal)" style={origin(1070, 527)} />
+        <path className="ptg-seal-paper" d={rect(1058, 508, 24, 40)} />
+      </g>
+
+      {/* the nearer ranks, facing out */}
+      {POSTS.filter((p) => p.row !== 'far').map((p) => <Member key={p.who} {...p} />)}
     </svg>
   );
 }
