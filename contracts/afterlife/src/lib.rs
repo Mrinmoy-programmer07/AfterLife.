@@ -4,6 +4,9 @@ mod errors;
 mod storage;
 mod types;
 
+#[cfg(test)]
+mod test;
+
 pub use errors::Error;
 pub use types::*;
 
