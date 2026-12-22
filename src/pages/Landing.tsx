@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { config, explorerLink, isContractConfigured } from '@/config/network';
 import { shortAddress } from '@/lib/format';
@@ -15,11 +15,15 @@ const REPO = 'https://github.com/Mrinmoy-programmer07/AfterLife';
 const SOURCE = `${REPO}/blob/main/contracts/afterlife/src/lib.rs`;
 
 // ---------------------------------------------------------------------------
-// Hero demo: a 30-day threshold, scrubbed by day, through the real derive()
+// Hero demo: a 30-day threshold, run day by day through the real derive()
 // ---------------------------------------------------------------------------
 
 const DAY = 17_280; // ledgers
 const DEMO_THRESHOLD_DAYS = 30;
+const LAST_DAY = 40; // past death, so every state shows
+const STILL_DAY = 18; // the frame shown when the scene holds still
+const TICK_MS = 450; // one example day
+const HOLD_TICKS = 6; // rest on the emptied glass before turning it over
 
 function demoReading(day: number): { reading: Reading; text: string } {
   const p: Protocol = {
@@ -40,30 +44,38 @@ function demoReading(day: number): { reading: Reading; text: string } {
   return { reading, text };
 }
 
+/** Runs the example clock while its scene runs: on screen, not paused, motion allowed. */
 function HeroDemo() {
-  const [day, setDay] = useState(4);
-  const id = useId();
-  const { reading, text } = useMemo(() => demoReading(day), [day]);
+  const [running, setRunning] = useState(false);
+  const [clock, setClock] = useState({ day: STILL_DAY, cycle: 0, hold: 0 });
+  const { reading, text } = useMemo(() => demoReading(clock.day), [clock.day]);
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => setClock((c) => {
+      if (c.day < LAST_DAY) return { ...c, day: c.day + 1 };
+      if (c.hold < HOLD_TICKS) return { ...c, hold: c.hold + 1 };
+      return { day: 0, cycle: c.cycle + 1, hold: 0 }; // turn the glass over
+    }), TICK_MS);
+    return () => window.clearInterval(id);
+  }, [running]);
+
+  const label = running
+    ? 'An example hourglass on a 30-day threshold, emptying day by day from active to warning to the guardian vote and a declared death, then turned over to start again'
+    : `Example hourglass on a 30-day threshold, day ${clock.day}: ${PHASE_LABEL[reading.phase]}, ${text.toLowerCase()}`;
 
   return (
     <div className="hero__visual">
       <SceneFrame
         className="hero__scene"
-        label={`Example hourglass on a 30-day threshold, day ${day}: ${PHASE_LABEL[reading.phase]}, ${text.toLowerCase()}`}
+        label={label}
         camera={{ position: [0, 0.2, 9.5], fov: 38 }}
+        onRunningChange={setRunning}
       >
         <StarField />
         <EmberDust heat={reading.heat} radius={4.5} />
-        <Hourglass fill={1 - reading.ratio} heat={reading.heat} settled={reading.phase === 'executing'} />
+        <Hourglass fill={1 - reading.ratio} heat={reading.heat} settled={reading.phase === 'executing'} cycle={clock.cycle} />
       </SceneFrame>
-      <div className="hero__control">
-        <label htmlFor={id}>Days since your last check-in <span className="muted">(example: 30-day threshold)</span></label>
-        <input id={id} className="range" type="range" min={0} max={40} step={1} value={day} onChange={(e) => setDay(Number(e.target.value))} />
-        <p className="hero__readout" aria-live="polite">
-          <span className="phase"><span className="ramp" data-heat={reading.heat} aria-hidden="true" />Day {day}: {PHASE_LABEL[reading.phase]}</span>
-          <span className="muted">{text}</span>
-        </p>
-      </div>
     </div>
   );
 }
