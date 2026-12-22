@@ -5,12 +5,14 @@ import { SiteFooter } from './SiteFooter';
 import { SectionDots } from './SectionDots';
 import { Seams } from './Seams';
 import { useScrollMotion } from '../motion/useScrollMotion';
+import { useReveals } from '../motion/useReveals';
 import '@/styles/scroll/tokens.css';
 import '@/styles/scroll/base.css';
 import '@/styles/scroll/components.css';
 import '@/styles/scroll/scenery.css';
 import '@/styles/scroll/ambient.css';
 import '@/styles/scroll/paintings.css';
+import '@/styles/scroll/living.css';
 import '@/styles/scroll/seams.css';
 import '@/styles/scroll/motion.css';
 
@@ -24,12 +26,13 @@ interface ScrollPageProps {
 
 /**
  * The frame of every picture-scroll page: the ink sprite, the nav laid over the first
- * painting, the page's own scenes joined by mist, the footer and the section index, and the
- * scroll motion that moves them.
+ * painting, the page's own scenes joined by mist, the footer and the section index, the
+ * scroll motion that moves them and the chapter openings written in as they arrive.
  */
 export function ScrollPage({ current, className = '', sections, children }: ScrollPageProps) {
   const ref = useRef<HTMLDivElement>(null);
   useScrollMotion(ref);
+  useReveals(ref);
   return (
     <div ref={ref} className={`scroll-page al-ground ${className}`} data-theme="scroll">
       <ArtDefs />

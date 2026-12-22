@@ -59,3 +59,11 @@
 /* a painted plate pans inside its frame */
 [data-motion] .plate__img { translate: 0 calc(var(--shift, 0px) * -0.18); }
 
+
+/* clouds ride the wind, slowly, back and forth, and only while their scene is on screen */
+@media (prefers-reduced-motion: no-preference) {
+  .scene .clouds { animation: al-cloud 46s var(--ease-sway) infinite alternate; }
+  .scene .clouds + .clouds { animation-duration: 61s; animation-delay: -23s; }
+  .scene:not([data-inview]) .clouds { animation-play-state: paused; }
+}
+@keyframes al-cloud { from { transform: translateX(-3.5vw); } to { transform: translateX(3.5vw); } }

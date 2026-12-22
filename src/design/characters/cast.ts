@@ -1,3 +1,5 @@
+import type { Motion } from '../living/LivingPicture';
+
 /**
  * The cast, cut from the reference paintings as alpha mattes under public/art/characters.
  * A page asks for a pose by name; replace a file with a larger export under the same name
@@ -44,3 +46,22 @@ export const CAST = {
 } as const;
 
 export type Pose = keyof typeof CAST;
+
+/**
+ * Who moves, and where, in percent of their picture (LivingPicture). Only the owner's torn cape
+ * stirs in the wind: the upper streamer off his shoulder and the long tail behind him, both
+ * reaching into the empty air they blow through, so the cloth's own edge moves. His helmet,
+ * mask, armour, hands and both swords stay exactly as painted.
+ */
+export const CAST_LIFE: Partial<Record<Pose, Motion>> = {
+  'owner-stand': {
+    soft: 3,
+    flutter: {
+      amp: 0.007, freq: 9, speed: 2.1,
+      regions: [
+        { poly: [[64, 30], [75, 29], [88, 37], [88, 48], [78, 47], [66, 41]], s: 0.65 },
+        { poly: [[73, 45], [90, 45], [100, 49], [100, 72], [92, 80], [78, 82], [73, 71]] },
+      ],
+    },
+  },
+};

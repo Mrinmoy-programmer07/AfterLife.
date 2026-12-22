@@ -1,0 +1,28 @@
+/*
+ * The sakura page transition (SakuraTransition.tsx). It plays over every page, the app's
+ * included, so it carries its own colours: the picture scroll's persimmon paper and sakura.
+ * Hidden and inert until a page change; GSAP moves the petals and fades the paper.
+ */
+.sakura-gate {
+  --gate-paper: #f86506;
+  --gate-petal: #ffd5aa;
+  --gate-petal-deep: #fdb273;
+  --gate-edge: #a92a08;
+  position: fixed; inset: 0; z-index: 90; pointer-events: none;
+}
+.sakura-gate__veil {
+  position: absolute; inset: 0; visibility: hidden; opacity: 0;
+  background-color: var(--gate-paper);
+  /* the paper's own grain, and the sun low behind it */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .1 0 0 0 0 .03 0 0 0 1.5 -.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 50% 58%, rgba(169, 42, 8, 0.55) 0 min(22vw, 26vh), transparent calc(min(22vw, 26vh) + 1px));
+}
+.sakura-gate__field { position: absolute; inset: 0; overflow: hidden; }
+.sakura-gate__field[hidden] { display: none; }
+.sakura-gate__p {
+  position: absolute; left: 0; top: 0; display: block; aspect-ratio: 1; opacity: 0;
+  overflow: visible; will-change: transform, opacity;
+}
+.sakura-gate__p path { fill: var(--gate-petal); stroke: var(--gate-petal-deep); stroke-width: 0.5; }
+.sakura-gate__p[data-deep] path { fill: var(--gate-petal-deep); stroke: var(--gate-edge); }
