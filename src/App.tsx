@@ -22,10 +22,10 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/about" element={<About />} />
+          <Route path="/guardian" element={<GuardianPage />} />
           <Route element={<AppLayout />}>
             <Route path="/app" element={<RolePicker />} />
             <Route path="/owner" element={<OwnerPage />} />
-            <Route path="/guardian" element={<GuardianPage />} />
             <Route path="/beneficiary" element={<BeneficiaryPage />} />
             <Route path="*" element={<RolePicker />} />
           </Route>

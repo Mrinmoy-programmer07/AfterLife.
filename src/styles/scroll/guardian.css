@@ -1,0 +1,112 @@
+/*
+ * The Guardian page: the owner receiving a guardian at his shrine, the watch a guardian
+ * keeps over a vault, and the rules an owner chooses by. The painting uses the hero's unit,
+ * --u, a hundredth of its height.
+ */
+
+.gd-scene { position: relative; overflow: hidden; isolation: isolate; }
+
+/* ---------- the painting ---------- */
+.gd-hero {
+  --u: min(max(1svh, 6.2px), 1.6vw);
+  --axis: 60%;
+  display: flex; align-items: center; min-height: max(100svh, 640px);
+}
+.gd-hero::before { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(130% 95% at 64% 46%, transparent 58%, var(--vignette) 100%); }
+.gd-hero__stage { position: absolute; inset: 0; z-index: 0; }
+.gd-hero__sun { position: absolute; width: calc(var(--u) * 78); aspect-ratio: 1; left: calc(var(--axis) + var(--u) * 8 - var(--u) * 39); bottom: calc(var(--u) * 18); }
+.gd-hero__ridge { position: absolute; right: 0; bottom: calc(var(--u) * 6); width: 54%; height: calc(var(--u) * 26); }
+.gd-hero__pagoda { position: absolute; left: calc(var(--u) * 1); bottom: calc(var(--u) * 6); height: calc(var(--u) * 24); --sil: var(--temple); opacity: 0.9; }
+.gd-hero__shrine { position: absolute; right: calc(var(--u) * -6); bottom: calc(var(--u) * 9); height: calc(var(--u) * 25); --sil: var(--temple); }
+.gd-hero__lantern { position: absolute; z-index: 1; --sil: var(--sumi-2); }
+.gd-hero__lantern--near { left: calc(var(--axis) - var(--u) * 31); bottom: calc(var(--u) * 8); height: calc(var(--u) * 12); }
+.gd-hero__lantern--far { right: calc(var(--u) * 14); bottom: calc(var(--u) * 12); height: calc(var(--u) * 8); }
+/* he stands at the axis; the guardian kneels at his right hand, facing him, sword planted */
+.gd-hero__owner { position: absolute; z-index: 2; left: var(--axis); bottom: calc(var(--u) * 9); height: calc(var(--u) * 72); transform: translateX(-38%); }
+.gd-hero__guardian { position: absolute; z-index: 3; left: calc(var(--axis) + var(--u) * 9); bottom: calc(var(--u) * 4); height: calc(var(--u) * 32); }
+.gd-hero__hill { position: absolute; z-index: 4; left: calc(var(--axis) - var(--u) * 52); right: calc(var(--u) * -12); bottom: 0; height: calc(var(--u) * 13); }
+.gd-hero__branch--tl { z-index: 5; width: calc(var(--u) * 26); top: calc(var(--u) * 8); }
+.gd-hero__branch--tr { z-index: 5; width: calc(var(--u) * 44); top: calc(var(--u) * 9); }
+
+.gd-hero__words { position: relative; z-index: 6; width: min(40%, 560px); margin-left: max(var(--gutter), calc(50% - 680px)); padding-block: 120px var(--space-16); }
+.gd-hero__mark { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4); font: 600 13px/1 var(--font-mincho); letter-spacing: 0.22em; text-transform: uppercase; }
+.gd-hero__mark::after { content: ""; width: 6rem; height: 1px; background: currentColor; }
+.gd-hero__title { margin: 0; font: 400 clamp(56px, 6.6vw, 116px)/0.92 var(--font-brush); text-transform: uppercase; overflow-wrap: break-word; min-width: 0; }
+.gd-hero__tag { margin: var(--space-4) 0 0; font: 500 clamp(22px, 2.2vw, 32px)/1.25 var(--font-mincho); }
+.gd-hero__body { margin: var(--space-4) 0 0; max-width: 40ch; font: 400 clamp(17px, 1.2vw, 19px)/1.7 var(--font-mincho); }
+.gd-hero__cta { margin-top: var(--space-8); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .gd-hero__guardian { animation: gd-kneel var(--dur-enter) var(--ease-out) 450ms both; }
+  .gd-hero__words > * { animation: gd-settle 900ms var(--ease-out) both; }
+  .gd-hero__title { animation-delay: 120ms; }
+  .gd-hero__tag { animation-delay: 520ms; }
+  .gd-hero__body { animation-delay: 700ms; }
+  .gd-hero__cta { animation-delay: 880ms; }
+}
+@keyframes gd-kneel { from { opacity: 0; transform: translateY(calc(var(--u) * 1.5)); } }
+@keyframes gd-settle { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+  .gd-hero { --u: min(0.6svh, 1.1vw); --axis: 38%; flex-direction: column; align-items: stretch; min-height: 0; }
+  .gd-hero__words { order: -1; width: auto; margin: 0; padding: 112px var(--gutter) var(--space-8); }
+  .gd-hero__stage { position: relative; inset: auto; height: calc(var(--u) * 100); flex: none; }
+  .gd-hero__ridge { width: 80%; }
+  .gd-hero__branch--tl { display: none; }
+  .gd-hero__branch--tr { width: calc(var(--u) * 34); top: 0; }
+}
+
+/* ---------- the watch ---------- */
+.gd-watch { padding-block: var(--space-24); }
+.gd-watch__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-16); align-items: start; }
+.gd-steps { display: grid; gap: var(--space-6); margin: var(--space-12) 0 0; padding: 0; list-style: none; }
+.gd-steps__step { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-4); row-gap: var(--space-1); }
+.gd-steps__n { grid-row: span 2; font: 600 30px/1.1 var(--font-mincho); color: var(--sun-deep); }
+.gd-steps__title { margin: 0; font: 600 20px/1.3 var(--font-mincho); }
+.gd-steps__text { margin: 0; font: 400 16px/1.6 var(--font-gothic); color: var(--sumi-2); }
+
+.gd-console { display: grid; gap: var(--space-8); align-content: start; min-width: 0; padding-top: var(--space-6); border-top: 3px solid var(--sumi); }
+.gd-console__banner { margin: 0; padding: var(--space-4) 0; border-bottom: 2px solid var(--state-urgent); font: 500 15px/1.5 var(--font-gothic); color: var(--state-urgent); }
+.gd-console__who { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0; font: 400 16px/1.5 var(--font-gothic); color: var(--sumi-2); }
+.gd-console__who .address { color: var(--sumi); }
+.gd-console__off { min-height: 44px; padding: 0; border: 0; background: none; color: var(--sumi); cursor: pointer; font: 500 15px/1 var(--font-gothic); text-decoration: underline; text-underline-offset: 4px; }
+.gd-console__off:hover { text-decoration-thickness: 2px; }
+.gd-console__off:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+
+.gd-gate { display: grid; justify-items: start; gap: var(--space-4); }
+.gd-gate__title { margin: 0; font: 400 clamp(30px, 3vw, 42px)/1 var(--font-brush); text-transform: uppercase; }
+.gd-gate__why { margin: 0; max-width: 44ch; font: 400 18px/1.65 var(--font-mincho); color: var(--sumi-2); }
+
+.gd-vault { display: grid; gap: var(--space-6); justify-items: start; }
+.gd-vault > .stats, .gd-vault > .meter, .gd-vault > .vigil { width: 100%; }
+.gd-vault__head { display: grid; gap: var(--space-2); }
+.gd-vault__title { margin: 0; font: 600 clamp(22px, 2vw, 28px)/1.25 var(--font-mincho); }
+.gd-vault__why { margin: 0; max-width: 32ch; font: 500 clamp(20px, 1.8vw, 26px)/1.35 var(--font-mincho); }
+.gd-vault__note { margin: 0; font: 400 14px/1.55 var(--font-gothic); color: var(--sumi-2); }
+
+/* ---------- for owners ---------- */
+.gd-choose { padding-block: var(--space-24); }
+.gd-choose__stage { position: absolute; inset: 0; z-index: 0; }
+.gd-choose { --sun-w: min(44vw, 600px); --shrine-h: min(20vw, 270px); }
+.gd-choose__sun { position: absolute; right: 6%; bottom: 10%; width: var(--sun-w); aspect-ratio: 1; }
+/* the shrine stands before the sun, its roof against the disc */
+.gd-choose__shrine { position: absolute; right: calc(6% + var(--sun-w) / 2 - var(--shrine-h) * 0.91); bottom: 0; height: var(--shrine-h); --sil: var(--temple); }
+.gd-choose__lantern { position: absolute; right: calc(6% + var(--sun-w) * 0.86); bottom: 0; height: calc(var(--shrine-h) * 0.4); --sil: var(--temple); }
+.gd-choose__words { position: relative; z-index: 6; display: grid; justify-items: start; gap: var(--space-12); }
+.gd-choose .al-chapter__voice { color: var(--washi); }
+.gd-rules { display: grid; gap: var(--space-6); max-width: 34rem; margin: 0; }
+.gd-rules > div { padding-top: var(--space-4); border-top: 1px solid var(--rule-washi); }
+.gd-rules dt { font: 600 19px/1.3 var(--font-mincho); color: var(--washi); }
+.gd-rules dd { margin: var(--space-1) 0 0; font: 400 16px/1.6 var(--font-gothic); color: var(--washi); opacity: 0.85; }
+
+@media (max-width: 960px) {
+  .gd-watch__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+  .gd-choose { padding-bottom: 0; }
+  .gd-choose__stage { position: relative; inset: auto; height: 64vw; margin-top: var(--space-12); }
+  .gd-choose { --sun-w: 72vw; --shrine-h: 30vw; }
+  .gd-choose__sun { right: 14vw; bottom: 4vw; }
+  .gd-choose__shrine { right: calc(14vw + var(--sun-w) / 2 - var(--shrine-h) * 0.91); }
+  .gd-choose__lantern { right: auto; left: 4vw; }
+  .gd-choose { display: flex; flex-direction: column; }
+  .gd-choose__stage { order: 2; }
+}
