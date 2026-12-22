@@ -1,9 +1,7 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { AppLayout } from './components/AppLayout';
 import { Loading } from './components/ui';
-import RolePicker from './pages/RolePicker';
 import { SakuraTransition } from './design/motion/SakuraTransition';
 
 // each page's code loads when it is first visited; the page transition fetches it while the
@@ -40,10 +38,9 @@ export default function App() {
               <Route path="/guardian" element={<GuardianPage />} />
               <Route path="/beneficiary" element={<BeneficiaryPage />} />
               <Route path="/connect" element={<ConnectPage />} />
-              <Route element={<AppLayout />}>
-                <Route path="/app" element={<RolePicker />} />
-                <Route path="*" element={<RolePicker />} />
-              </Route>
+              {/* the old app screens are gone: choosing a role happens on Connect */}
+              <Route path="/app" element={<Navigate to="/connect" replace />} />
+              <Route path="*" element={<Navigate to="/connect" replace />} />
             </Routes>
           </Suspense>
         )}

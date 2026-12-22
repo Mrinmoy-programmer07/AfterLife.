@@ -3,7 +3,6 @@ import { explorerLink } from '@/config/network';
 import { explain } from '@/lib/contract';
 import { isAccountAddress, shortAddress } from '@/lib/format';
 import { PHASE_LABEL, type Reading } from '@/lib/protocolState';
-import { useWallet } from '@/wallet/WalletProvider';
 
 /** The live protocol phase, keyed by its step on the heat ramp. */
 export function PhaseChip({ reading }: { reading: Reading }) {
@@ -57,21 +56,6 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
       <p><strong>{title}</strong></p>
       {children}
     </div>
-  );
-}
-
-/** Renders children only once a wallet is connected. */
-export function ConnectGate({ why, children }: { why: string; children: ReactNode }) {
-  const { address, connect, connecting } = useWallet();
-  if (address) return <>{children}</>;
-  return (
-    <section className="gate well">
-      <h1>Connect a wallet</h1>
-      <p className="lead">{why}</p>
-      <button type="button" className="btn btn--primary" onClick={() => void connect()} aria-busy={connecting} disabled={connecting}>
-        {connecting ? 'Opening wallets…' : 'Connect wallet'}
-      </button>
-    </section>
   );
 }
 

@@ -70,16 +70,16 @@
 .ow-sheet { min-width: 0; color: var(--sumi); }
 .ow-sheet + .ow-sheet { margin-top: calc(var(--space-12) * -0.5); }
 
-/* the desk: the clock is a night sheet, the hourglass burning in it; the vault beside it */
-.owner-page .owner__top { gap: var(--space-8); align-items: stretch; }
-.owner-page .clock { border: 0; border-radius: var(--radius-sheet); background: var(--sumi); color: var(--washi); box-shadow: var(--shadow-sheet); }
-.owner-page .clock .phase { color: var(--washi); }
-.owner-page .clock__line { margin: 0; font: 500 clamp(22px, 2vw, 28px)/1.3 var(--font-mincho); letter-spacing: 0; color: var(--washi); }
-.owner-page .clock .muted, .owner-page .clock .timer__unit, .owner-page .clock .timer__note { color: var(--washi); opacity: 0.82; }
-.owner-page .clock .timer__label, .owner-page .clock .timer__num { color: var(--washi); }
-.owner-page .clock .timer[data-mode="open"] .timer__num, .owner-page .clock .timer[data-mode="grace"] .timer__num { color: var(--sun); }
-.owner-page .clock .btn--primary { background: var(--persimmon); color: var(--sumi); }
-.owner-page .clock .btn--primary:hover { background: var(--washi); }
+/* the desk: the clock and the vault, two washi sheets side by side */
+.owner-page .owner__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: stretch; }
+.owner-page .clock {
+  display: block; overflow: visible; border: 0; border-radius: var(--radius-sheet);
+  padding: clamp(24px, 4vw, 48px); background: var(--washi); color: var(--sumi); box-shadow: var(--shadow-sheet);
+}
+.owner-page .clock__body { display: grid; justify-items: start; gap: var(--space-4); padding: 0; }
+.owner-page .clock__line { margin: 0; max-width: 26ch; font: 500 clamp(20px, 1.8vw, 24px)/1.35 var(--font-mincho); letter-spacing: 0; color: var(--sumi); }
+.owner-page .clock__meta { margin: 0; font: 400 15px/1.55 var(--font-gothic); }
+.owner-page .clock__action { margin-top: var(--space-2); }
 
 /* panel headings, in the page's own hand */
 .owner-page .ow-sheet h2, .owner-page .register h1 { margin: 0; font: 600 clamp(24px, 2.2vw, 30px)/1.2 var(--font-mincho); color: var(--sumi); }
@@ -89,6 +89,24 @@
 .owner-page .vault .stats { padding-block: 0; }
 .owner-page .addrow--threshold { justify-content: start; }
 
+/* the circle, kept compact: two close sheets, small heads, tight rows */
+.ow-circle { padding-block: var(--space-16); }
+.ow-circle .ow-stack { gap: var(--space-6); }
+.ow-circle .ow-sheet { padding: clamp(20px, 2.4vw, 32px); }
+.ow-circle .ow-sheet + .ow-sheet { margin-top: 0; }
+.ow-circle .panel { gap: var(--space-4); }
+.ow-circle .panel__head { gap: var(--space-1); }
+.owner-page .ow-circle .ow-sheet h2 { font-size: clamp(21px, 1.8vw, 24px); }
+.ow-circle .panel__head p { font-size: 15px; line-height: 1.5; }
+.ow-circle .state { gap: var(--space-1); padding: var(--space-3) 0; }
+.ow-circle .state strong { font-size: 17px; }
+.ow-circle .state p { font-size: 15px; line-height: 1.5; }
+.ow-circle .table th, .ow-circle .table td { padding-block: var(--space-2); }
+.ow-circle .addrow { gap: var(--space-2) var(--space-3); padding-top: var(--space-3); }
+.ow-circle :is(.input, .select) { min-height: 44px; }
+.ow-circle .addrow .btn { min-height: 44px; }
+.ow-circle .help { min-height: 0; }
+
 /* the circle: sheets pinned over the evening sun */
 .ow-circle__stage { position: absolute; inset: 0; z-index: 0; }
 .ow-circle__sun { position: absolute; right: -8vw; top: 6%; width: min(56vw, 760px); aspect-ratio: 1; opacity: 0.85; }
@@ -97,9 +115,7 @@
   .owner-page .owner__top { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-  .owner-page .clock { grid-template-columns: minmax(0, 1fr); }
-  .owner-page .clock__scene { height: 260px; }
-  .owner-page .clock__body { padding: 0 var(--space-6) var(--space-8); }
+  .owner-page .clock { padding: var(--space-6) var(--space-4); }
   .owner-page .addrow, .owner-page .addrow--heir, .owner-page .addrow--threshold, .owner-page .register__form { grid-template-columns: minmax(0, 1fr); }
   .owner-page .addrow__btn, .owner-page .register__form .btn { margin-top: 0; justify-self: start; }
   .ow-sheet { padding: var(--space-6) var(--space-4); }

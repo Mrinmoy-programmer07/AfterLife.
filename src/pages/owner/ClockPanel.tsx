@@ -1,13 +1,10 @@
 import { actions } from '@/lib/contract';
 import { ledgersToDuration } from '@/lib/format';
-import { PHASE_LABEL, type Reading } from '@/lib/protocolState';
+import type { Reading } from '@/lib/protocolState';
 import type { Protocol, VoteStatus } from '@/lib/types';
 import { useTx } from '@/hooks/useTx';
 import { PhaseChip } from '@/components/ui';
 import { VaultTimer } from '@/components/VaultTimer';
-import { SceneFrame } from '@/three/SceneFrame';
-import { EmberDust } from '@/three/Atmosphere';
-import { Hourglass } from '@/three/Hourglass';
 
 function sentence(r: Reading, votes: VoteStatus): string {
   switch (r.phase) {
@@ -28,7 +25,7 @@ function sentence(r: Reading, votes: VoteStatus): string {
   }
 }
 
-/** The owner's signature object: the hourglass and the one action it asks for. */
+/** The owner's clock: how long is left, and the one action it asks for. */
 export function ClockPanel({ protocol, reading, votes, ledger }: { protocol: Protocol; reading: Reading; votes: VoteStatus; ledger: number }) {
   const { run, busy } = useTx();
   const dead = protocol.isDead;
@@ -37,14 +34,6 @@ export function ClockPanel({ protocol, reading, votes, ledger }: { protocol: Pro
 
   return (
     <section className="clock well" aria-labelledby="clock-head">
-      <SceneFrame
-        className="clock__scene"
-        label={`Inactivity hourglass: ${PHASE_LABEL[reading.phase]}, ${Math.round((1 - reading.ratio) * 100)}% of the threshold left`}
-        camera={{ position: [0, 0, 9], fov: 40 }}
-      >
-        <EmberDust heat={reading.heat} radius={3.6} count={260} />
-        <Hourglass fill={1 - reading.ratio} heat={reading.heat} settled={dead} />
-      </SceneFrame>
       <div className="clock__body">
         <h2 id="clock-head" className="visually-hidden">Your clock</h2>
         <PhaseChip reading={reading} />

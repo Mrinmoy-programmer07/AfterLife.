@@ -97,7 +97,7 @@ function Hero() {
 }
 
 // ---------------------------------------------------------------------------
-// Three parts in one story: the same doors as the app's role picker
+// Three parts in one story: the doors where a visitor picks their role
 // ---------------------------------------------------------------------------
 
 const PARTS: { to: string; pose: Pose; title: string; line: string; action: string }[] = [

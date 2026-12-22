@@ -22,7 +22,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           stellar: ['@stellar/stellar-sdk'],
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
         },
       },
     },
