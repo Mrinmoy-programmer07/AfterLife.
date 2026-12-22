@@ -41,6 +41,11 @@ fn advance(env: &Env, by: u32) {
     env.ledger().with_mut(|l| l.sequence_number += by);
 }
 
+/// What a `try_` call returns when the contract refuses with `e`.
+fn refused<T>(e: Error) -> Result<T, Result<soroban_sdk::Error, soroban_sdk::InvokeError>> {
+    Err(Ok(e.into()))
+}
+
 fn name(env: &Env, s: &str) -> String {
     String::from_str(env, s)
 }
@@ -82,15 +87,15 @@ fn register_creates_an_active_protocol() {
 #[test]
 fn register_rejects_short_threshold_and_duplicates() {
     let c = setup();
-    assert_eq!(c.client.try_register(&c.owner, &23), Err(Ok(Error::ThresholdTooShort)));
+    assert_eq!(c.client.try_register(&c.owner, &23), refused(Error::ThresholdTooShort));
     c.client.register(&c.owner, &24);
-    assert_eq!(c.client.try_register(&c.owner, &24), Err(Ok(Error::AlreadyRegistered)));
+    assert_eq!(c.client.try_register(&c.owner, &24), refused(Error::AlreadyRegistered));
 }
 
 #[test]
 fn unregistered_owner_is_refused() {
     let c = setup();
-    assert_eq!(c.client.try_prove_life(&c.owner), Err(Ok(Error::NotRegistered)));
+    assert_eq!(c.client.try_prove_life(&c.owner), refused(Error::NotRegistered));
     assert!(c.client.get_protocol(&c.owner).is_none());
 }
 
@@ -106,15 +111,15 @@ fn guardian_add_remove_and_fix() {
 
     assert_eq!(
         c.client.try_add_guardian(&c.owner, &name(&c.env, "dup"), &gs[0]),
-        Err(Ok(Error::GuardianExists))
+        refused(Error::GuardianExists)
     );
     assert_eq!(
         c.client.try_add_guardian(&c.owner, &name(&c.env, "me"), &c.owner),
-        Err(Ok(Error::CannotBeSelf))
+        refused(Error::CannotBeSelf)
     );
 
     c.client.set_guardian_fixed(&c.owner, &gs[0], &true);
-    assert_eq!(c.client.try_remove_guardian(&c.owner, &gs[0]), Err(Ok(Error::FixedGuardian)));
+    assert_eq!(c.client.try_remove_guardian(&c.owner, &gs[0]), refused(Error::FixedGuardian));
     c.client.remove_guardian(&c.owner, &gs[1]);
     assert_eq!(c.client.get_guardians(&c.owner).len(), 1);
 }
@@ -126,7 +131,7 @@ fn guardian_limit_is_ten() {
     let extra = Address::generate(&c.env);
     assert_eq!(
         c.client.try_add_guardian(&c.owner, &name(&c.env, "x"), &extra),
-        Err(Ok(Error::TooManyGuardians))
+        refused(Error::TooManyGuardians)
     );
 }
 
@@ -140,19 +145,19 @@ fn beneficiary_allocation_rules() {
     c.client.add_beneficiary(&c.owner, &name(&c.env, "A"), &a, &6_000, &VestingType::Linear, &100);
     assert_eq!(
         c.client.try_add_beneficiary(&c.owner, &name(&c.env, "B"), &b, &5_000, &VestingType::Cliff, &100),
-        Err(Ok(Error::AllocationExceeds100))
+        refused(Error::AllocationExceeds100)
     );
     assert_eq!(
         c.client.try_add_beneficiary(&c.owner, &name(&c.env, "B"), &b, &0, &VestingType::Cliff, &100),
-        Err(Ok(Error::ZeroAllocation))
+        refused(Error::ZeroAllocation)
     );
     assert_eq!(
         c.client.try_add_beneficiary(&c.owner, &name(&c.env, "B"), &b, &100, &VestingType::Cliff, &0),
-        Err(Ok(Error::ZeroDuration))
+        refused(Error::ZeroDuration)
     );
     assert_eq!(
         c.client.try_add_beneficiary(&c.owner, &name(&c.env, "me"), &c.owner, &100, &VestingType::Cliff, &10),
-        Err(Ok(Error::CannotBeSelf))
+        refused(Error::CannotBeSelf)
     );
 
     c.client.remove_beneficiary(&c.owner, &a);
@@ -176,8 +181,8 @@ fn deposit_and_withdraw_move_real_xlm() {
     assert_eq!(c.client.get_balance(&c.owner), 60 * XLM);
     assert_eq!(c.token.balance(&c.owner), 940 * XLM);
 
-    assert_eq!(c.client.try_withdraw(&c.owner, &(61 * XLM)), Err(Ok(Error::InsufficientBalance)));
-    assert_eq!(c.client.try_deposit(&c.owner, &0), Err(Ok(Error::InvalidAmount)));
+    assert_eq!(c.client.try_withdraw(&c.owner, &(61 * XLM)), refused(Error::InsufficientBalance));
+    assert_eq!(c.client.try_deposit(&c.owner, &0), refused(Error::InvalidAmount));
 }
 
 // ---------------------------------------------------------------------------
@@ -189,7 +194,7 @@ fn guardian_cannot_vote_before_the_threshold() {
     let c = setup();
     let gs = with_guardians(&c, 1);
     advance(&c.env, 24);
-    assert_eq!(c.client.try_confirm_inactivity(&gs[0], &c.owner), Err(Ok(Error::OwnerStillActive)));
+    assert_eq!(c.client.try_confirm_inactivity(&gs[0], &c.owner), refused(Error::OwnerStillActive));
 }
 
 #[test]
@@ -198,7 +203,7 @@ fn stranger_cannot_vote() {
     with_guardians(&c, 1);
     advance(&c.env, 25);
     let stranger = Address::generate(&c.env);
-    assert_eq!(c.client.try_confirm_inactivity(&stranger, &c.owner), Err(Ok(Error::NotGuardian)));
+    assert_eq!(c.client.try_confirm_inactivity(&stranger, &c.owner), refused(Error::NotGuardian));
 }
 
 #[test]
@@ -212,7 +217,7 @@ fn single_guardian_declares_death() {
     let p = c.client.get_protocol(&c.owner).unwrap();
     assert!(p.is_dead);
     assert_eq!(p.initial_vault_balance, 50 * XLM);
-    assert_eq!(c.client.try_confirm_inactivity(&gs[0], &c.owner), Err(Ok(Error::AlreadyDead)));
+    assert_eq!(c.client.try_confirm_inactivity(&gs[0], &c.owner), refused(Error::AlreadyDead));
 }
 
 #[test]
@@ -226,7 +231,7 @@ fn three_guardians_need_two_votes() {
     let vs = c.client.get_vote_status(&c.owner);
     assert_eq!((vs.voters.len(), vs.required), (1, 2));
 
-    assert_eq!(c.client.try_confirm_inactivity(&gs[0], &c.owner), Err(Ok(Error::AlreadyVoted)));
+    assert_eq!(c.client.try_confirm_inactivity(&gs[0], &c.owner), refused(Error::AlreadyVoted));
 
     c.client.confirm_inactivity(&gs[1], &c.owner);
     assert!(c.client.get_protocol(&c.owner).unwrap().is_dead);
@@ -246,7 +251,7 @@ fn heartbeat_clears_votes_and_resets_the_clock() {
         c.client.get_protocol(&c.owner).unwrap().last_heartbeat_ledger,
         c.env.ledger().sequence()
     );
-    assert_eq!(c.client.try_confirm_inactivity(&gs[1], &c.owner), Err(Ok(Error::OwnerStillActive)));
+    assert_eq!(c.client.try_confirm_inactivity(&gs[1], &c.owner), refused(Error::OwnerStillActive));
 }
 
 #[test]
@@ -273,15 +278,15 @@ fn dead_vault_is_frozen() {
     advance(&c.env, 25);
     c.client.confirm_inactivity(&gs[0], &c.owner);
 
-    assert_eq!(c.client.try_deposit(&c.owner, &XLM), Err(Ok(Error::ProtocolDead)));
-    assert_eq!(c.client.try_withdraw(&c.owner, &XLM), Err(Ok(Error::ProtocolDead)));
+    assert_eq!(c.client.try_deposit(&c.owner, &XLM), refused(Error::ProtocolDead));
+    assert_eq!(c.client.try_withdraw(&c.owner, &XLM), refused(Error::ProtocolDead));
     let g = Address::generate(&c.env);
     assert_eq!(
         c.client.try_add_guardian(&c.owner, &name(&c.env, "late"), &g),
-        Err(Ok(Error::ProtocolDead))
+        refused(Error::ProtocolDead)
     );
-    assert_eq!(c.client.try_remove_guardian(&c.owner, &gs[0]), Err(Ok(Error::ProtocolDead)));
-    assert_eq!(c.client.try_update_threshold(&c.owner, &100), Err(Ok(Error::ProtocolDead)));
+    assert_eq!(c.client.try_remove_guardian(&c.owner, &gs[0]), refused(Error::ProtocolDead));
+    assert_eq!(c.client.try_update_threshold(&c.owner, &100), refused(Error::ProtocolDead));
 }
 
 // ---------------------------------------------------------------------------
@@ -296,7 +301,7 @@ fn linear_claim_pays_vested_share_minus_fee() {
     c.client.add_beneficiary(&c.owner, &name(&c.env, "heir"), &heir, &5_000, &VestingType::Linear, &100);
     c.client.deposit(&c.owner, &(200 * XLM));
 
-    assert_eq!(c.client.try_claim(&heir, &c.owner), Err(Ok(Error::ProtocolActive)));
+    assert_eq!(c.client.try_claim(&heir, &c.owner), refused(Error::ProtocolActive));
 
     advance(&c.env, 25);
     c.client.confirm_inactivity(&gs[0], &c.owner);
@@ -310,7 +315,7 @@ fn linear_claim_pays_vested_share_minus_fee() {
     assert_eq!(c.token.balance(&heir), 45 * XLM); // 50 minus 10%
     assert_eq!(c.token.balance(&c.platform), 5 * XLM);
     assert_eq!(c.client.get_balance(&c.owner), 150 * XLM);
-    assert_eq!(c.client.try_claim(&heir, &c.owner), Err(Ok(Error::NothingToClaim)));
+    assert_eq!(c.client.try_claim(&heir, &c.owner), refused(Error::NothingToClaim));
 
     advance(&c.env, 100); // fully vested
     c.client.claim(&heir, &c.owner);
@@ -329,7 +334,7 @@ fn cliff_claim_waits_for_the_full_duration() {
     c.client.confirm_inactivity(&gs[0], &c.owner);
 
     advance(&c.env, 59);
-    assert_eq!(c.client.try_claim(&heir, &c.owner), Err(Ok(Error::NothingToClaim)));
+    assert_eq!(c.client.try_claim(&heir, &c.owner), refused(Error::NothingToClaim));
     advance(&c.env, 1);
     c.client.claim(&heir, &c.owner);
     assert_eq!(c.token.balance(&heir), 9 * XLM);
@@ -343,7 +348,7 @@ fn non_beneficiary_cannot_claim() {
     advance(&c.env, 25);
     c.client.confirm_inactivity(&gs[0], &c.owner);
     let stranger = Address::generate(&c.env);
-    assert_eq!(c.client.try_claim(&stranger, &c.owner), Err(Ok(Error::NotBeneficiary)));
+    assert_eq!(c.client.try_claim(&stranger, &c.owner), refused(Error::NotBeneficiary));
 }
 
 // ---------------------------------------------------------------------------
@@ -383,7 +388,7 @@ fn revival_fails_once_the_window_closes() {
     assert_eq!(c.client.get_revive_status(&c.owner), (true, 1));
     advance(&c.env, 1);
     assert_eq!(c.client.get_revive_status(&c.owner), (false, 0));
-    assert_eq!(c.client.try_prove_life(&c.owner), Err(Ok(Error::GracePeriodExpired)));
+    assert_eq!(c.client.try_prove_life(&c.owner), refused(Error::GracePeriodExpired));
 }
 
 #[test]
@@ -392,6 +397,6 @@ fn update_threshold_counts_as_a_heartbeat() {
     let gs = with_guardians(&c, 1);
     advance(&c.env, 25);
     c.client.update_threshold(&c.owner, &48);
-    assert_eq!(c.client.try_confirm_inactivity(&gs[0], &c.owner), Err(Ok(Error::OwnerStillActive)));
-    assert_eq!(c.client.try_update_threshold(&c.owner, &5), Err(Ok(Error::ThresholdTooShort)));
+    assert_eq!(c.client.try_confirm_inactivity(&gs[0], &c.owner), refused(Error::OwnerStillActive));
+    assert_eq!(c.client.try_update_threshold(&c.owner, &5), refused(Error::ThresholdTooShort));
 }
