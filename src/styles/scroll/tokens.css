@@ -1,0 +1,77 @@
+/*
+ * AfterLife picture-scroll tokens, from the Phase 02 design system (tokens.json).
+ * Scoped to pages that carry data-theme="scroll", so the app pages keep their own
+ * tokens until they move over; :root takes them while such a page is on screen.
+ */
+:root:has([data-theme="scroll"]),
+[data-theme="scroll"] {
+  color-scheme: light;
+
+  /* colour, sampled from the reference paintings */
+  --persimmon: #f86506;
+  --haze: #fda87f;
+  --ember: #c24a0a;
+  --sun: #dc3c08;
+  --sun-deep: #a92a08;
+  --sumi: #1e0903;
+  --sumi-2: #45200c;
+  --temple: #58200d;
+  --sakura: #ffd5aa;
+  --sakura-shade: #fdb273;
+  --washi: #f7ead8;
+  --washi-2: #efdcc3;
+  --edge: #8a6a55;
+  --rule: rgba(30, 9, 3, 0.16);
+  --rule-washi: rgba(247, 234, 216, 0.22);
+  --focus: var(--sumi);
+  --state-calm: #3e6b48;
+  --state-warn: #a8450a;
+  --state-urgent: #a82a0a;
+  /* the darker ground the hero's words sit on: washi reads 5.7:1 on its centre */
+  --dusk: rgba(150, 36, 6, 0.9);
+  /* the painting darkens toward its corners */
+  --vignette: rgba(169, 42, 8, 0.38);
+  --shadow-sheet: 0 2px 3px rgba(70, 22, 4, 0.18), 0 28px 50px -24px rgba(70, 22, 4, 0.5);
+
+  /* type */
+  --font-brush: Knewave, "Brush Script MT", cursive;
+  --font-mincho: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  --font-gothic: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+
+  /* space, a 4px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --measure: 1360px;
+
+  /* shape */
+  --radius-seal: 4px;
+  --radius-sheet: 6px;
+  --radius-field: 8px;
+  --radius-pill: 999px;
+
+  /* motion */
+  --dur-press: 160ms;
+  --dur-enter: 1100ms;
+  --dur-gather: 720ms;
+  --dur-scatter: 980ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-sway: cubic-bezier(0.45, 0, 0.55, 1);
+
+  /* layers */
+  --z-scene: 0;
+  --z-cast: 2;
+  --z-text: 3;
+  --z-petals: 5;
+  --z-sheet: 6;
+  --z-nav: 50;
+  --z-transition: 100;
+}

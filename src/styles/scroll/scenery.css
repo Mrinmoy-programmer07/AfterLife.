@@ -1,0 +1,58 @@
+/* Painted pieces: sakura symbols, sun, land, temples, clouds, branches, petals and the cast. */
+
+/* ---------- sakura symbols ---------- */
+.bl-petal { fill: var(--sakura); stroke: var(--sakura-shade); stroke-width: 0.45; }
+.bl-heart { fill: var(--sakura-shade); }
+.bl-stamen line { stroke: var(--sun); stroke-width: 0.45; }
+.bl-stamen circle { fill: var(--sun); }
+.bl-calyx { fill: var(--temple); }
+.fl-petal { fill: var(--sakura); stroke: var(--sakura-shade); stroke-width: 0.4; }
+.fl-vein { fill: none; stroke: var(--sakura-shade); stroke-width: 0.5; opacity: 0.7; }
+
+/* ---------- scenery ---------- */
+.sun { display: block; width: 100%; height: 100%; overflow: visible; }
+.sun__disc { fill: var(--sun); }
+.sun__grain { fill: var(--sun-deep); opacity: 0.55; }
+.sun__ring { fill: none; stroke: var(--sun-deep); stroke-width: 4; stroke-linecap: round; opacity: 0.55; }
+.silhouette { display: block; width: auto; height: 100%; overflow: visible; }
+.silhouette path { fill: var(--sil, var(--temple)); }
+.mountains { display: block; width: 100%; height: 100%; }
+.mountains__far { fill: var(--haze); opacity: 0.7; }
+.mountains__mid { fill: var(--ember); opacity: 0.85; }
+.mountains__near { fill: var(--temple); }
+.mist { fill: var(--haze); opacity: 0.5; }
+.mist--low { opacity: 0.38; }
+.hill { display: block; width: 100%; height: 100%; overflow: visible; }
+.hill path { fill: var(--sumi); }
+.clouds { display: block; overflow: visible; }
+.ink-edge { display: block; width: 100%; height: 48px; overflow: visible; }
+.ink-edge path { fill: var(--sumi); }
+.clouds path { fill: none; stroke: var(--sakura-shade); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- sakura branch ---------- */
+.branch { position: absolute; height: auto; overflow: visible; pointer-events: none; }
+.branch--tl { top: 0; left: 0; }
+.branch--tr { top: 0; right: 0; transform: scaleX(-1); }
+.branch--bl { bottom: 0; left: 0; transform: scaleY(-1); }
+.branch--br { bottom: 0; right: 0; transform: scale(-1, -1); }
+.branch__wood path { fill: var(--sumi); }
+.branch__sway { transform-box: view-box; transform-origin: 0 40px; }
+
+/* ---------- falling petals ---------- */
+.petals { position: absolute; inset: 0; z-index: var(--z-petals); overflow: hidden; pointer-events: none; container-type: size; }
+.petals__p { position: absolute; left: var(--x); top: var(--y); width: calc(20px * var(--s)); aspect-ratio: 1; }
+.petals__p[data-small] { opacity: 0.8; filter: blur(0.6px); }
+.petals__p svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(var(--turn)); }
+
+/* ---------- the cast ---------- */
+.cast { display: block; height: 100%; width: auto; max-width: none; user-select: none; }
+
+/* ---------- ambient motion, only when the reader allows it ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .branch__sway { animation: al-sway 9s var(--ease-sway) infinite alternate; }
+  .petals__p { top: -6%; animation: al-fall var(--dur) linear var(--delay) infinite; }
+  .petals__p svg { animation: al-tumble calc(var(--dur) / 4) var(--ease-sway) var(--delay) infinite alternate; }
+}
+@keyframes al-sway { from { transform: rotate(-0.7deg); } to { transform: rotate(0.9deg); } }
+@keyframes al-fall { 50% { transform: translate3d(calc(var(--drift) * 0.55), 56cqh, 0); } to { transform: translate3d(var(--drift), 112cqh, 0); } }
+@keyframes al-tumble { to { transform: rotate(calc(var(--turn) * -1)) rotateX(160deg); } }
