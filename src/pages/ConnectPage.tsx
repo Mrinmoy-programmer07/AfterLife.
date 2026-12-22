@@ -42,7 +42,7 @@ function WalletAction() {
   if (address) {
     return (
       <div className="cn-wallet">
-        <Link className="al-btn al-btn--brush" to="/app">Open your vault</Link>
+        <Link className="al-btn al-btn--brush" to="/owner">Open your vault</Link>
         <p className="cn-wallet__who">
           Connected as <Address value={address} />.{' '}
           <button type="button" className="cn-wallet__off" onClick={() => void disconnect()}>Disconnect</button>

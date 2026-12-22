@@ -4,11 +4,12 @@ import { useWallet } from '@/wallet/WalletProvider';
 import { shortAddress } from '@/lib/format';
 import { Wordmark } from '../brand/Wordmark';
 
-export type Place = 'home' | 'about' | 'guardian' | 'beneficiary' | 'connect';
+export type Place = 'home' | 'about' | 'owner' | 'guardian' | 'beneficiary' | 'connect';
 
 const PLACES: { key: Place; label: string; to: string }[] = [
   { key: 'home', label: 'Home', to: '/' },
   { key: 'about', label: 'About', to: '/about' },
+  { key: 'owner', label: 'Owner', to: '/owner' },
   { key: 'guardian', label: 'Guardian', to: '/guardian' },
   { key: 'beneficiary', label: 'Beneficiary', to: '/beneficiary' },
 ];

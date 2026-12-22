@@ -1,0 +1,111 @@
+/*
+ * The Owner page: the owner alone on his hill before the sun, then his desk (the clock and
+ * the vault), his circle (guardians and heirs) and the record (threshold and history). The
+ * working panels sit on washi sheets; the painting uses the hero's unit, --u, a hundredth
+ * of its height.
+ */
+
+.ow-scene { position: relative; overflow: hidden; isolation: isolate; }
+
+/* ---------- the painting ---------- */
+.ow-hero {
+  --u: min(max(1svh, 6.2px), 1.6vw);
+  --axis: 64%;
+  display: flex; align-items: center; min-height: max(100svh, 640px);
+}
+.ow-hero::before { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(130% 95% at 64% 46%, transparent 58%, var(--vignette) 100%); }
+.ow-hero__stage { position: absolute; inset: 0; z-index: 0; }
+.ow-hero__sun { position: absolute; width: calc(var(--u) * 80); aspect-ratio: 1; left: calc(var(--axis) - var(--u) * 38); bottom: calc(var(--u) * 16); }
+.ow-hero__ridge { position: absolute; left: 30%; right: 0; bottom: calc(var(--u) * 6); height: calc(var(--u) * 24); }
+.ow-hero__pagoda { position: absolute; right: calc(var(--u) * 6); bottom: calc(var(--u) * 8); height: calc(var(--u) * 26); --sil: var(--temple); opacity: 0.9; }
+.ow-hero__shrine { position: absolute; left: calc(var(--axis) - var(--u) * 58); bottom: calc(var(--u) * 8); height: calc(var(--u) * 18); --sil: var(--temple); opacity: 0.85; }
+/* he stands at the axis, cape streaming toward the pagoda */
+.ow-hero__owner { position: absolute; z-index: 2; left: var(--axis); bottom: calc(var(--u) * 8.5); height: calc(var(--u) * 76); transform: translateX(-38%); }
+.ow-hero__hill { position: absolute; z-index: 3; left: calc(var(--axis) - var(--u) * 48); right: calc(var(--u) * -14); bottom: 0; height: calc(var(--u) * 12); }
+.ow-hero__branch { z-index: 5; width: calc(var(--u) * 42); top: calc(var(--u) * 8); }
+
+.ow-hero__words { position: relative; z-index: 6; width: min(40%, 560px); margin-left: max(var(--gutter), calc(50% - 680px)); padding-block: 120px var(--space-16); }
+.ow-hero__mark { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4); font: 600 13px/1 var(--font-mincho); letter-spacing: 0.22em; text-transform: uppercase; }
+.ow-hero__mark::after { content: ""; width: 6rem; height: 1px; background: currentColor; }
+.ow-hero__title { margin: 0; font: 400 clamp(56px, 6.6vw, 116px)/0.92 var(--font-brush); text-transform: uppercase; overflow-wrap: break-word; min-width: 0; }
+.ow-hero__tag { margin: var(--space-4) 0 0; font: 500 clamp(22px, 2.2vw, 32px)/1.25 var(--font-mincho); }
+.ow-hero__body { margin: var(--space-4) 0 0; max-width: 40ch; font: 400 clamp(17px, 1.2vw, 19px)/1.7 var(--font-mincho); }
+.ow-hero__cta { margin-top: var(--space-8); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ow-hero__words > * { animation: ow-settle 900ms var(--ease-out) both; }
+  .ow-hero__title { animation-delay: 120ms; }
+  .ow-hero__tag { animation-delay: 520ms; }
+  .ow-hero__body { animation-delay: 700ms; }
+  .ow-hero__cta { animation-delay: 880ms; }
+}
+@keyframes ow-settle { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+  .ow-hero { --u: min(0.6svh, 1.1vw); --axis: 46%; flex-direction: column; align-items: stretch; min-height: 0; }
+  .ow-hero__words { order: -1; width: auto; margin: 0; padding: 112px var(--gutter) var(--space-8); }
+  .ow-hero__stage { position: relative; inset: auto; height: calc(var(--u) * 100); flex: none; }
+  .ow-hero__ridge { left: 0; }
+  .ow-hero__shrine { display: none; }
+  .ow-hero__branch { width: calc(var(--u) * 34); top: 0; }
+}
+
+/* ---------- the working sections ---------- */
+.ow-desk, .ow-circle, .ow-record { padding-block: var(--space-24); }
+.ow-stack { position: relative; z-index: 6; display: grid; gap: var(--space-12); }
+.ow-record .al-chapter__voice { color: var(--washi); }
+
+.ow-banner { margin: 0; padding: var(--space-4) 0; border-bottom: 2px solid var(--state-urgent); font: 500 15px/1.5 var(--font-gothic); color: var(--state-urgent); }
+.ow-who { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: calc(var(--space-6) * -1) 0 0; padding-bottom: var(--space-4); border-bottom: 1px solid var(--rule); font: 400 16px/1.5 var(--font-gothic); color: var(--sumi-2); }
+.ow-who .address { color: var(--sumi); }
+.ow-who__off { min-height: 44px; padding: 0; border: 0; background: none; color: var(--sumi); cursor: pointer; font: 500 15px/1 var(--font-gothic); text-decoration: underline; text-underline-offset: 4px; }
+.ow-who__off:hover { text-decoration-thickness: 2px; }
+.ow-who__off:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+
+.ow-gate { display: grid; justify-items: start; gap: var(--space-4); padding-top: var(--space-6); border-top: 3px solid var(--sumi); }
+.ow-gate__title { margin: 0; font: 400 clamp(30px, 3vw, 42px)/1 var(--font-brush); text-transform: uppercase; }
+.ow-gate__why { margin: 0; max-width: 44ch; font: 400 18px/1.65 var(--font-mincho); color: var(--sumi-2); }
+
+/* a working panel on its own washi sheet */
+.ow-sheet { min-width: 0; color: var(--sumi); }
+.ow-sheet + .ow-sheet { margin-top: calc(var(--space-12) * -0.5); }
+
+/* the desk: the clock is a night sheet, the hourglass burning in it; the vault beside it */
+.owner-page .owner__top { gap: var(--space-8); align-items: stretch; }
+.owner-page .clock { border: 0; border-radius: var(--radius-sheet); background: var(--sumi); color: var(--washi); box-shadow: var(--shadow-sheet); }
+.owner-page .clock .phase { color: var(--washi); }
+.owner-page .clock__line { margin: 0; font: 500 clamp(22px, 2vw, 28px)/1.3 var(--font-mincho); letter-spacing: 0; color: var(--washi); }
+.owner-page .clock .muted, .owner-page .clock .timer__unit, .owner-page .clock .timer__note { color: var(--washi); opacity: 0.82; }
+.owner-page .clock .timer__label, .owner-page .clock .timer__num { color: var(--washi); }
+.owner-page .clock .timer[data-mode="open"] .timer__num, .owner-page .clock .timer[data-mode="grace"] .timer__num { color: var(--sun); }
+.owner-page .clock .btn--primary { background: var(--persimmon); color: var(--sumi); }
+.owner-page .clock .btn--primary:hover { background: var(--washi); }
+
+/* panel headings, in the page's own hand */
+.owner-page .ow-sheet h2, .owner-page .register h1 { margin: 0; font: 600 clamp(24px, 2.2vw, 30px)/1.2 var(--font-mincho); color: var(--sumi); }
+.owner-page .register { margin: 0; padding: 0; max-width: none; background: none; border: 0; }
+.owner-page .register .lead { margin: 0; max-width: 52ch; font: 400 18px/1.65 var(--font-mincho); color: var(--sumi-2); }
+.owner-page .panel__head p, .owner-page .vault .muted { font: 400 16px/1.6 var(--font-gothic); }
+.owner-page .vault .stats { padding-block: 0; }
+.owner-page .addrow--threshold { justify-content: start; }
+
+/* the circle: sheets pinned over the evening sun */
+.ow-circle__stage { position: absolute; inset: 0; z-index: 0; }
+.ow-circle__sun { position: absolute; right: -8vw; top: 6%; width: min(56vw, 760px); aspect-ratio: 1; opacity: 0.85; }
+
+@media (max-width: 960px) {
+  .owner-page .owner__top { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .owner-page .clock { grid-template-columns: minmax(0, 1fr); }
+  .owner-page .clock__scene { height: 260px; }
+  .owner-page .clock__body { padding: 0 var(--space-6) var(--space-8); }
+  .owner-page .addrow, .owner-page .addrow--heir, .owner-page .addrow--threshold, .owner-page .register__form { grid-template-columns: minmax(0, 1fr); }
+  .owner-page .addrow__btn, .owner-page .register__form .btn { margin-top: 0; justify-self: start; }
+  .ow-sheet { padding: var(--space-6) var(--space-4); }
+  /* the lists keep their columns and scroll sideways rather than wrap every date */
+  .owner-page .table { min-width: 560px; }
+}
+
+/* the colour this page's scenes end in, for the mist at their seams (seams.css) */
+.ow-hero { --edge-bottom: var(--sumi); }

@@ -107,7 +107,7 @@ function About() {
           voice="Check in now and then. Go quiet, and your heirs claim."
         />
         <div className="home-actions">
-          <InkLink to="/app" look="paper">Open the vault</InkLink>
+          <InkLink to="/owner" look="paper">Open the vault</InkLink>
           <a className="al-link" href={SOURCE} target="_blank" rel="noreferrer">Read the contract</a>
         </div>
         <div className="home-about__table" data-wipe>
