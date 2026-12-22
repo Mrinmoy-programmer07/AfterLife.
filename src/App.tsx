@@ -7,6 +7,7 @@ import RolePicker from './pages/RolePicker';
 
 // Three.js only loads on routes that draw a scene
 const Landing = lazy(() => import('./pages/Landing'));
+const About = lazy(() => import('./pages/About'));
 const OwnerPage = lazy(() => import('./pages/OwnerPage'));
 const GuardianPage = lazy(() => import('./pages/GuardianPage'));
 const BeneficiaryPage = lazy(() => import('./pages/BeneficiaryPage'));
@@ -20,6 +21,7 @@ export default function App() {
       <Suspense fallback={fallback}>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/about" element={<About />} />
           <Route element={<AppLayout />}>
             <Route path="/app" element={<RolePicker />} />
             <Route path="/owner" element={<OwnerPage />} />

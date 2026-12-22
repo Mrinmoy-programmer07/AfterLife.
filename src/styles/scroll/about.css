@@ -1,0 +1,166 @@
+/*
+ * The About page: an opening painting, then five chapters, each its own scene.
+ * The opening uses the hero's unit, --u, a hundredth of the painting's height; the
+ * chapters are laid out on the page's measure.
+ */
+
+.ab-scene { position: relative; overflow: hidden; isolation: isolate; }
+
+/* ---------- opening: the owner before his shrine at sunset ---------- */
+.ab-open {
+  --u: min(max(1svh, 6.4px), 1.78vw);
+  --axis: 70%;
+  display: flex; align-items: center; min-height: max(100svh, 640px);
+}
+.ab-open::before { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(130% 95% at 62% 45%, transparent 58%, var(--vignette) 100%); }
+.ab-open__stage { position: absolute; inset: 0; z-index: 0; }
+.ab-open__sun { position: absolute; width: calc(var(--u) * 84); aspect-ratio: 1; left: calc(var(--axis) - var(--u) * 42); bottom: calc(var(--u) * 15); }
+.ab-open__ridge { position: absolute; left: 44%; right: 0; bottom: 0; height: calc(var(--u) * 28); }
+.ab-open__shrine { position: absolute; right: calc(var(--u) * -3); bottom: calc(var(--u) * 8); height: calc(var(--u) * 27); --sil: var(--temple); }
+.ab-open__lantern { position: absolute; z-index: 1; --sil: var(--sumi-2); }
+.ab-open__lantern--near { left: calc(var(--axis) - var(--u) * 33); bottom: calc(var(--u) * 7); height: calc(var(--u) * 12); }
+.ab-open__lantern--far { left: calc(var(--axis) + var(--u) * 27); bottom: calc(var(--u) * 10); height: calc(var(--u) * 8); }
+.ab-open__tree { position: absolute; right: calc(var(--u) * -16); bottom: calc(var(--u) * 6); height: calc(var(--u) * 96); aspect-ratio: 500 / 540; }
+.ab-open__owner { position: absolute; z-index: 2; left: var(--axis); bottom: calc(var(--u) * 9); height: calc(var(--u) * 70); transform: translateX(-38%); }
+.ab-open__hill { position: absolute; z-index: 3; left: calc(var(--axis) - var(--u) * 62); bottom: 0; width: calc(var(--u) * 124); height: calc(var(--u) * 14); }
+
+.ab-open__words { position: relative; z-index: 6; width: min(44%, 620px); margin-left: max(var(--gutter), calc(50% - 680px)); padding-block: 120px var(--space-16); }
+.ab-open__mark { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-6); font: 600 13px/1 var(--font-mincho); letter-spacing: 0.22em; text-transform: uppercase; }
+.ab-open__mark span { letter-spacing: 0.1em; font-size: 16px; white-space: nowrap; }
+.ab-open__mark::after { content: ""; width: 5rem; height: 1px; background: currentColor; }
+.ab-open__title { margin: 0; font: 400 clamp(46px, 5.4vw, 96px)/0.96 var(--font-brush); text-transform: uppercase; text-wrap: balance; overflow-wrap: break-word; }
+.ab-open__turn { margin: var(--space-6) 0 0; font: 500 clamp(24px, 2.5vw, 38px)/1.25 var(--font-mincho); }
+.ab-open__lede { margin: var(--space-6) 0 0; max-width: 44ch; font: 400 clamp(17px, 1.25vw, 19px)/1.75 var(--font-mincho); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ab-open__owner { animation: ab-step var(--dur-enter) var(--ease-out) 300ms both; }
+  .ab-open__words > * { animation: ab-settle 900ms var(--ease-out) both; }
+  .ab-open__title { animation-delay: 150ms; }
+  .ab-open__turn { animation-delay: 650ms; }
+  .ab-open__lede { animation-delay: 900ms; }
+}
+@keyframes ab-step { from { opacity: 0; transform: translate(-38%, calc(var(--u) * 2)); } }
+@keyframes ab-settle { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+  .ab-open { --u: min(0.6svh, 1.15vw); --axis: 50%; flex-direction: column; align-items: stretch; min-height: 0; }
+  .ab-open__words { order: -1; width: auto; margin: 0; padding: 112px var(--gutter) var(--space-8); }
+  .ab-open__stage { position: relative; inset: auto; height: calc(var(--u) * 100); flex: none; }
+  .ab-open__ridge { left: 0; }
+  .ab-open__tree { right: calc(var(--u) * -30); }
+}
+
+/* ---------- chapter I: the silent wallet, at nightfall ---------- */
+.ab-quiet { padding-block: var(--space-24) clamp(220px, 24vw, 360px); }
+.ab-quiet__dusk { position: absolute; inset: 0; z-index: -1; }
+.ab-quiet__sun { position: absolute; right: 8%; width: min(42vw, 560px); bottom: calc(min(42vw, 560px) * -0.4); }
+.ab-quiet__ridge { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(120px, 14vw, 200px); }
+.ab-quiet .mountains__far { fill: var(--temple); opacity: 1; }
+.ab-quiet .mountains__mid { fill: var(--sumi-2); opacity: 1; }
+.ab-quiet .mountains__near { fill: var(--sumi); }
+.ab-quiet .mist { opacity: 0.12; }
+.ab-quiet__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-16); align-items: start; }
+.ab-quiet .al-chapter__voice { color: var(--washi); }
+.ab-contrast { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule-washi); }
+.ab-contrast__row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); padding-block: var(--space-8); border-bottom: 1px solid var(--rule-washi); }
+.ab-contrast__what { margin: 0; font: 600 clamp(22px, 2vw, 28px)/1.2 var(--font-mincho); color: var(--washi); }
+.ab-contrast p { margin: 0; font: 400 16px/1.6 var(--font-gothic); }
+.ab-contrast p span { display: block; margin-bottom: var(--space-2); font: 500 13px/1.3 var(--font-gothic); color: var(--sakura); }
+.ab-contrast__without { opacity: 0.8; }
+
+/* ---------- chapter II: a path of stone lanterns ---------- */
+.ab-clock { padding-block: var(--space-24); }
+.ab-clock__head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.ab-clock__sun { flex: none; width: clamp(160px, 20vw, 300px); aspect-ratio: 1; }
+.ab-path { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-6); margin: var(--space-16) 0 0; padding: 0; list-style: none; }
+.ab-path::before { content: ""; position: absolute; left: 0; right: 0; top: 118px; height: 3px; border-radius: 2px; background: var(--sumi); }
+.ab-path__stop { display: grid; align-content: start; justify-items: start; gap: var(--space-3); }
+.ab-path__lantern { height: 112px; margin-bottom: var(--space-4); --sil: var(--sumi-2); }
+.ab-path__state { margin: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--washi); }
+.ab-path__when { margin: 0; font: 600 18px/1.35 var(--font-mincho); }
+.ab-path__who { margin: 0; font: 400 15px/1.55 var(--font-gothic); color: var(--sumi-2); }
+/* the lanterns light one by one, in order, when the path comes into view */
+@media (prefers-reduced-motion: no-preference) {
+  .ab-clock:not([data-inview]) .lantern__light { fill: var(--ember); }
+  .ab-clock[data-inview] .lantern__light { animation: ab-light 700ms var(--ease-out) calc(var(--i) * 420ms + 300ms) both; }
+  .ab-clock__sun .sun__ring { transform-box: view-box; transform-origin: 50% 50%; animation: ab-turn 90s linear infinite; }
+  .scene:not([data-inview]) .ab-clock__sun .sun__ring { animation-play-state: paused; }
+}
+@keyframes ab-light { from { fill: var(--ember); } }
+@keyframes ab-turn { from { transform: rotate(-70deg); } to { transform: rotate(290deg); } }
+
+/* ---------- chapter III: the owner offers his sword ---------- */
+.ab-people { padding-block: var(--space-24); }
+.ab-people__branch { width: min(36vw, 480px); }
+.ab-people__lead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-12); align-items: center; }
+.ab-people__figure { position: relative; margin: 0; }
+.ab-people__figure .cast { width: 100%; height: auto; max-width: 700px; }
+.ab-people__mist { position: absolute; left: 0; right: 0; bottom: -12%; height: 40%; z-index: -1; background: radial-gradient(closest-side, var(--washi-2), transparent); }
+.ab-people__roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-16); border-top: 2px solid var(--sumi); }
+.ab-role { display: grid; align-content: start; gap: var(--space-4); padding: var(--space-8) var(--space-8) 0; }
+.ab-role:first-child { padding-left: 0; }
+.ab-role + .ab-role { border-left: 1px solid var(--rule); }
+.ab-role__name { margin: 0; font: 400 clamp(28px, 2.6vw, 38px)/1 var(--font-brush); text-transform: uppercase; }
+.ab-role__line { margin: 0; font: 400 18px/1.7 var(--font-mincho); color: var(--sumi-2); }
+.ab-role__facts { display: grid; gap: var(--space-3); margin: var(--space-2) 0 0; }
+.ab-role__facts dt { font: 500 14px/1.3 var(--font-gothic); color: var(--sumi-2); }
+.ab-role__facts dd { margin: var(--space-1) 0 0; font: 500 16px/1.45 var(--font-gothic); }
+
+/* ---------- chapter IV: the torii against the sun, at dusk ---------- */
+.ab-limits { display: flex; align-items: center; min-height: max(80svh, 600px); padding-block: var(--space-24); }
+.ab-limits__stage { position: absolute; inset: 0; z-index: 0; }
+.ab-limits__sun { position: absolute; right: 6%; top: 50%; width: min(52vw, 680px); aspect-ratio: 1; transform: translateY(-50%); }
+.ab-limits__torii { position: absolute; right: calc(6% + min(52vw, 680px) * 0.2); bottom: 0; width: calc(min(52vw, 680px) * 0.6); --sil: var(--sumi); }
+.ab-limits__torii .torii { width: 100%; height: auto; }
+.ab-limits__cloud { position: absolute; left: 46%; top: 22%; width: 180px; }
+.ab-limits__words { position: relative; z-index: 6; }
+.ab-limits .al-chapter { max-width: 34rem; }
+.ab-limits .al-chapter__voice { color: var(--washi); }
+.ab-limits__text { margin: var(--space-4) 0 var(--space-2); max-width: 46ch; font: 400 18px/1.75 var(--font-mincho); color: var(--washi); }
+
+/* ---------- chapter V: what you need, and the first step ---------- */
+.ab-begin { padding-block: var(--space-24); }
+.ab-begin__stage { position: absolute; right: 0; bottom: 0; z-index: 0; width: min(44vw, 640px); height: min(100%, 640px); }
+.ab-begin__tree { position: absolute; right: -8%; bottom: 40px; height: 88%; aspect-ratio: 500 / 540; }
+.ab-begin__owner { position: absolute; z-index: 1; left: 22%; bottom: 26px; height: 48%; }
+.ab-begin__hill { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 64px; }
+.ab-begin__words { position: relative; z-index: 6; }
+.ab-begin .al-chapter, .ab-needs, .ab-begin__close { max-width: min(100%, 720px); }
+.ab-needs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin: var(--space-12) 0 0; }
+.ab-needs > div { padding-top: var(--space-4); border-top: 2px solid var(--sumi); }
+.ab-needs dt { font: 600 19px/1.3 var(--font-mincho); }
+.ab-needs dd { margin: var(--space-2) 0 0; font: 400 16px/1.6 var(--font-gothic); }
+.ab-needs .al-link { font: inherit; }
+.ab-needs__address { font-variant-numeric: tabular-nums; }
+.ab-begin__close { display: grid; justify-items: start; gap: var(--space-6); margin-top: var(--space-16); }
+.ab-begin__line { margin: 0; max-width: 22ch; font: 500 clamp(22px, 2vw, 28px)/1.3 var(--font-mincho); }
+
+/* ---------- narrower screens ---------- */
+@media (max-width: 1100px) {
+  .ab-path { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: var(--space-12); }
+  .ab-path::before { top: 0; bottom: 0; left: 31px; right: auto; width: 3px; height: auto; }
+  .ab-path__stop { grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--space-6); row-gap: var(--space-2); padding-block: var(--space-4); }
+  .ab-path__lantern { grid-row: span 3; height: 72px; margin: 0; justify-self: center; }
+}
+@media (max-width: 960px) {
+  .ab-quiet__grid, .ab-people__lead { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+  .ab-people__roles { grid-template-columns: minmax(0, 1fr); }
+  .ab-role, .ab-role:first-child { padding: var(--space-8) 0 0; }
+  .ab-role + .ab-role { border-left: 0; border-top: 1px solid var(--rule); margin-top: var(--space-8); }
+  .ab-clock__sun { width: 120px; }
+  .ab-limits { flex-direction: column; align-items: stretch; padding-bottom: 0; }
+  .ab-limits__stage { position: relative; inset: auto; order: 2; height: 78vw; margin-top: var(--space-12); }
+  .ab-limits__sun { right: 50%; transform: translate(50%, -50%); width: 78vw; }
+  .ab-limits__torii { right: 50%; width: 52vw; transform: translateX(50%); }
+  .ab-begin { display: flex; flex-direction: column; padding-bottom: 0; }
+  .ab-begin__stage { order: 2; }
+  .ab-begin__stage { position: relative; width: 100%; height: 360px; margin-top: var(--space-8); }
+  .ab-begin__tree { right: -16%; }
+}
+@media (max-width: 600px) {
+  .ab-contrast__row { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .ab-needs { grid-template-columns: minmax(0, 1fr); }
+  .ab-open__mark::after { display: none; }
+  .ab-clock__sun { position: absolute; top: 0; right: 0; width: 76px; }
+  .ab-limits__cloud { left: 8%; top: 12%; }
+}
