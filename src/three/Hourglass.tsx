@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { lowPower, usePalette } from './palette';
+import { Studio } from './Studio';
+import { Brass, easeInOut, useWood, Wood } from './materials';
 
 // ---------------------------------------------------------------------------
 // Geometry: a blown-glass body, turned wooden caps and spindles, brass fittings
@@ -147,37 +148,8 @@ const lathe = (pts: THREE.Vector2[] | null, segments = 64) =>
   pts ? new THREE.LatheGeometry(pts, segments) : new THREE.BufferGeometry();
 
 // ---------------------------------------------------------------------------
-// Procedural textures: wood grain and sand speckle, made once, no downloads
+// Procedural sand speckle, made once, nothing downloaded
 // ---------------------------------------------------------------------------
-
-function noiseRows(n: number): Float32Array {
-  const rows = new Float32Array(n);
-  for (let i = 0; i < n; i++) rows[i] = Math.random();
-  return rows;
-}
-
-function woodTexture(): THREE.DataTexture {
-  const w = 512;
-  const h = 256;
-  const data = new Uint8Array(w * h * 4);
-  const streak = noiseRows(h);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const warp = y + 6 * Math.sin(x * 0.012) + 2 * Math.sin(x * 0.05 + y * 0.02);
-      const ring = 0.5 + 0.5 * Math.sin(warp * 0.35);
-      const v = 0.72 + 0.16 * ring * ring + 0.07 * streak[y] + 0.05 * Math.random();
-      const g = Math.round(Math.min(1, v) * 255);
-      const o = (y * w + x) * 4;
-      data[o] = g; data[o + 1] = g; data[o + 2] = g; data[o + 3] = 255;
-    }
-  }
-  const t = new THREE.DataTexture(data, w, h);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 4;
-  t.needsUpdate = true;
-  return t;
-}
 
 function sandTexture(): THREE.DataTexture {
   const n = 256;
@@ -219,7 +191,6 @@ interface Props {
 }
 
 const FLIP_SECONDS = 1.4;
-const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 
 /**
  * The inactivity timer as an object. Top sand is the time left before
@@ -260,15 +231,8 @@ export function Hourglass({ fill, heat, settled = false, spin = true, cycle = 0 
     // built once; the sand is reshaped in useFrame as the data moves
   }, []);
 
-  const tex = useMemo(() => {
-    const rings = woodTexture();
-    const along = rings.clone();
-    along.center.set(0.5, 0.5);
-    along.rotation = Math.PI / 2; // spindle grain runs along its length
-    along.repeat.set(1, 3);
-    along.needsUpdate = true;
-    return { rings, along, sand: sandTexture() };
-  }, []);
+  const wood = useWood();
+  const sandTex = useMemo(sandTexture, []);
 
   const grainData = useMemo(() => {
     const pos = new Float32Array(GRAINS * 3);
@@ -283,9 +247,9 @@ export function Hourglass({ fill, heat, settled = false, spin = true, cycle = 0 
     Object.values(geo).forEach((g) => g.dispose());
     top.current?.geometry.dispose();
     bottom.current?.geometry.dispose();
-    Object.values(tex).forEach((t) => t.dispose());
+    sandTex.dispose();
     grainData.geometry.dispose();
-  }, [geo, tex, grainData]);
+  }, [geo, sandTex, grainData]);
 
   const step = Math.max(0, Math.min(6, Math.round(heat)));
   const sandColor = palette.heat[Math.max(2, step)];
@@ -358,43 +322,12 @@ export function Hourglass({ fill, heat, settled = false, spin = true, cycle = 0 
     if (spinner.current && spin && frameloop === 'always') spinner.current.rotation.y += dt * 0.12;
   });
 
-  const shadowSize = light ? 512 : 1024;
-
   return (
-    <>
-      <color attach="background" args={[palette.paper2]} />
-
-      {/* reflections: a small studio built in the scene, rendered once */}
-      <Environment resolution={128} frames={1}>
-        <Lightformer form="rect" intensity={2.4} color={palette.ink} position={[3, 4, 5]} scale={[4, 3, 1]} />
-        <Lightformer form="rect" intensity={1.4} color={palette.muted} position={[-5, 1, -2]} scale={[1, 7, 1]} />
-        <Lightformer form="ring" intensity={1.1} color={palette.heat[4]} position={[0, 6, 0]} scale={3} />
-        <Lightformer form="rect" intensity={0.35} color={palette.heat[3]} position={[0, -5, 0]} scale={[10, 10, 1]} />
-      </Environment>
-
-      {/* key, rim and the PRD's glow from the hourglass centre */}
-      <ambientLight intensity={0.12} />
-      <directionalLight
-        castShadow
-        position={[3.5, 6, 4.5]}
-        intensity={2.4}
-        color={palette.ink}
-        shadow-mapSize={[shadowSize, shadowSize]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
-        shadow-camera-left={-4}
-        shadow-camera-right={4}
-        shadow-camera-top={4}
-        shadow-camera-bottom={-4}
-        shadow-camera-near={1}
-        shadow-camera-far={20}
-      />
-      <directionalLight position={[-4, 2.5, -5]} intensity={1.3} color={palette.muted} />
+    <Studio floorY={FLOOR_Y}>
+      {/* the PRD's glow from the hourglass centre */}
       <pointLight position={[0, 0.5, 0]} intensity={0.8 + step * 1.1} distance={6} decay={2} color={lightColor} />
 
-      {/* tilted toward the viewer so the caps and the floor read */}
-      <group rotation={[0.14, 0, 0]}>
-        <group ref={flipper}>
+      <group ref={flipper}>
         <group ref={spinner}>
           {/* glass */}
           <mesh geometry={geo.glass} renderOrder={2}>
@@ -417,14 +350,14 @@ export function Hourglass({ fill, heat, settled = false, spin = true, cycle = 0 
           {/* sand: the top drains through a funnel, the bottom heaps into a cone */}
           <mesh ref={top} geometry={geo.top} castShadow receiveShadow>
             <meshStandardMaterial
-              color={sandColor} map={tex.sand} roughness={1} envMapIntensity={0.5}
-              emissive={sandColor} emissiveMap={tex.sand} emissiveIntensity={glow}
+              color={sandColor} map={sandTex} roughness={1} envMapIntensity={0.5}
+              emissive={sandColor} emissiveMap={sandTex} emissiveIntensity={glow}
             />
           </mesh>
           <mesh ref={bottom} geometry={geo.bottom} castShadow receiveShadow>
             <meshStandardMaterial
-              color={sandColor} map={tex.sand} roughness={1} envMapIntensity={0.5}
-              emissive={sandColor} emissiveMap={tex.sand} emissiveIntensity={glow * 0.8}
+              color={sandColor} map={sandTex} roughness={1} envMapIntensity={0.5}
+              emissive={sandColor} emissiveMap={sandTex} emissiveIntensity={glow * 0.8}
             />
           </mesh>
           <mesh ref={stream}>
@@ -441,26 +374,20 @@ export function Hourglass({ fill, heat, settled = false, spin = true, cycle = 0 
             { g: geo.capBottom, y: -CAP_Y },
           ].map(({ g, y }) => (
             <mesh key={y} geometry={g} position={[0, y, 0]} castShadow receiveShadow>
-              <meshPhysicalMaterial
-                color={palette.wood} map={tex.rings} roughness={0.55}
-                clearcoat={0.5} clearcoatRoughness={0.3} envMapIntensity={0.8}
-              />
+              <Wood map={wood.rings} />
             </mesh>
           ))}
           {[0, 1, 2].map((i) => {
             const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
             return (
               <mesh key={i} geometry={geo.post} position={[Math.cos(a) * POST_R, 0, Math.sin(a) * POST_R]} castShadow receiveShadow>
-                <meshPhysicalMaterial
-                  color={palette.wood} map={tex.along} roughness={0.5}
-                  clearcoat={0.5} clearcoatRoughness={0.3} envMapIntensity={0.8}
-                />
+                <Wood map={wood.along} />
               </mesh>
             );
           })}
           {[geo.collarTop, geo.collarBottom].map((g, i) => (
             <mesh key={i} geometry={g} castShadow>
-              <meshStandardMaterial color={palette.brass} metalness={1} roughness={0.3} envMapIntensity={1.2} side={THREE.DoubleSide} />
+              <Brass side={THREE.DoubleSide} />
             </mesh>
           ))}
           {/* feet on both caps: the glass stands either way up after a flip */}
@@ -470,28 +397,12 @@ export function Hourglass({ fill, heat, settled = false, spin = true, cycle = 0 
             return (
               <mesh key={i} position={[Math.cos(a) * 1.25, y, Math.sin(a) * 1.25]} castShadow>
                 <sphereGeometry args={[0.1, 24, 16]} />
-                <meshStandardMaterial color={palette.brass} metalness={1} roughness={0.3} envMapIntensity={1.2} />
+                <Brass />
               </mesh>
             );
           })}
         </group>
-        </group>
-
-        {/* the surface it stands on: the key light's cast shadow, plus soft contact shade */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR_Y, 0]} receiveShadow>
-          <planeGeometry args={[16, 16]} />
-          <shadowMaterial color={palette.heat[0]} opacity={0.45} />
-        </mesh>
-        <ContactShadows
-          position={[0, FLOOR_Y + 0.005, 0]}
-          scale={7}
-          far={2.2}
-          blur={2.4}
-          opacity={0.7}
-          resolution={light ? 256 : 512}
-          color={palette.heat[0]}
-        />
       </group>
-    </>
+    </Studio>
   );
 }
