@@ -38,7 +38,7 @@ body:has([data-theme="scroll"]) { background-color: var(--persimmon); }
 .al-wrap { width: 100%; max-width: var(--measure); margin-inline: auto; padding-inline: var(--gutter); }
 
 /* Ambient loops run only while their scene is on screen (useScene marks it). Entrances never wait on it. */
-.scene:not([data-inview]) :is(.branch__sway, .petals__p, .petals__p svg, [data-loop]) { animation-play-state: paused; }
+.scene:not([data-inview]) :is(.branch__sway, .tree__crown, .petals__p, .petals__p svg, [data-loop]) { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
   [data-theme="scroll"] *,

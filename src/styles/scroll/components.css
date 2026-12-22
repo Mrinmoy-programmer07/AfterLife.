@@ -1,5 +1,9 @@
 /* Shared parts of the picture scroll: crest, nav, buttons, headings, sheet, states, footer. */
 
+/* ---------- page frame: the nav lies over the first painting ---------- */
+.scroll-page { position: relative; overflow-x: clip; }
+.scroll-page__header { position: absolute; inset: 0 0 auto; z-index: var(--z-nav); }
+
 /* ---------- crest and wordmark ---------- */
 .al-wordmark { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--sumi); text-decoration: none; font: 600 18px/1 var(--font-mincho); letter-spacing: 0.32em; text-transform: uppercase; }
 .al-crest { display: inline-grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 50%; background: var(--sumi); box-shadow: 0 0 0 2px var(--sumi), 0 0 0 4px var(--persimmon), 0 0 0 5px var(--sumi); }
@@ -71,6 +75,15 @@
 .al-hero-word { max-width: none; margin: 0; color: var(--sumi); line-height: 1; }
 .al-hero-word__name { display: block; width: 100%; height: auto; overflow: visible; }
 .al-hero-word__name text { font-family: var(--font-brush); font-size: 250px; font-weight: 400; fill: var(--sumi); }
+
+/* ---------- chapter heading: kanji numeral, mark, brush title, the owner's line ---------- */
+.al-chapter { display: grid; gap: var(--space-3); justify-items: start; max-width: 36rem; }
+.al-chapter__kanji { font: 600 clamp(52px, 6vw, 92px)/1 var(--font-mincho); color: var(--chapter-kanji, var(--sun-deep)); }
+.al-chapter__mark { display: flex; align-items: center; gap: var(--space-3); margin: 0; font: 600 13px/1 var(--font-mincho); letter-spacing: 0.22em; text-transform: uppercase; }
+.al-chapter__mark::after { content: ""; width: 6rem; height: 1px; background: currentColor; }
+.al-chapter__title { margin: 0; font: 400 clamp(40px, 5vw, 76px)/0.98 var(--font-brush); text-transform: uppercase; color: var(--chapter-title, var(--sumi)); overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+.al-chapter__voice { margin: var(--space-2) 0 0; max-width: 30ch; font: 500 clamp(20px, 1.9vw, 27px)/1.35 var(--font-mincho); }
+.al-ink .al-chapter { --chapter-kanji: var(--persimmon); --chapter-title: var(--persimmon); }
 
 /* ---------- washi sheet ---------- */
 .al-sheet { position: relative; z-index: var(--z-sheet); padding: clamp(24px, 4vw, 48px); border-radius: var(--radius-sheet); box-shadow: var(--shadow-sheet); }

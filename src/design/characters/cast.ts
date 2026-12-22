@@ -16,6 +16,13 @@ export const CAST = {
     /** Horizontal centre of his body as a share of the image width, for centring him in a scene. */
     axis: 0.38,
   },
+  'owner-offer': {
+    src: '/art/characters/owner-offer.webp',
+    w: 602,
+    h: 264,
+    alt: 'The owner, in the same horned helmet and torn cape, holds his katana out level, offering it on',
+    axis: 0.62,
+  },
 } as const;
 
 export type Pose = keyof typeof CAST;

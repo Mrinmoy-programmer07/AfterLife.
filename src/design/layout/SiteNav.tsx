@@ -6,9 +6,9 @@ import { Wordmark } from '../brand/Wordmark';
 
 export type Place = 'home' | 'about' | 'guardian' | 'beneficiary';
 
-const PLACES: { key: Place; label: string; to: string; hash?: boolean }[] = [
+const PLACES: { key: Place; label: string; to: string }[] = [
   { key: 'home', label: 'Home', to: '/' },
-  { key: 'about', label: 'About', to: '/#about', hash: true },
+  { key: 'about', label: 'About', to: '/about' },
   { key: 'guardian', label: 'Guardian', to: '/guardian' },
   { key: 'beneficiary', label: 'Beneficiary', to: '/beneficiary' },
 ];
@@ -25,9 +25,7 @@ function Stroke() {
 function PlaceLink({ p, current, onGo }: { p: (typeof PLACES)[number]; current: Place; onGo?: () => void }) {
   const here = p.key === current;
   const common = { className: 'al-nav__link', 'aria-current': here ? ('page' as const) : undefined, onClick: onGo };
-  const inner = <>{p.label}{here && <Stroke />}</>;
-  // the About link is a place on the home page: a plain anchor lets the browser scroll to it
-  return p.hash ? <a href={p.to} {...common}>{inner}</a> : <Link to={p.to} {...common}>{inner}</Link>;
+  return <Link to={p.to} {...common}>{p.label}{here && <Stroke />}</Link>;
 }
 
 /** Connect opens the wallet picker; once connected it shows the address and leads to the vault. */

@@ -80,6 +80,25 @@ export function Torii({ className = '' }: { className?: string }) {
   );
 }
 
+/** A shrine hall (haiden) on its stone platform: one great upturned roof, a gabled porch over the steps. */
+export function Shrine({ className = '' }: { className?: string }) {
+  const d = useMemo(() => [
+    rect(10, 236, 380, 24), rect(30, 228, 340, 8),                    // platform and its lip
+    rect(160, 248, 80, 4), rect(166, 240, 68, 4), rect(172, 232, 56, 4), // steps
+    rect(56, 150, 10, 78), rect(126, 150, 10, 78), rect(264, 150, 10, 78), rect(334, 150, 10, 78), // pillars
+    rect(46, 198, 308, 6), rect(46, 214, 308, 3),                      // railing
+    rect(60, 150, 280, 14),                                            // tie beam
+    roof(200, 152, 196, 74),                                            // the great roof
+    rect(150, 68, 100, 9), 'M150 70L138 52L144 50L156 68ZM250 70L262 52L256 50L244 68Z', // ridge and its crossed chigi
+    roof(200, 192, 58, 26),                                             // porch gable
+  ].join(''), []);
+  return (
+    <svg className={`silhouette shrine ${className}`} viewBox="0 40 400 220" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMax meet">
+      <path d={d} />
+    </svg>
+  );
+}
+
 /** A stone lantern (toro). With `lit`, its firebox glows. */
 export function Lantern({ className = '', lit = false }: { className?: string; lit?: boolean }) {
   const body = [

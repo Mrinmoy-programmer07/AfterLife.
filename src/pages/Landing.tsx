@@ -1,21 +1,15 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { config, explorerLink, isContractConfigured } from '@/config/network';
 import { shortAddress } from '@/lib/format';
-import { ArtDefs } from '@/design/defs/ArtDefs';
 import { Sun, Mountains, Hill, Clouds, Pagoda, InkEdge } from '@/design/scenery/Scenery';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
 import { PetalField } from '@/design/sakura/PetalField';
 import { Character } from '@/design/characters/Character';
 import { HeroWordmark } from '@/design/type/HeroWordmark';
-import { SiteNav } from '@/design/layout/SiteNav';
-import { SiteFooter, REPO } from '@/design/layout/SiteFooter';
-import { SectionDots } from '@/design/layout/SectionDots';
+import { REPO } from '@/design/layout/SiteFooter';
+import { ScrollPage } from '@/design/layout/ScrollPage';
 import { InkAnchor, InkLink } from '@/design/controls/InkButton';
 import { useScene } from '@/design/motion/useScene';
-import '@/styles/scroll/tokens.css';
-import '@/styles/scroll/base.css';
-import '@/styles/scroll/components.css';
-import '@/styles/scroll/scenery.css';
 import '@/styles/scroll/home.css';
 
 const SOURCE = `${REPO}/blob/main/contracts/afterlife/src/lib.rs`;
@@ -268,20 +262,12 @@ function Needs() {
 
 export default function Landing() {
   return (
-    <div className="home al-ground" data-theme="scroll">
-      <ArtDefs />
-      <header className="home__header">
-        <SiteNav current="home" />
-      </header>
-      <main id="main">
-        <Hero />
-        <About />
-        <Roles />
-        <Schedule />
-        <Needs />
-      </main>
-      <SiteFooter />
-      <SectionDots sections={SECTIONS} />
-    </div>
+    <ScrollPage current="home" className="home" sections={SECTIONS}>
+      <Hero />
+      <About />
+      <Roles />
+      <Schedule />
+      <Needs />
+    </ScrollPage>
   );
 }

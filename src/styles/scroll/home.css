@@ -8,8 +8,6 @@
  * the picture (sun, name, owner, hill, cue) hold the centre.
  */
 
-.home { position: relative; overflow-x: clip; }
-.home__header { position: absolute; inset: 0 0 auto; z-index: var(--z-nav); }
 
 /* ---------- hero ---------- */
 .hero {

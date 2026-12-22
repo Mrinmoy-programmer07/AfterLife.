@@ -7,14 +7,16 @@ interface CharacterProps {
   decorative?: boolean;
   /** The hero's character is the page's main picture: fetch it first. */
   priority?: boolean;
+  /** The same figure as a flat sumi silhouette, for distant or closing scenes. */
+  ink?: boolean;
 }
 
 /** One member of the cast, as a transparent cut-out that sizes to its box's height. */
-export function Character({ pose, className = '', decorative = false, priority = false }: CharacterProps) {
+export function Character({ pose, className = '', decorative = false, priority = false, ink = false }: CharacterProps) {
   const c = CAST[pose];
   return (
     <img
-      className={`cast cast--${pose} ${className}`}
+      className={`cast cast--${pose}${ink ? ' cast--ink' : ''} ${className}`}
       src={c.src}
       width={c.w}
       height={c.h}

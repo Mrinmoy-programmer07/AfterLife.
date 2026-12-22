@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { seeded } from '../seeded';
 
-type Pt = [number, number];
-interface Bloom { x: number; y: number; rot: number; s: number; bud: boolean }
+export type Pt = [number, number];
+export interface Bloom { x: number; y: number; rot: number; s: number; bud: boolean }
 
 /** A limb as one filled outline: a centre line offset both ways by its tapering width. */
 function taper(pts: Pt[], ws: number[]): string {
@@ -22,8 +22,13 @@ function taper(pts: Pt[], ws: number[]): string {
   return `M${ring.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
 }
 
-/** Grows a cherry branch from the left edge: forks, twigs, then flowers near the ends. */
-function grow(seed: number, length: number, bloom: number) {
+export interface LimbStart { start: Pt; angle: number; length: number; width: number; depth: number }
+
+/**
+ * Grows cherry wood from one or more starting limbs: forks, twigs, then flowers near the ends.
+ * No limb climbs above the ceiling, so branches hang from their corner, clear of the nav.
+ */
+export function grow(seed: number, bloom: number, starts: LimbStart[], ceiling = 28) {
   const r = seeded(seed);
   const limbs: string[] = [];
   const blooms: Bloom[] = [];
@@ -37,8 +42,7 @@ function grow(seed: number, length: number, bloom: number) {
     let p = start;
     for (let i = 1; i <= n; i++) {
       a += (r() - 0.5) * 0.55;
-      // a limb that would climb above the trunk turns back down: branches hang from their corner, clear of the nav
-      if (p[1] + Math.sin(a) * step < 28) a = -a;
+      if (p[1] + Math.sin(a) * step < ceiling) a = -a;
       p = [p[0] + Math.cos(a) * step, p[1] + Math.sin(a) * step];
       pts.push(p);
       const w = Math.max(0.9, width * (1 - (i / n) * 0.86));
@@ -58,7 +62,7 @@ function grow(seed: number, length: number, bloom: number) {
     limbs.push(taper(pts, ws));
   };
 
-  limb([-14, 40], 0.32, length, 20, 2);
+  for (const l of starts) limb(l.start, l.angle, l.length, l.width, l.depth);
   // blossoms farther from the viewer first, so the near ones overlap them
   blooms.sort((m, n) => m.s - n.s);
   return { limbs, blooms };
@@ -74,25 +78,32 @@ interface BranchProps {
 
 /** A sakura branch drawn in sumi ink with pale blossoms, reaching in from a corner. */
 export function SakuraBranch({ corner, seed = 7, className = '', bloom = 0.32 }: BranchProps) {
-  const { limbs, blooms } = useMemo(() => grow(seed, 470, bloom), [seed, bloom]);
+  const { limbs, blooms } = useMemo(() => grow(seed, bloom, [{ start: [-14, 40], angle: 0.32, length: 470, width: 20, depth: 2 }]), [seed, bloom]);
   return (
     <svg className={`branch branch--${corner} ${className}`} viewBox="0 0 560 360" aria-hidden="true" focusable="false">
-      <g className="branch__sway">
-        <g className="branch__wood">
-          {limbs.map((d, i) => <path key={i} d={d} />)}
-        </g>
-        {blooms.map((b, i) => (
-          <use
-            key={i}
-            href={b.bud ? '#bud' : '#blossom'}
-            width={b.bud ? 12 : 24}
-            height={b.bud ? 14 : 24}
-            x={b.bud ? -6 : -12}
-            y={b.bud ? -8 : -12}
-            transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.rot.toFixed(0)}) scale(${b.s.toFixed(2)})`}
-          />
-        ))}
-      </g>
+      <g className="branch__sway"><Wood limbs={limbs} blooms={blooms} /></g>
     </svg>
+  );
+}
+
+/** Cherry wood in sumi ink with its blossoms and buds, as grown by grow(). */
+export function Wood({ limbs, blooms }: { limbs: string[]; blooms: Bloom[] }) {
+  return (
+    <>
+      <g className="branch__wood">
+        {limbs.map((d, i) => <path key={i} d={d} />)}
+      </g>
+      {blooms.map((b, i) => (
+        <use
+          key={i}
+          href={b.bud ? '#bud' : '#blossom'}
+          width={b.bud ? 12 : 24}
+          height={b.bud ? 14 : 24}
+          x={b.bud ? -6 : -12}
+          y={b.bud ? -8 : -12}
+          transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.rot.toFixed(0)}) scale(${b.s.toFixed(2)})`}
+        />
+      ))}
+    </>
   );
 }

@@ -27,6 +27,11 @@
 .clouds { display: block; overflow: visible; }
 .ink-edge { display: block; width: 100%; height: 48px; overflow: visible; }
 .ink-edge path { fill: var(--sumi); }
+.lantern { display: block; height: 100%; width: auto; overflow: visible; }
+.lantern__light { fill: var(--ember); }
+.lantern[data-lit] .lantern__light { fill: var(--sakura); }
+.tree { display: block; width: 100%; height: 100%; overflow: visible; }
+.tree__crown { transform-box: view-box; transform-origin: 50% 100%; }
 .clouds path { fill: none; stroke: var(--sakura-shade); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- sakura branch ---------- */
@@ -46,10 +51,13 @@
 
 /* ---------- the cast ---------- */
 .cast { display: block; height: 100%; width: auto; max-width: none; user-select: none; }
+/* the same figure as a sumi silhouette, for far and closing scenes */
+.cast--ink { filter: brightness(0); opacity: 0.9; }
 
 /* ---------- ambient motion, only when the reader allows it ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .branch__sway { animation: al-sway 9s var(--ease-sway) infinite alternate; }
+  .tree__crown { animation: al-sway 11s var(--ease-sway) infinite alternate; }
   .petals__p { top: -6%; animation: al-fall var(--dur) linear var(--delay) infinite; }
   .petals__p svg { animation: al-tumble calc(var(--dur) / 4) var(--ease-sway) var(--delay) infinite alternate; }
 }
