@@ -1,126 +1,298 @@
+<div align="center">
+
+<img src="public/logo.svg" alt="AfterLife logo: a cherry blossom with a keyhole at its heart" width="96" height="96">
+
 # AfterLife
 
-A dead man's switch for XLM on Stellar Soroban. The owner proves they are alive now and then. If they stop for longer than their threshold, a majority of their guardians can declare them inactive, and their heirs claim the vault on the vesting schedule the owner chose.
+**A dead man's switch for XLM, on Stellar Soroban.**
+
+Lock XLM in a vault, name the people you trust, and check in now and then.<br>
+If you go silent, your guardians confirm it and your heirs receive what you set aside.
 
 [![CI](https://github.com/Mrinmoy-programmer07/AfterLife/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mrinmoy-programmer07/AfterLife/actions/workflows/ci.yml)
 
+[Contract](#contract-addresses) · [Screenshots](#screenshots) · [System flow](#system-flow) · [Architecture](#architecture) · [Run it](#run-it) · [Contract API](#contract-api)
+
+</div>
+
+![The AfterLife home page: the owner, a samurai, stands before a red sun](docs/screenshots/home.webp)
+
+> [!WARNING]
 > Testnet software. The contract has not been audited. Do not store real value.
 
-## How it works
+## Why
 
-| State | Begins when | Who acts |
+Self-custody has no next of kin. If the only person who can sign for a wallet is gone, so is everything in it. AfterLife hands it on without a lawyer, an exchange or any other custodian: a smart contract holds the XLM, and two separate checks must pass before anyone is paid.
+
+1. **The clock runs out.** The owner has not proved they are alive within the period they chose.
+2. **The guardians agree.** People the owner picked confirm it on chain. They can never touch the funds.
+
+## Contract addresses
+
+Network: **Stellar testnet** (`Test SDF Network ; September 2015`)
+
+| Contract | Address |
+| --- | --- |
+| **AfterLife** | [`CD7RLGB56JISA45WJMFCGFASGO2CTZBFUPEPWDH62WWHBIMQHUFFPNRA`](https://stellar.expert/explorer/testnet/contract/CD7RLGB56JISA45WJMFCGFASGO2CTZBFUPEPWDH62WWHBIMQHUFFPNRA) |
+| Native XLM (Stellar Asset Contract) | [`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
+| Platform treasury (receives the claim fee) | [`GDMZTVFVYFJHBABTPEAOQSMKVUA2UOAYLPWVZSO334KCE3B2GHSPP6DE`](https://stellar.expert/explorer/testnet/account/GDMZTVFVYFJHBABTPEAOQSMKVUA2UOAYLPWVZSO334KCE3B2GHSPP6DE) |
+
+> [!IMPORTANT]
+> The deployed contract is an earlier build than the source in this repository. The app works with both, but the guardian vote differs: on the deployed build **one** guardian's confirmation declares death, while the source here requires a **strict majority**. See [Deployed build and source](#deployed-build-and-source).
+
+## Screenshots
+
+| Owner | Guardian |
+| --- | --- |
+| ![Owner page](docs/screenshots/owner.webp) | ![Guardian page](docs/screenshots/guardian.webp) |
+| **Beneficiary** | **Connect** |
+| ![Beneficiary page](docs/screenshots/beneficiary.webp) | ![Connect page](docs/screenshots/connect.webp) |
+
+**The owner's desk:** the clock, proof of life, and the vault, read live from testnet.
+
+![The owner's clock beside the vault's balance and deposit form](docs/screenshots/owner-dashboard.webp)
+
+<details>
+<summary>About page and phone layout</summary>
+
+![About page](docs/screenshots/about.webp)
+
+<img src="docs/screenshots/home-phone.webp" alt="Home page on a phone" width="300">
+
+</details>
+
+## System flow
+
+### From vault to heirs
+
+```mermaid
+sequenceDiagram
+    actor O as Owner
+    participant C as AfterLife contract
+    actor G as Guardians
+    actor H as Heir
+    participant T as Treasury
+
+    O->>C: register(threshold)
+    O->>C: deposit(XLM)
+    O->>C: add_guardian, add_beneficiary
+    loop While the owner is around
+        O->>C: prove_life()
+        Note over C: Clock restarts, votes are cleared
+    end
+    Note over O,C: The threshold passes in silence
+    G->>C: confirm_inactivity(owner)
+    Note over C: Strict majority reached:<br/>death declared, vault frozen, vesting starts
+    alt Owner returns within 120 ledgers
+        O->>C: prove_life()
+        Note over C: Revived, clock restarts
+    else Owner stays silent
+        H->>C: claim(owner)
+        C->>H: 90% of what has vested
+        C->>T: 10% platform fee
+    end
+```
+
+### The five states
+
+```mermaid
+stateDiagram-v2
+    [*] --> Active: register
+    Active --> Warning: 70% of the threshold passes
+    Warning --> Active: prove_life
+    Warning --> Pending: threshold passes and a guardian votes
+    Pending --> Active: prove_life clears the votes
+    Pending --> Executing: strict majority of guardians
+    Executing --> Active: prove_life within 120 ledgers
+    Executing --> Completed: every heir has claimed in full
+    Completed --> [*]
+```
+
+The contract stores ledger numbers, votes and claims; the app derives the state from them in [`protocolState.ts`](src/lib/protocolState.ts). If one vote is already a majority, a vault goes from Warning straight to Executing.
+
+### Who can do what
+
+| Role | Can | Cannot |
 | --- | --- | --- |
-| Active | The owner proves life | The owner, any time |
-| Warning | 70% of the threshold has passed | The owner, before it runs out |
-| Pending | A guardian confirms inactivity | The other guardians, until a strict majority |
-| Executing | A majority of guardians agree | Heirs claim as they vest; the owner may revive for 120 ledgers |
-| Completed | Every heir has claimed in full | Nobody |
+| **Owner** | Deposit, withdraw, name up to 10 guardians and 20 heirs, change the threshold, prove life | Change anything while death is declared, except by proving life in time |
+| **Guardian** | Confirm inactivity once the threshold has passed, one vote per round | Touch the funds, or vote early |
+| **Heir** | Claim their share as it vests | Claim before death is declared, or more than has vested |
 
-- **Owner:** registers with a threshold, deposits XLM, names up to 10 guardians and 20 heirs, and calls `prove_life`. Any proof of life clears pending votes.
-- **Guardian:** may vote only after the threshold passes. Guardians never touch funds.
-- **Heir:** claims what has vested, linear (ledger by ledger) or cliff (all at once at the end). 10% of each claim goes to the platform treasury.
+### Time and vesting
 
-Time is counted in ledgers, about 5 seconds each. The testnet build uses short limits so a full cycle fits in minutes: a 24-ledger minimum threshold (about 2 minutes) and a 120-ledger revival window (about 10 minutes).
+Time is counted in ledgers, about 5 seconds each. The limits are short on purpose, so a full cycle fits in minutes on testnet.
 
-## Repository
+| Rule | Value |
+| --- | --- |
+| Minimum threshold | 24 ledgers (about 2 minutes) |
+| Revival window after death is declared | 120 ledgers (about 10 minutes) |
+| Linear vesting | Unlocks ledger by ledger over the chosen duration |
+| Cliff vesting | Unlocks all at once when the duration ends |
+| Platform fee | 10% of each claim |
+
+## Architecture
+
+There is no backend server and no database. The browser talks to Stellar directly, and the contract is the only source of truth.
+
+```mermaid
+flowchart LR
+    subgraph Browser["Browser (React 18, TypeScript, Vite)"]
+        Pages["Pages<br/>owner, guardian, beneficiary"]
+        Hooks["Hooks<br/>TanStack Query, useTx"]
+        State["protocolState.ts<br/>five-state machine"]
+        Client["contract.ts<br/>typed client"]
+        Pipe["soroban.ts<br/>simulate, submit, poll"]
+        Kit["Stellar Wallets Kit"]
+        Pages --> Hooks
+        Hooks --> State
+        Hooks --> Client
+        Client --> Pipe
+        Pipe -->|"sign request"| Kit
+    end
+    Wallet["Wallet<br/>Freighter, Albedo, xBull..."]
+    subgraph Stellar["Stellar testnet"]
+        RPC["Soroban RPC"]
+        Horizon["Horizon<br/>ledger close times"]
+        Contract["AfterLife contract<br/>Rust, WebAssembly"]
+        SAC["Native XLM<br/>asset contract"]
+    end
+    Kit <--> Wallet
+    Pipe <--> RPC
+    Hooks --> Horizon
+    RPC <--> Contract
+    Contract -->|"transfer"| SAC
+```
+
+### How a transaction travels
+
+```mermaid
+flowchart LR
+    A["Action<br/>e.g. Prove life"] --> B["Simulate<br/>on Soroban RPC"]
+    B --> C["Assemble<br/>fees and footprint"]
+    C --> D["Sign<br/>in the wallet"]
+    D --> E["Submit"]
+    E --> F["Poll until the<br/>ledger closes"]
+    F --> G["Refresh the<br/>vault queries"]
+    B -.->|"contract error"| X["Readable message"]
+```
+
+Reads are simulations too, so viewing a vault needs no signature and costs nothing. Keys never leave the wallet.
+
+### On-chain storage
+
+| Storage | Keys | Lifetime |
+| --- | --- | --- |
+| Instance | `Initialized`, `NativeToken`, `PlatformWallet` | Extended to about 90 days by every state-changing call |
+| Persistent, per owner | `Protocol`, `Guardians`, `Beneficiaries`, `Balance`, `Votes` | Extended to about 90 days when used in a transaction |
+
+### Repository
 
 ```
 contracts/afterlife/     Soroban contract (Rust)
   src/lib.rs             entry points: owner, guardian, heir, views
-  src/storage.rs         persistent storage with TTL bumps
+  src/storage.rs         storage keys and lifetimes
   src/types.rs           Protocol, Guardian, Beneficiary, ClaimInfo, VoteStatus
   src/errors.rs          stable error codes 1 to 28
   src/test.rs            unit tests against a real Stellar Asset Contract
-scripts/deploy.sh        build, deploy with constructor args, write .env
+scripts/deploy.sh        build, deploy with constructor arguments, write .env
 src/
   config/network.ts      network presets and protocol constants
-  lib/soroban.ts         RPC: simulate, sign, submit, poll, events
-  lib/contract.ts        typed client for every contract method
-  lib/address.ts         account address check (apart from format.ts, so Home never loads the SDK)
-  lib/protocolState.ts   the five-state machine, derived client side
-  wallet/                Stellar Wallets Kit (Freighter, Albedo, xBull, Lobstr…)
-  hooks/                 TanStack Query hooks and the transaction runner
-  design/                the picture scroll: logo, characters, scenery, cherry trees, page frame
-  design/motion/         opening scene, page transition, smooth scroll, scroll-linked motion
+  lib/                   RPC pipeline, typed client, state machine, formatting
+  wallet/                Stellar Wallets Kit provider
+  hooks/                 vault queries, countdown, transaction runner
   pages/                 home, about, owner, guardian, beneficiary, connect
-  styles/                the app's controls; styles/scroll/ holds the picture scroll's tokens and scenes
+  design/                the picture scroll: characters, scenery, motion, page frame
+  styles/                control styles; styles/scroll/ holds the scenes
+docs/screenshots/        the pictures in this README
 ```
 
 ## Run it
 
-Requirements: Node 20+, pnpm 9, a Stellar wallet extension such as [Freighter](https://freighter.app) set to testnet.
+You need Node 22, pnpm 9, and a Stellar wallet such as [Freighter](https://freighter.app) set to testnet.
 
 ```bash
+git clone https://github.com/Mrinmoy-programmer07/AfterLife.git
+cd AfterLife
 pnpm install
-cp .env.example .env   # points at the current testnet contract
+cp .env.example .env   # points at the testnet contract above
 pnpm dev
 ```
 
-Fund a testnet account with [Friendbot](https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot), open `/owner`, connect, and register with a two-minute threshold.
+Then fund a testnet account with [Friendbot](https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot), open `/owner`, connect your wallet, and register with a two-minute threshold.
+
+| Command | Does |
+| --- | --- |
+| `pnpm dev` | Development server |
+| `pnpm typecheck` | TypeScript |
+| `pnpm test` | Unit tests: formatting and the state machine |
+| `pnpm build` | Production bundle in `dist/` |
+
+### Configuration
+
+Every value is public. Never put a secret key in `.env`.
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_STELLAR_NETWORK` | `testnet` or `mainnet` |
+| `VITE_CONTRACT_ID` | The AfterLife contract the app talks to |
+| `VITE_SOROBAN_RPC_URL`, `VITE_HORIZON_URL` | Optional endpoint overrides |
+| `VITE_NATIVE_TOKEN_ID`, `VITE_PLATFORM_WALLET` | A record of what the contract was deployed with; the app does not read them |
+
+## Contract
+
+You need stable Rust with the `wasm32v1-none` target and the [Stellar CLI](https://developers.stellar.org/docs/tools/developer-tools/cli/stellar-cli).
 
 ```bash
-pnpm typecheck   # TypeScript
-pnpm test        # vitest: formatting and the state machine
-pnpm build       # production bundle in dist/
-```
+# test
+cd contracts && cargo test --package afterlife && cd ..
 
-## The contract
-
-Requirements: Rust stable with the `wasm32v1-none` target, and the [Stellar CLI](https://developers.stellar.org/docs/tools/developer-tools/cli/stellar-cli).
-
-```bash
-cd contracts
-cargo test --package afterlife
-```
-
-Deploy to testnet with a key held in the Stellar CLI keystore (nothing secret touches the repo):
-
-```bash
+# deploy: the key stays in the Stellar CLI's keystore
 stellar keys generate deployer --network testnet --fund
 scripts/deploy.sh deployer testnet
 ```
 
-The script builds the wasm, deploys it with the native XLM token and the treasury as constructor arguments, and writes the new IDs into `.env`.
+The script builds the wasm, deploys it with the native XLM token and the treasury as constructor arguments, and writes the new addresses to `.env`.
 
-### API
+### Contract API
 
 | Function | Caller | Notes |
 | --- | --- | --- |
-| `__constructor(native_token, platform_wallet)` | deployer | runs once, at deploy |
-| `register(caller, threshold_ledgers)` | owner | threshold of at least 24 ledgers |
-| `prove_life(caller)` | owner | resets the clock, clears votes, revives inside the grace window |
-| `update_threshold(caller, ledgers)` | owner | also counts as proof of life |
-| `deposit` / `withdraw(caller, amount)` | owner | stroops; refused while death is declared |
-| `add_guardian(caller, name, wallet)` | owner | at most 10, never the owner |
-| `remove_guardian` / `set_guardian_fixed` | owner | fixed guardians cannot be removed |
-| `add_beneficiary(caller, name, wallet, bps, vesting, ledgers)` | owner | at most 20, total at most 10,000 bps |
-| `remove_beneficiary(caller, wallet)` | owner | |
-| `confirm_inactivity(guardian, owner)` | guardian | one vote per round; strict majority declares death |
-| `claim(caller, owner)` | heir | pays the vested amount minus the 10% fee |
-| `get_protocol`, `get_guardians`, `get_beneficiaries`, `get_balance`, `is_registered`, `get_claimable`, `get_revive_status`, `get_vote_status`, `get_config` | anyone | read-only |
+| `__constructor(native_token, platform_wallet)` | Deployer | Runs once, at deploy |
+| `register(caller, threshold_ledgers)` | Owner | At least 24 ledgers |
+| `prove_life(caller)` | Owner | Restarts the clock, clears votes, revives inside the window |
+| `update_threshold(caller, new_threshold)` | Owner | Also counts as proof of life |
+| `deposit(caller, amount)`, `withdraw(caller, amount)` | Owner | In stroops; refused while death is declared |
+| `add_guardian(caller, name, wallet)` | Owner | At most 10, never the owner |
+| `remove_guardian(caller, wallet)` | Owner | Refused for a fixed guardian |
+| `set_guardian_fixed(caller, wallet, fixed)` | Owner | Locks a guardian against removal |
+| `add_beneficiary(caller, name, wallet, allocation_bps, vesting_type, duration_ledgers)` | Owner | At most 20, adding up to at most 10,000 bps |
+| `remove_beneficiary(caller, wallet)` | Owner | |
+| `confirm_inactivity(guardian, owner)` | Guardian | One vote per round; a strict majority declares death |
+| `claim(caller, owner)` | Heir | Pays what has vested, less the 10% fee |
+| `get_protocol`, `get_guardians`, `get_beneficiaries`, `get_balance`, `is_registered`, `get_claimable`, `get_revive_status`, `get_vote_status`, `get_config` | Anyone | Read-only |
 
-### What changed from the previous build
+### Deployed build and source
 
-The V2 rebuild keeps the function signatures the frontend uses, so the app also works against the contract currently deployed at `CBTAWNMZ…QW27T`. These changes take effect once the new wasm is deployed:
+The source keeps the function signatures the app uses, so the app runs against either. These differences apply once the current source is deployed:
 
-- **Constructor instead of `initialize`.** Anyone could call the old `initialize` first after a deploy and point the fee at their own wallet.
-- **Instance TTL is extended on every call.** The old build never extended it, so the token and treasury config could expire and lock every vault.
-- **Guardian majority vote**, as the PRD specifies. One guardian alone could declare death before.
-- **A dead vault is frozen:** no deposits, guardian or heir changes, or threshold changes until revival.
-- **The owner cannot list themselves as an heir.**
-- **The revival boundary is consistent** between `prove_life` and `get_revive_status`.
-- **The tests run.** `test.rs` was never declared as a module, so CI compiled zero contract tests.
+| | Deployed on testnet | Source in this repository |
+| --- | --- | --- |
+| Declaring death | One guardian is enough | Strict majority of guardians |
+| Setup | Separate `initialize` call, already made | Constructor, atomic with the deploy |
+| `get_vote_status`, `get_config` | Not available | Available |
 
-Frontend fixes in the same rebuild: XLM amounts are parsed with BigInt instead of `parseFloat`; the vesting type decodes correctly (every heir used to show as Cliff); transaction results decode on current ledger meta; the event log is read from the chain instead of browser memory.
+## Security
 
-## Design
+- **Not audited.** The short time limits are testnet values and must be raised before any mainnet use.
+- Every state-changing call requires the caller's own signature (`require_auth`).
+- Balances are updated before XLM leaves the vault.
+- Heirs claim for themselves, so one failed transfer cannot block the others.
+- Any share the owner leaves unallocated stays in the vault after death is declared.
 
-The site is a samurai picture scroll: persimmon paper, sumi ink, cherry blossom and a plain red sun, in 2D (CSS, SVG, a little canvas and WebGL). The logo is a cherry blossom with a keyhole at its heart, and the first visit in a session opens through that keyhole; `/?opening` plays it again. Loops pause off screen, and under reduced motion the opening, the page transition and the scroll effects do not run.
+## Built with
 
-The wallet kit and the Stellar SDK are most of the code. They load only on the pages that use them, so keep imports of `lib/contract`, `lib/soroban` and `lib/address` out of Home, About, the nav and `components/ui.tsx`.
-
-Product facts for design work live in [PRODUCT.md](PRODUCT.md), read by [Impeccable](https://impeccable.style). To get its skill and design checks in Claude Code, run `npx impeccable install --providers=claude --scope=project --yes` and then `npx impeccable hooks on`.
+Rust and soroban-sdk 22 · React 18, TypeScript, Vite 7 · Stellar SDK and Stellar Wallets Kit · TanStack Query · GSAP and Lenis
 
 ## Licence
 
-MIT.
+MIT
