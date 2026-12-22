@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { PROTOCOL } from '@/config/network';
+import { ledgerCloseTime } from '@/lib/horizon';
 
-const LEDGER_MS = PROTOCOL.SECONDS_PER_LEDGER * 1000;
+export const LEDGER_MS = PROTOCOL.SECONDS_PER_LEDGER * 1000;
 /** Re-anchor only when the estimate drifts further than this from what is shown. */
 const RESYNC_MS = 15_000;
 
@@ -38,4 +40,22 @@ export function useLedgerTime(target: number | null, ledger: number): number | n
     if (!h || h.target !== target || Math.abs(h.at - at) > RESYNC_MS) held.current = { target, at };
     return held.current!.at;
   }, [target, anchor]);
+}
+
+/**
+ * When a past ledger closed, from Horizon, in epoch ms; null until known.
+ * A ledger's close time never changes, so it is fetched once. Horizon lags
+ * the network by a few seconds, so a fresh ledger is retried briefly.
+ */
+export function useLedgerCloseTime(sequence: number | null): number | null {
+  const q = useQuery({
+    queryKey: ['ledger-close', sequence],
+    queryFn: () => ledgerCloseTime(sequence!),
+    enabled: sequence !== null && sequence > 0,
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+    retry: 8,
+    retryDelay: 2_000,
+  });
+  return q.data ?? null;
 }
