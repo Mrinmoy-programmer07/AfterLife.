@@ -4,16 +4,13 @@ import { grow, Wood, type LimbStart } from '../sakura/SakuraBranch';
 import { ridge, roof } from './Scenery';
 
 /**
- * The homepage's three paintings, drawn as vector scenes instead of pasted pictures, so they
+ * Two of the homepage's paintings, drawn as vector scenes instead of pasted pictures, so they
  * are sharp at any size and every part of them can move on its own. Each is one 1600 x 900
  * drawing meant for a Backdrop (w 1600, h 900): the canvas keeps that ratio and crops it, so
  * the words' side is always the calm side.
  *
  *  - BellScene: a temple belfry at dusk. A hanging log swings in and strikes the bell, the bell
  *    sways and its toll ripples out, mist drifts through the valley, a cherry branch sways.
- *  - SealScene: inside a shrine hall at sunset. A chest bound with rope and paper streamers on
- *    a stone dais, a guardian kneeling beside it with his sword point-down, light falling in
- *    through the open doors. The streamers flutter, the lantern swings, the blade catches light.
  *  - ToriiScene: a tunnel of torii up a mountain to the shrine on its summit, the sun behind it.
  *    The lamps beside the stairs light one by one up the mountain, the cherry trees sway.
  *
@@ -183,139 +180,6 @@ export function BellScene() {
       </g>
 
       <g className="ptg-sway" style={origin(W, 8)}><Wood limbs={art.branch.limbs} blooms={art.branch.blooms} /></g>
-    </svg>
-  );
-}
-
-/* ------------------------------------------------------------------ the sealed chest */
-
-/** A guardian in silhouette, kneeling to the left with his sword planted before him. */
-const GUARDIAN = [
-  'M68 54Q68 26 92 26Q116 26 116 54Z', // helmet bowl
-  'M84 30Q64 4 86 -16Q76 8 92 28ZM100 30Q120 4 98 -16Q108 8 92 28Z', // crescent
-  'M64 52L122 52L134 78L58 78Z', // neck guard
-  'M54 76L142 74L158 122L150 162L60 162L46 112Z', // shoulders and body
-  'M62 86L24 92L20 110L66 114Z', // arms to the hilt
-  'M140 78Q194 122 204 212L150 212L150 120Z', // cape
-  'M56 150L152 150L168 198L48 198Z', // armoured skirt
-  'M122 150L192 196L198 212L110 212Z', // the knee behind
-  'M62 150L38 178L42 212L74 212L76 182L98 162Z', // the knee raised
-].join('');
-const SWORD = `${rect(25, 70, 8, 26)}M17 98a12 3.5 0 1 0 24 0a12 3.5 0 1 0 -24 0Z${rect(26, 101, 6, 111)}`;
-const SHIDE = 'M0 0H12V24H22V48H12V72H22V96H10V72H0V48H10V24H0Z';
-
-export function SealScene() {
-  const art = useMemo(() => {
-    const hills = ridge(51, W, 700, [[1000, 150, 120], [1320, 110, 140]]);
-    const grove = forest(52, 860, 1440, 610, 40, 80, 18);
-    const left = cherry(53, 900, 640, 230, 0.8);
-    const right = cherry(54, 1420, 620, 200, 0.8);
-    // floor planks running to the doorway's vanishing point
-    const vx = 1150, vy = 520;
-    let planks = '';
-    for (let x = -900; x <= 3300; x += 120) planks += `M${f(vx + (x - vx) * (714 - vy) / (H - vy))} 714L${x} ${H}`;
-    let boards = '';
-    for (let x = 30; x < 836; x += 64) boards += `M${x} 0V714`;
-    for (let x = 1500; x < W; x += 64) boards += `M${x} 0V714`;
-    let lattice = '';
-    for (const [x0, x1] of [[864, 968], [1332, 1436]]) {
-      for (let x = x0 + 26; x < x1; x += 26) lattice += `M${x} 116V700`;
-      for (let y = 150; y < 700; y += 34) lattice += `M${x0} ${y}H${x1}`;
-    }
-    return { hills, grove, left, right, planks, boards, lattice };
-  }, []);
-
-  return (
-    <svg className="ptg ptg--seal" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <defs>
-        <Linear id="ps-sky" list={[[0, 'ember'], [0.45, 'persimmon'], [0.85, 'sakura-shade']]} />
-        <Radial id="ps-glow" list={[[0, 'sakura', 0.7], [0.4, 'sakura-shade', 0.3], [1, 'persimmon', 0]]} />
-        <Linear id="ps-floor" list={[[0, 'temple'], [0.5, 'sumi-2'], [1, 'sumi']]} />
-        <Linear id="ps-spill" list={[[0, 'sakura-shade', 0.3], [1, 'sakura-shade', 0]]} />
-        <Linear id="ps-lacquer" list={[[0, 'sumi-2'], [1, 'sumi']]} />
-        <Radial id="ps-lamp" list={[[0, 'sakura', 0.8], [0.5, 'persimmon', 0.35], [1, 'persimmon', 0]]} />
-        <clipPath id="ps-door"><rect x="864" y="116" width="572" height="598" /></clipPath>
-      </defs>
-
-      {/* outside, through the open doors */}
-      <g clipPath="url(#ps-door)">
-        <rect x="864" y="116" width="572" height="598" fill="url(#ps-sky)" />
-        <PaintedSun id="ps-glow" cx={1150} cy={350} r={118} />
-        <path className="ptg-far" d={art.hills} />
-        <path className="ptg-mid" d={art.grove} />
-        <g className="ptg-sway" style={origin(900, 640)}>
-          <Clouds blooms={art.left.blooms} r={15} />
-          <Wood limbs={art.left.limbs} blooms={art.left.blooms} />
-        </g>
-        <g className="ptg-sway ptg-sway--late" style={origin(1420, 620)}>
-          <Clouds blooms={art.right.blooms} r={15} />
-          <Wood limbs={art.right.limbs} blooms={art.right.blooms} />
-        </g>
-      </g>
-
-      {/* the hall: dark walls of boards around the doorway, paper doors slid open */}
-      <path className="ptg-near" fillRule="evenodd" d={`M0 0H${W}V714H0ZM864 116V714H1436V116Z`} />
-      <path className="ptg-boards" d={art.boards} />
-      <path className="ptg-paper" d={rect(864, 116, 104, 584) + rect(1332, 116, 104, 584)} />
-      <path className="ptg-lattice" d={art.lattice} />
-
-      {/* the floor, and the evening light falling across it */}
-      <path d={`M0 714H${W}V${H}H0Z`} fill="url(#ps-floor)" />
-      <path className="ptg-planks" d={art.planks} />
-      <path className="ptg-spill" d="M864 714H1436L1640 900H640Z" fill="url(#ps-spill)" />
-      <g className="ptg-beams">
-        <path d="M968 714H1030L940 900H820Z" />
-        <path d="M1120 714H1170L1180 900H1090Z" />
-        <path d="M1270 714H1332L1460 900H1340Z" />
-      </g>
-      <ellipse className="ptg-shine" cx="1150" cy="760" rx="130" ry="14" fill="url(#ps-glow)" style={origin(1150, 760)} />
-
-      {/* the doorframe and the curtain across its head */}
-      <g filter="url(#ink-rough)">
-        <path className="ptg-wood-far" d={rect(836, 90, 28, 634) + rect(1436, 90, 28, 634) + rect(818, 84, 664, 32) + rect(820, 710, 660, 12)} />
-        <path className="ptg-lit" d={rect(859, 116, 5, 598) + rect(1436, 116, 5, 598)} />
-      </g>
-      <g className="ptg-curtain" style={origin(1150, 116)}>
-        <path className="ptg-cloth" d="M864 116H1436V164Q1412 178 1388 164Q1364 178 1340 164Q1316 178 1292 164Q1268 178 1244 164Q1220 178 1196 164Q1172 178 1148 164Q1124 178 1100 164Q1076 178 1052 164Q1028 178 1004 164Q980 178 956 164Q932 178 908 164Q886 176 864 164Z" />
-        {[980, 1150, 1320].map((x) => <circle key={x} className="ptg-mon" cx={x} cy="140" r="14" />)}
-      </g>
-
-      {/* the paper lantern by the door */}
-      <g className="ptg-lantern" style={origin(1530, 84)}>
-        <path className="ptg-cord" d="M1530 84V150" />
-        <circle cx="1530" cy="200" r="90" fill="url(#ps-lamp)" />
-        <ellipse className="ptg-lantern-body" cx="1530" cy="200" rx="34" ry="46" />
-        <path className="ptg-lantern-ribs" d="M1497 182H1563M1496 200H1564M1497 218H1563M1530 154V246" />
-        <path className="ptg-wood" d={rect(1512, 148, 36, 10) + rect(1512, 242, 36, 10)} />
-      </g>
-
-      {/* the dais and the sealed chest */}
-      <g filter="url(#ink-rough)">
-        <path className="ptg-stone-lit" d="M902 680L1238 680L1262 704L878 704Z" />
-        <path className="ptg-stone" d={rect(878, 704, 384, 62)} />
-        <path className="ptg-joints" d="M878 734H1262M960 704V766M1060 704V734M1160 704V766M1010 734V766M1110 734V766M1210 734V766" />
-        <path d="M922 538H1218V682H922Z" fill="url(#ps-lacquer)" />
-        <path d="M912 538Q1070 500 1228 538V548H912Z" fill="url(#ps-lacquer)" />
-        <path className="ptg-rim" d="M912 538Q1070 500 1228 538" />
-        <path className="ptg-iron" d="M922 548h36v12h-24v40h-12ZM1218 548h-36v12h24v40h12ZM922 682h36v-12h-24v-40h-12ZM1218 682h-36v-12h24v-40h12Z" />
-        <path className="ptg-iron" d="M1050 600h40v44h-40Z" />
-        <circle className="ptg-ring-iron" cx="1070" cy="632" r="8" />
-      </g>
-      <path className="ptg-rope-twist" d="M904 576Q1070 600 1236 576" />
-      <path className="ptg-rope-twist ptg-rope-twist--light" d="M904 576Q1070 600 1236 576" />
-      <ellipse className="ptg-knot" cx="1070" cy="592" rx="22" ry="16" />
-      {[956, 1018, 1122, 1184].map((x, i) => (
-        <g key={x} className="ptg-shide" style={{ ...origin(x + 6, 590), '--i': i } as CSSProperties}>
-          <path className="ptg-paper-strip" d={SHIDE} transform={`translate(${x} ${590 + (i === 1 || i === 2 ? 4 : 0)})`} />
-        </g>
-      ))}
-
-      {/* the guardian kneels beside it, keeping watch, never touching */}
-      <g transform="translate(1262 486) scale(1.3)" filter="url(#ink-rough)">
-        <path className="ptg-guardian" d={GUARDIAN} />
-        <path className="ptg-guardian" d={SWORD} />
-        <path className="ptg-glint" d={rect(29, 104, 2, 100)} />
-      </g>
     </svg>
   );
 }

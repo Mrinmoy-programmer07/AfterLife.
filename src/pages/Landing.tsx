@@ -4,7 +4,8 @@ import { shortAddress } from '@/lib/format';
 import { Sun, Mountains, Hill, Clouds, Pagoda, Shrine, InkEdge } from '@/design/scenery/Scenery';
 import { Backdrop } from '@/design/scenery/Backdrop';
 import { Birds, Motes } from '@/design/scenery/Ambient';
-import { BellScene, SealScene, ToriiScene } from '@/design/scenery/Paintings';
+import { BellScene, ToriiScene } from '@/design/scenery/Paintings';
+import { Ofuda, Seal } from '@/design/scenery/Ofuda';
 import { ChapterHeading } from '@/design/type/ChapterHeading';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
 import { PetalField } from '@/design/sakura/PetalField';
@@ -217,21 +218,45 @@ function Roles() {
 }
 
 /** The guardian kneels before the sealed treasure and never lays a hand on it. */
+/**
+ * The seal: a shrine hall at sunset, built in layers so each part can live on its own. The
+ * chest, bound and sealed, rests on its dais; the guardian kneels beside it and never touches
+ * it. The light through the doors breathes, the lantern flickers, dust turns in the beams, the
+ * blade catches the light, and a seal stamps onto the chest as the scene arrives. The words hang
+ * on a paper talisman on the dark wall.
+ */
 function Vow() {
   return (
     <Scene id="vow" className="home-vow al-ink" label="vow-head">
-      <Backdrop w={1600} h={900} focus={1} className="home-vow__art">
-        <SealScene />
-        <Birds x={60} y={22} />
-        <Motes x={56} y={20} w={30} h={56} seed={5} />
+      <Backdrop src="/art/plates/seal-hall.webp" w={1536} h={864} focus={0.5} className="home-vow__art">
+        <span className="home-vow__sun" />
+        <span className="home-vow__lamp" />
+        <svg className="home-vow__beams" viewBox="0 0 1536 864" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M900 590H1290L1160 110H980Z" />
+          <path d="M740 612H872L330 864H30Z" />
+          <path d="M1228 612H1318L1536 864H1350Z" />
+        </svg>
+        <Motes x={56} y={24} w={28} h={48} seed={5} />
+        <Birds x={63} y={13} />
+        <span className="home-vow__aura" />
+        <div className="home-vow__chest" data-step>
+          <img src="/art/characters/sealed-chest.webp" width={1023} height={805} alt="" loading="lazy" decoding="async" draggable={false} />
+          <Seal kanji="封" stamp delay={1100} className="home-vow__chest-seal" />
+        </div>
+        <div className="home-vow__guardian" data-step>
+          <img src="/art/characters/guardian-watch.webp" width={1149} height={960} alt="" loading="lazy" decoding="async" draggable={false} />
+          <span className="home-vow__glint" />
+        </div>
       </Backdrop>
       <PetalField count={8} seed={47} />
       <div className="al-wrap home-words">
-        <ChapterHeading
-          id="vow-head" kanji="封" mark="The seal" title="Guardians can vote but never touch the XLM"
-          voice="They can say I am gone. They can never take a single coin."
-        />
-        <a className="al-link home-vow__link" href={SOURCE} target="_blank" rel="noreferrer">See confirm_inactivity in the source</a>
+        <Ofuda seal="封">
+          <ChapterHeading
+            id="vow-head" kanji="封" mark="The seal" title="Guardians can vote but never touch the XLM"
+            voice="They can say I am gone. They can never take a single coin."
+          />
+          <a className="al-link" href={SOURCE} target="_blank" rel="noreferrer">See confirm_inactivity in the source</a>
+        </Ofuda>
       </div>
     </Scene>
   );
