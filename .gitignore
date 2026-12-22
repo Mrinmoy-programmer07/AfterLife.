@@ -33,3 +33,9 @@ target/
 
 # Internal documents
 afterlife_v2_prd.pdf
+
+# Agent tooling installed per machine (npx impeccable install)
+.claude/settings.local.json
+.claude/skills/
+.claude/agents/
+.impeccable/config.local.json

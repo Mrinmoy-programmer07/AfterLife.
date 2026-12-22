@@ -115,6 +115,8 @@ Frontend fixes in the same rebuild: XLM amounts are parsed with BigInt instead o
 
 The interface was designed with [Hallmark](https://github.com/nutlope/hallmark) (theme: Kiln). The heat ramp in the CSS tokens marks only how close a vault is to execution, in the UI and in the 3D scenes, which read the same tokens. Every 3D canvas pauses off screen, holds a still frame under reduced motion, and has a visible pause control.
 
+Product facts for design work live in [PRODUCT.md](PRODUCT.md), read by [Impeccable](https://impeccable.style). To get its skill and design checks in Claude Code, run `npx impeccable install --providers=claude --scope=project --yes` and then `npx impeccable hooks on`.
+
 ## Licence
 
 MIT.
