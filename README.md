@@ -1,270 +1,120 @@
-# AfterLife | Temporal Asset Protocol ⏳⚖️
+# AfterLife
 
-<div align="center">
+A dead man's switch for XLM on Stellar Soroban. The owner proves they are alive now and then. If they stop for longer than their threshold, a majority of their guardians can declare them inactive, and their heirs claim the vault on the vesting schedule the owner chose.
 
-**A decentralized "dead man's switch" protocol for secure crypto inheritance**
+[![CI](https://github.com/Mrinmoy-programmer07/AfterLife/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mrinmoy-programmer07/AfterLife/actions/workflows/ci.yml)
 
-[![Multi-Chain](https://img.shields.io/badge/Multi--Chain-Arbitrum%20%7C%20Mantle-blue)](https://github.com)
-[![Solidity](https://img.shields.io/badge/Solidity-0.8.20-363636)](https://soliditylang.org/)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+> Testnet software. The contract has not been audited. Do not store real value.
 
-[Live Demo](#) • [Documentation](#-architecture) • [Deploy](#-getting-started)
+## How it works
 
-</div>
+| State | Begins when | Who acts |
+| --- | --- | --- |
+| Active | The owner proves life | The owner, any time |
+| Warning | 70% of the threshold has passed | The owner, before it runs out |
+| Pending | A guardian confirms inactivity | The other guardians, until a strict majority |
+| Executing | A majority of guardians agree | Heirs claim as they vest; the owner may revive for 120 ledgers |
+| Completed | Every heir has claimed in full | Nobody |
 
----
+- **Owner:** registers with a threshold, deposits XLM, names up to 10 guardians and 20 heirs, and calls `prove_life`. Any proof of life clears pending votes.
+- **Guardian:** may vote only after the threshold passes. Guardians never touch funds.
+- **Heir:** claims what has vested, linear (ledger by ledger) or cliff (all at once at the end). 10% of each claim goes to the platform treasury.
 
-## 📖 Overview
+Time is counted in ledgers, about 5 seconds each. The testnet build uses short limits so a full cycle fits in minutes: a 24-ledger minimum threshold (about 2 minutes) and a 120-ledger revival window (about 10 minutes).
 
-AfterLife ensures your digital assets are securely distributed to beneficiaries if you become inactive for a defined period. The protocol operates on a **"Dead Man's Switch"** principle — lack of activity triggers a state change that eventually unlocks assets for your chosen beneficiaries.
-
-### Why AfterLife?
-- 🔐 **Trustless Execution** — No centralized authority controls your assets
-- ⏱️ **Time-Based Triggers** — Customizable inactivity thresholds
-- 🛡️ **Owner Override** — Cancel inheritance at any time with proof of life
-- 🔗 **Multi-Chain** — Deploy independently on Arbitrum and Mantle
-
----
-
-## 🔗 Deployed Contracts
-
-### Mainnet (Coming Soon)
-
-### Testnets
-
-| Network | Chain ID | Contract Address | Explorer | Status |
-|---------|:--------:|------------------|----------|:------:|
-| **Arbitrum Sepolia** | 421614 | `0x6D2Bd7091CE36F15C944AB99c4cfc8833c2B8957` | [Arbiscan ↗](https://sepolia.arbiscan.io/address/0x6D2Bd7091CE36F15C944AB99c4cfc8833c2B8957) | ✅ Live |
-| **Mantle Sepolia** | 5003 | `0xe04250cE4a9A2362eaC92B2BaA3E16E3691EBcE9` | [Mantlescan ↗](https://explorer.sepolia.mantle.xyz/address/0xe04250cE4a9A2362eaC92B2BaA3E16E3691EBcE9) | ✅ Live |
-
-> 💡 **Platform Fee:** 10% on all beneficiary claims (sent to protocol treasury)
-
----
-
-## 🏗️ Architecture
-
-### System Components
+## Repository
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                           AFTERLIFE PROTOCOL                             │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                          │
-│   ┌──────────────┐     ┌──────────────┐     ┌──────────────┐            │
-│   │    OWNER     │     │   GUARDIAN   │     │ BENEFICIARY  │            │
-│   │   Register   │     │   Confirm    │     │    Claim     │            │
-│   │   Deposit    │     │  Inactivity  │     │   Assets     │            │
-│   │  Prove Life  │     │              │     │              │            │
-│   └──────┬───────┘     └──────┬───────┘     └──────┬───────┘            │
-│          │                    │                    │                     │
-│          └────────────────────┼────────────────────┘                     │
-│                               │                                          │
-│                    ┌──────────▼──────────┐                              │
-│                    │   SMART CONTRACT    │                              │
-│                    │   (Multi-Tenant)    │                              │
-│                    │                     │                              │
-│                    │  • State Machine    │                              │
-│                    │  • Fund Storage     │                              │
-│                    │  • Vesting Logic    │                              │
-│                    └──────────┬──────────┘                              │
-│                               │                                          │
-│          ┌────────────────────┼────────────────────┐                     │
-│          │                    │                    │                     │
-│   ┌──────▼──────┐      ┌──────▼──────┐     ┌──────▼──────┐              │
-│   │  ARBITRUM   │      │   MANTLE    │     │   FUTURE    │              │
-│   │   SEPOLIA   │      │   SEPOLIA   │     │   CHAINS    │              │
-│   └─────────────┘      └─────────────┘     └─────────────┘              │
-│                                                                          │
-└─────────────────────────────────────────────────────────────────────────┘
+contracts/afterlife/     Soroban contract (Rust)
+  src/lib.rs             entry points: owner, guardian, heir, views
+  src/storage.rs         persistent storage with TTL bumps
+  src/types.rs           Protocol, Guardian, Beneficiary, ClaimInfo, VoteStatus
+  src/errors.rs          stable error codes 1 to 28
+  src/test.rs            unit tests against a real Stellar Asset Contract
+scripts/deploy.sh        build, deploy with constructor args, write .env
+src/
+  config/network.ts      network presets and protocol constants
+  lib/soroban.ts         RPC: simulate, sign, submit, poll, events
+  lib/contract.ts        typed client for every contract method
+  lib/protocolState.ts   the five-state machine, derived client side
+  wallet/                Stellar Wallets Kit (Freighter, Albedo, xBull, Lobstr…)
+  hooks/                 TanStack Query hooks and the transaction runner
+  three/                 3D: hourglass, guardian seals, vesting orbit, stars
+  pages/                 landing, owner, guardian, beneficiary
+  styles/                design tokens and component CSS
 ```
 
-### Entity Roles
+## Run it
 
-| Entity | Role | Permissions |
-|--------|------|-------------|
-| **👤 Owner** | Asset Holder | Register, deposit/withdraw, add guardians/beneficiaries, prove life, revive |
-| **🛡️ Guardian** | Inactivity Oracle | Confirm owner inactivity (cannot touch funds) |
-| **💰 Beneficiary** | Asset Receiver | Claim allocated assets after vesting begins |
-
----
-
-## 🔄 Protocol Flow
-
-### Protocol States
-
-```
-ACTIVE → WARNING → PENDING → EXECUTING → COMPLETED
-   ↑__________|_________|_________|
-              (Owner can revive)
-```
-
-### State Transitions
-
-| From | To | Trigger |
-|------|-----|---------|
-| `ACTIVE` | `WARNING` | Inactivity reaches 70% of threshold |
-| `WARNING` | `PENDING` | Guardian confirms inactivity |
-| `PENDING` | `EXECUTING` | Vesting period begins |
-| `EXECUTING` | `COMPLETED` | All beneficiaries have claimed |
-| `ANY STATE` | `ACTIVE` | Owner proves life (7-day grace period) |
-
----
-
-### User Workflows
-
-**� Owner Flow**
-```
-Register → Add Guardians → Add Beneficiaries → Deposit Funds → Prove Life (Periodic)
-```
-
-**�️ Guardian Flow**
-```
-Monitor Owner → Detect Inactivity → Confirm Inactivity → Wait for Vesting
-```
-
-**� Beneficiary Flow**
-```
-Wait for Execution → Check Claimable Amount → Claim Assets → Receive Funds
-```
-
----
-
-## ⚙️ Technical Stack
-
-| Layer | Technology |
-|-------|------------|
-| **Smart Contracts** | Solidity 0.8.20, Hardhat |
-| **Frontend** | React 18, Vite, TypeScript |
-| **Web3** | Wagmi v2, Viem, TanStack Query |
-| **Styling** | CSS3 (Glassmorphism), Framer Motion |
-| **3D Graphics** | Three.js, React Three Fiber |
-
----
-
-## 🛡️ Security Model
-
-### Safety Mechanisms
-
-| Mechanism | Description |
-|-----------|-------------|
-| **Owner Override** | `proveLife()` cancels inheritance at ANY time |
-| **7-Day Grace Period** | Owner can revive even after execution starts |
-| **Vesting Delay** | Funds unlock gradually, not instantly |
-| **Guardian Isolation** | Guardians have ZERO fund access |
-| **Reentrancy Guards** | All transfers protected |
-
-### Smart Contract Security
-- ✅ Custom errors (gas efficient)
-- ✅ Strict modifiers for access control
-- ✅ Bounded arrays (max 10 guardians, 20 beneficiaries)
-- ✅ Pull-over-push for fund transfers
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- [Node.js](https://nodejs.org/) v18+
-- [pnpm](https://pnpm.io/)
-- [MetaMask](https://metamask.io/) wallet
-
-### Quick Start
+Requirements: Node 20+, pnpm 9, a Stellar wallet extension such as [Freighter](https://freighter.app) set to testnet.
 
 ```bash
-# Clone repository
-git clone https://github.com/your-repo/afterlife.git
-cd afterlife
-
-# Install dependencies
 pnpm install
-
-# Run development server
+cp .env.example .env   # points at the current testnet contract
 pnpm dev
 ```
 
-### Deploy Contract (Optional)
+Fund a testnet account with [Friendbot](https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot), open `/app`, and register with a two-minute threshold.
 
 ```bash
-# Arbitrum Sepolia
-npx hardhat run scripts/deploy.js --network arbitrumSepolia
-
-# Mantle Sepolia
-npx hardhat run scripts/deploy.js --network mantleSepolia
+pnpm typecheck   # TypeScript
+pnpm test        # vitest: formatting and the state machine
+pnpm build       # production bundle in dist/
 ```
 
----
+## The contract
 
-## 📘 User Guide
+Requirements: Rust stable with the `wasm32v1-none` target, and the [Stellar CLI](https://developers.stellar.org/docs/tools/developer-tools/cli/stellar-cli).
 
-### For Owners
+```bash
+cd contracts
+cargo test --package afterlife
+```
 
-1. **Connect Wallet** → Select network (Arbitrum or Mantle)
-2. **Register** → Set inactivity threshold (e.g., 30 days)
-3. **Add Guardians** → Trusted addresses to monitor you
-4. **Add Beneficiaries** → Set allocations (must total ≤100%)
-5. **Deposit Funds** → Transfer ETH/MNT to your vault
-6. **Prove Life** → Click periodically to stay active
+Deploy to testnet with a key held in the Stellar CLI keystore (nothing secret touches the repo):
 
-### For Guardians
+```bash
+stellar keys generate deployer --network testnet --fund
+scripts/deploy.sh deployer testnet
+```
 
-1. **Enter Owner Address** → Monitor their status
-2. **Wait for Threshold** → Inactivity timer must expire
-3. **Confirm Inactivity** → Triggers inheritance process
+The script builds the wasm, deploys it with the native XLM token and the treasury as constructor arguments, and writes the new IDs into `.env`.
 
-### For Beneficiaries
+### API
 
-1. **Enter Owner Address** → Check your allocation
-2. **Wait for Execution** → Vesting must begin
-3. **Claim Assets** → Withdraw your share based on vesting schedule
+| Function | Caller | Notes |
+| --- | --- | --- |
+| `__constructor(native_token, platform_wallet)` | deployer | runs once, at deploy |
+| `register(caller, threshold_ledgers)` | owner | threshold of at least 24 ledgers |
+| `prove_life(caller)` | owner | resets the clock, clears votes, revives inside the grace window |
+| `update_threshold(caller, ledgers)` | owner | also counts as proof of life |
+| `deposit` / `withdraw(caller, amount)` | owner | stroops; refused while death is declared |
+| `add_guardian(caller, name, wallet)` | owner | at most 10, never the owner |
+| `remove_guardian` / `set_guardian_fixed` | owner | fixed guardians cannot be removed |
+| `add_beneficiary(caller, name, wallet, bps, vesting, ledgers)` | owner | at most 20, total at most 10,000 bps |
+| `remove_beneficiary(caller, wallet)` | owner | |
+| `confirm_inactivity(guardian, owner)` | guardian | one vote per round; strict majority declares death |
+| `claim(caller, owner)` | heir | pays the vested amount minus the 10% fee |
+| `get_protocol`, `get_guardians`, `get_beneficiaries`, `get_balance`, `is_registered`, `get_claimable`, `get_revive_status`, `get_vote_status`, `get_config` | anyone | read-only |
 
----
+### What changed from the previous build
 
-## 🌐 Network Configuration
+The V2 rebuild keeps the function signatures the frontend uses, so the app also works against the contract currently deployed at `CBTAWNMZ…QW27T`. These changes take effect once the new wasm is deployed:
 
-### Add to MetaMask
+- **Constructor instead of `initialize`.** Anyone could call the old `initialize` first after a deploy and point the fee at their own wallet.
+- **Instance TTL is extended on every call.** The old build never extended it, so the token and treasury config could expire and lock every vault.
+- **Guardian majority vote**, as the PRD specifies. One guardian alone could declare death before.
+- **A dead vault is frozen:** no deposits, guardian or heir changes, or threshold changes until revival.
+- **The owner cannot list themselves as an heir.**
+- **The revival boundary is consistent** between `prove_life` and `get_revive_status`.
+- **The tests run.** `test.rs` was never declared as a module, so CI compiled zero contract tests.
 
-<details>
-<summary><b>Arbitrum Sepolia</b></summary>
+Frontend fixes in the same rebuild: XLM amounts are parsed with BigInt instead of `parseFloat`; the vesting type decodes correctly (every heir used to show as Cliff); transaction results decode on current ledger meta; the event log is read from the chain instead of browser memory.
 
-| Setting | Value |
-|---------|-------|
-| Network Name | Arbitrum Sepolia |
-| RPC URL | `https://sepolia-rollup.arbitrum.io/rpc` |
-| Chain ID | `421614` |
-| Currency | ETH |
-| Explorer | `https://sepolia.arbiscan.io` |
+## Design
 
-</details>
+The interface was designed with [Hallmark](https://github.com/nutlope/hallmark) (theme: Kiln). The heat ramp in the CSS tokens marks only how close a vault is to execution, in the UI and in the 3D scenes, which read the same tokens. Every 3D canvas pauses off screen, holds a still frame under reduced motion, and has a visible pause control.
 
-<details>
-<summary><b>Mantle Sepolia</b></summary>
+## Licence
 
-| Setting | Value |
-|---------|-------|
-| Network Name | Mantle Sepolia Testnet |
-| RPC URL | `https://rpc.sepolia.mantle.xyz` |
-| Chain ID | `5003` |
-| Currency | MNT |
-| Explorer | `https://explorer.sepolia.mantle.xyz` |
-
-</details>
-
-### Faucets
-- **Arbitrum Sepolia**: [Alchemy Faucet](https://www.alchemy.com/faucets/arbitrum-sepolia)
-- **Mantle Sepolia**: [Mantle Faucet](https://faucet.sepolia.mantle.xyz)
-
----
-
-## 📄 License
-
-MIT License - see [LICENSE](LICENSE) for details.
-
----
-
-<div align="center">
-
-**Built with ❤️ for the decentralized future**
-
-[⬆ Back to Top](#afterlife--temporal-asset-protocol-️)
-
-</div>
+MIT.
