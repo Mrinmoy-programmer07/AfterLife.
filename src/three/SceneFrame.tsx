@@ -17,6 +17,8 @@ interface Props {
   label: string;
   className?: string;
   camera?: { position: [number, number, number]; fov?: number };
+  /** Called when the scene starts or stops animating, so page-side clocks can follow it */
+  onRunningChange?: (running: boolean) => void;
   children: ReactNode;
 }
 
@@ -25,7 +27,7 @@ interface Props {
  * reduced motion. Otherwise it renders on demand: a still frame that
  * still redraws when its data changes.
  */
-export function SceneFrame({ label, className, camera = { position: [0, 0, 9], fov: 40 }, children }: Props) {
+export function SceneFrame({ label, className, camera = { position: [0, 0, 9], fov: 40 }, onRunningChange, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const [visible, setVisible] = useState(false);
@@ -40,6 +42,7 @@ export function SceneFrame({ label, className, camera = { position: [0, 0, 9], f
   }, []);
 
   const running = visible && !paused && !reduced;
+  useEffect(() => onRunningChange?.(running), [running, onRunningChange]);
 
   return (
     <div className={`scene ${className ?? ''}`} ref={ref}>

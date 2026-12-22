@@ -214,7 +214,12 @@ interface Props {
   /** death declared: no stream, sand settled */
   settled?: boolean;
   spin?: boolean;
+  /** bump to turn the glass over, as a hand would, before a new round */
+  cycle?: number;
 }
+
+const FLIP_SECONDS = 1.4;
+const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 
 /**
  * The inactivity timer as an object. Top sand is the time left before
@@ -222,10 +227,13 @@ interface Props {
  * quiet. Sand volume, not height, tracks the fraction, measured against
  * the real shape of the bulb.
  */
-export function Hourglass({ fill, heat, settled = false, spin = true }: Props) {
+export function Hourglass({ fill, heat, settled = false, spin = true, cycle = 0 }: Props) {
   const palette = usePalette();
   const light = useMemo(lowPower, []);
   const spinner = useRef<THREE.Group>(null);
+  const flipper = useRef<THREE.Group>(null);
+  const turning = useRef<number | null>(null); // progress 0..1 while turning over
+  const lastCycle = useRef(cycle);
   const top = useRef<THREE.Mesh>(null);
   const bottom = useRef<THREE.Mesh>(null);
   const stream = useRef<THREE.Mesh>(null);
@@ -286,10 +294,31 @@ export function Hourglass({ fill, heat, settled = false, spin = true }: Props) {
 
   useFrame((state, dt) => {
     const target = Math.max(0, Math.min(1, fill));
-    // ease toward the data; snap when we only render on demand
-    shown.current = frameloop === 'always'
-      ? THREE.MathUtils.damp(shown.current, target, 3, dt)
-      : target;
+
+    // a new round: lift the glass, turn it over and set it down again.
+    // The sand keeps its old shape while it turns; once upright, the glass
+    // is mirror-symmetric, so the full bulb simply becomes the top one.
+    if (cycle !== lastCycle.current) {
+      lastCycle.current = cycle;
+      turning.current = frameloop === 'always' ? 0 : null;
+    }
+    if (turning.current !== null && flipper.current) {
+      turning.current = Math.min(1, turning.current + dt / FLIP_SECONDS);
+      const p = turning.current;
+      flipper.current.rotation.z = easeInOut(p) * Math.PI;
+      flipper.current.position.y = Math.sin(p * Math.PI) * 0.6;
+      if (p >= 1) {
+        flipper.current.rotation.z = 0;
+        flipper.current.position.y = 0;
+        turning.current = null;
+        shown.current = target;
+      }
+    } else {
+      // ease toward the data; snap when we only render on demand
+      shown.current = frameloop === 'always'
+        ? THREE.MathUtils.damp(shown.current, target, 3, dt)
+        : target;
+    }
     if (frameloop !== 'always' && Math.abs(shown.current - target) > 0.001) invalidate();
 
     // reshape the sand when it has moved enough to see
@@ -301,7 +330,7 @@ export function Hourglass({ fill, heat, settled = false, spin = true }: Props) {
       built.current = shown.current;
     }
 
-    const flowing = !settled && shown.current > 0.004 && shown.current < 0.996;
+    const flowing = turning.current === null && !settled && shown.current > 0.004 && shown.current < 0.996;
     const len = Math.max(0.01, -NECK - peak.current);
     if (stream.current) {
       stream.current.scale.y = len;
@@ -365,6 +394,7 @@ export function Hourglass({ fill, heat, settled = false, spin = true }: Props) {
 
       {/* tilted toward the viewer so the caps and the floor read */}
       <group rotation={[0.14, 0, 0]}>
+        <group ref={flipper}>
         <group ref={spinner}>
           {/* glass */}
           <mesh geometry={geo.glass} renderOrder={2}>
@@ -433,15 +463,18 @@ export function Hourglass({ fill, heat, settled = false, spin = true }: Props) {
               <meshStandardMaterial color={palette.brass} metalness={1} roughness={0.3} envMapIntensity={1.2} side={THREE.DoubleSide} />
             </mesh>
           ))}
-          {[0, 1, 2].map((i) => {
-            const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
+          {/* feet on both caps: the glass stands either way up after a flip */}
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const a = ((i % 3) / 3) * Math.PI * 2 + Math.PI / 6;
+            const y = i < 3 ? FOOT_Y : -FOOT_Y;
             return (
-              <mesh key={i} position={[Math.cos(a) * 1.25, FOOT_Y, Math.sin(a) * 1.25]} castShadow>
+              <mesh key={i} position={[Math.cos(a) * 1.25, y, Math.sin(a) * 1.25]} castShadow>
                 <sphereGeometry args={[0.1, 24, 16]} />
                 <meshStandardMaterial color={palette.brass} metalness={1} roughness={0.3} envMapIntensity={1.2} />
               </mesh>
             );
           })}
+        </group>
         </group>
 
         {/* the surface it stands on: the key light's cast shadow, plus soft contact shade */}
