@@ -10,6 +10,7 @@ import '@/styles/scroll/components.css';
 import '@/styles/scroll/scenery.css';
 import '@/styles/scroll/ambient.css';
 import '@/styles/scroll/paintings.css';
+import '@/styles/scroll/incense.css';
 import '@/styles/scroll/motion.css';
 
 interface ScrollPageProps {

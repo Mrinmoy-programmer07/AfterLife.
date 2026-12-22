@@ -5,6 +5,7 @@ import { Sun, Mountains, Hill, Clouds, Pagoda, Shrine, InkEdge } from '@/design/
 import { Backdrop } from '@/design/scenery/Backdrop';
 import { Birds, Motes } from '@/design/scenery/Ambient';
 import { BellScene, GuildScene, ToriiScene } from '@/design/scenery/Paintings';
+import { IncenseClock, burnMark } from '@/design/scenery/IncenseClock';
 import { ChapterHeading } from '@/design/type/ChapterHeading';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
 import { PetalField } from '@/design/sakura/PetalField';
@@ -246,8 +247,8 @@ const SCHEDULE: { key: string; state: string; when: string; who: string }[] = [
 ];
 
 /**
- * The clock as a day: the sun crosses the sky as the page scrolls, from the owner's morning
- * to the night when every heir has claimed, and each state lights as the sun reaches it.
+ * The clock as a fire clock: a stick of incense burns along a boat as the page scrolls, and each
+ * state is a thread across it whose weight drops when the ember reaches it.
  */
 function Schedule() {
   return (
@@ -255,24 +256,13 @@ function Schedule() {
       <div className="al-wrap">
         <ChapterHeading
           id="schedule-head" kanji="時" mark="The clock" title="Five states, one clock"
-          voice="The sun crosses the sky once. A check-in brings it back to morning."
+          voice="A fuse of incense burns down while you are quiet. A check-in lights a new one."
         />
       </div>
-      <div className="home-clock__sky" aria-hidden="true">
-        <div className="home-clock__night" />
-        <svg className="home-clock__arc" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path d="M10 14 Q50 14 90 76" />
-        </svg>
-        {SCHEDULE.map((s, i) => (
-          <span key={s.key} className="home-clock__mark" style={{ '--ti': i / 4 } as CSSProperties} />
-        ))}
-        <div className="home-clock__sun"><Sun ring={false} /></div>
-        <div className="home-clock__ridge"><Hill crown={0.4} /></div>
-        <Birds x={18} y={30} />
-      </div>
+      <div className="al-wrap home-clock__stage"><IncenseClock count={SCHEDULE.length} /></div>
       <ol className="al-wrap home-clock__states">
         {SCHEDULE.map((s, i) => (
-          <li key={s.key} className="home-clock__state" style={{ '--ti': i / 4 } as CSSProperties}>
+          <li key={s.key} className="home-clock__state" style={{ '--ti': burnMark(i, SCHEDULE.length) } as CSSProperties}>
             <span className="al-state" data-state={s.key}>{s.state}</span>
             <span className="home-clock__when">{s.when}</span>
             <span className="home-clock__who">{s.who}</span>

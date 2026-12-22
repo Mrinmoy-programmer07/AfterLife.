@@ -184,27 +184,21 @@
 /* ---------- the sealed treasure ---------- */
 .home-vow__link { color: var(--washi); }
 
-/* ---------- the clock as a day ---------- */
+/* ---------- the clock as a fire clock ---------- */
 .home-clock {
   padding-top: 128px;
-  /* the sun's place in its day, 0 morning to 1 night, as the scene passes through the screen */
-  --t: clamp(0, (var(--through, 0.55) - 0.24) / 0.44, 1);
+  /* how far the incense has burned, 0 to 1, as the scene passes through the screen */
+  --t: clamp(0, (var(--through, 0.7) - 0.4) / 0.3, 1);
 }
-.home-clock__sky { position: relative; height: clamp(340px, 54svh, 600px); margin-top: var(--space-8); container-type: size; overflow: hidden; }
-.home-clock__night { position: absolute; inset: 0; background: linear-gradient(rgba(30, 9, 3, 0), var(--sumi) 34%, var(--temple) 90%); opacity: calc(var(--t) * 0.78); }
-.home-clock__arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.home-clock__arc path { fill: none; stroke: var(--sumi); stroke-width: 1.5; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.6; }
-.home-clock__mark { position: absolute; left: calc(10% + 80% * var(--ti)); top: calc(14% + 62% * var(--ti) * var(--ti)); width: 14px; height: 14px; translate: -50% -50%; border-radius: 50%; background: var(--washi); box-shadow: 0 0 0 3px var(--sumi); }
-.home-clock__sun { position: absolute; left: 10%; top: 14%; width: min(34cqh, 20cqw); aspect-ratio: 1; translate: calc(-50% + var(--t) * 80cqw) calc(-50% + var(--t) * var(--t) * 62cqh); }
-.home-clock__ridge { position: absolute; z-index: 1; left: -2%; right: -2%; bottom: -1px; height: 22%; }
-.home-clock__ridge .hill path { fill: var(--sumi); }
-.home-clock .amb-birds { z-index: 1; }
+.home-clock__stage { margin-top: var(--space-12); }
+/* the stick burns as the scene passes through the screen */
+.home-clock .incense { --burn: var(--t); }
 .home-clock__states { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); margin: 0 auto; padding-top: var(--space-8); padding-bottom: var(--space-24); list-style: none; }
 .home-clock__state { display: grid; align-content: start; justify-items: start; gap: var(--space-2); padding-top: var(--space-4); border-top: 2px solid var(--sumi); }
 .home-clock__when { font: 600 17px/1.35 var(--font-mincho); }
 .home-clock__who { font: 400 15px/1.5 var(--font-gothic); color: var(--sumi-2); }
-/* each state lights as the sun reaches it */
-[data-motion] .home-clock__state, [data-motion] .home-clock__mark {
+/* each state lights as the ember reaches its thread */
+[data-motion] .home-clock__state {
   --d: max(var(--t) - var(--ti), var(--ti) - var(--t));
   opacity: calc(1 - min(var(--d) * 2.6, 0.3));
 }
@@ -250,7 +244,6 @@
 }
 @media (max-width: 760px) {
   .home-clock__states { grid-template-columns: minmax(0, 1fr); }
-  .home-clock__sky { height: 300px; }
 }
 @media (max-width: 600px) {
   .home-rows__row--head { display: none; }
