@@ -231,18 +231,21 @@ function Vow() {
       <Backdrop src="/art/plates/seal-hall.webp" w={1536} h={864} focus={0.5} className="home-vow__art">
         <span className="home-vow__sun" />
         <span className="home-vow__lamp" />
+        <Birds x={63} y={13} />
+        <span className="home-vow__aura" />
+        <span className="home-vow__shadow home-vow__shadow--chest" />
+        <span className="home-vow__shadow home-vow__shadow--guardian" />
+        <div className="home-vow__chest" data-step>
+          <img src="/art/characters/sealed-chest.webp" width={1023} height={805} alt="" loading="lazy" decoding="async" draggable={false} />
+          <Seal kanji="封" stamp delay={1100} className="home-vow__chest-seal" />
+        </div>
+        {/* the light from the doors falls across the chest; the guardian kneels in front of it */}
         <svg className="home-vow__beams" viewBox="0 0 1536 864" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <path d="M900 590H1290L1160 110H980Z" />
           <path d="M740 612H872L330 864H30Z" />
           <path d="M1228 612H1318L1536 864H1350Z" />
         </svg>
         <Motes x={56} y={24} w={28} h={48} seed={5} />
-        <Birds x={63} y={13} />
-        <span className="home-vow__aura" />
-        <div className="home-vow__chest" data-step>
-          <img src="/art/characters/sealed-chest.webp" width={1023} height={805} alt="" loading="lazy" decoding="async" draggable={false} />
-          <Seal kanji="封" stamp delay={1100} className="home-vow__chest-seal" />
-        </div>
         <div className="home-vow__guardian" data-step>
           <img src="/art/characters/guardian-watch.webp" width={1149} height={960} alt="" loading="lazy" decoding="async" draggable={false} />
           <span className="home-vow__glint" />

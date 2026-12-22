@@ -15,7 +15,7 @@
 .ofuda__cord::before { content: ""; position: absolute; left: 50%; top: -7px; width: 14px; height: 14px; translate: -50% 0; border-radius: 50%; background: var(--edge); box-shadow: 0 0 0 3px var(--sumi-2); }
 
 .ofuda__paper {
-  position: relative; padding: 48px 36px 118px; background: var(--washi); color: var(--sumi);
+  position: relative; padding: 48px 36px 52px; background: var(--washi); color: var(--sumi);
   /* the foot is torn, not cut */
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 94% 100%, 87% calc(100% - 8px), 79% calc(100% - 2px), 70% calc(100% - 11px), 61% 100%, 52% calc(100% - 7px), 43% calc(100% - 1px), 33% calc(100% - 10px), 24% calc(100% - 3px), 15% calc(100% - 9px), 7% 100%, 0 calc(100% - 6px));
 }
@@ -31,7 +31,8 @@
 .ofuda__paper .al-chapter__title { font-size: clamp(30px, 2.7vw, 42px); }
 .ofuda__paper .al-chapter__voice { color: var(--sumi-2); font-size: clamp(17px, 1.4vw, 20px); }
 .ofuda__paper .al-link { position: relative; z-index: 1; display: inline-block; margin-top: var(--space-6); color: var(--sumi); }
-.ofuda__seal { position: absolute; right: 28px; bottom: 34px; width: 72px; rotate: -6deg; mix-blend-mode: multiply; }
+/* the seal sits in the flow below the words, so it can never cover them */
+.ofuda__seal { width: 72px; margin: var(--space-4) 0 0 auto; rotate: -6deg; mix-blend-mode: multiply; }
 
 @media (prefers-reduced-motion: no-preference) {
   .ofuda { animation: ofuda-sway 7s var(--ease-sway) infinite alternate; }

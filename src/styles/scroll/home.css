@@ -127,10 +127,17 @@
 /* the talisman's paper carries the words, so the painting needs only a light scrim */
 .home-vow { --scrim: rgba(30, 9, 3, 0.55); --scrim-mid: rgba(30, 9, 3, 0.18); }
 .home-vow__chest, .home-vow__guardian { position: absolute; }
-.home-vow__chest { left: 52.5%; bottom: 27%; width: 19.5%; }
-.home-vow__guardian { left: 77.5%; bottom: 8.5%; width: 26%; }
+/* placed in the painting's own percentages: the chest on the middle of the dais's top, the guardian kneeling at its foot */
+.home-vow__chest { left: 54.6%; bottom: 27.4%; width: 15.2%; }
+.home-vow__guardian { left: 76.4%; bottom: 18.6%; width: 21%; }
 .home-vow__chest img, .home-vow__guardian img { display: block; width: 100%; height: auto; user-select: none; }
-.home-vow__chest img { filter: drop-shadow(0 10px 10px rgba(30, 9, 3, 0.6)); }
+/* both lit as the hall is: warm, from the doors behind them, with an orange rim on their upper edges */
+.home-vow__chest img { filter: sepia(0.5) saturate(1.7) hue-rotate(-14deg) brightness(0.74) drop-shadow(-1px -2px 0 rgba(253, 168, 127, 0.55)) drop-shadow(0 -4px 10px rgba(248, 101, 6, 0.35)); }
+.home-vow__guardian img { filter: sepia(0.55) saturate(1.3) brightness(0.68) drop-shadow(-2px -2px 0 rgba(253, 168, 127, 0.45)) drop-shadow(-4px -6px 14px rgba(248, 101, 6, 0.3)); }
+/* contact shadows, cast forward from the light behind */
+.home-vow__shadow { position: absolute; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 9, 3, 0.75), rgba(30, 9, 3, 0.35) 55%, transparent); pointer-events: none; }
+.home-vow__shadow--chest { left: 62.1%; top: 73.2%; width: 17%; height: 4.2%; }
+.home-vow__shadow--guardian { left: 85%; top: 81.6%; width: 22%; height: 5%; }
 /* the seal pressed onto the chest's paper band */
 .home-vow__chest-seal { position: absolute; left: 40%; top: 9%; width: 13%; rotate: -5deg; }
 /* light: the sun through the doors, the lantern, the glow the seal holds, the shafts on the floor */
