@@ -1,0 +1,17 @@
+[package]
+name = "afterlife"
+version = "0.2.0"
+edition = "2021"
+description = "AfterLife: a dead man's switch for XLM inheritance on Stellar Soroban"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { version = "22.0.0", features = ["alloc"] }
+
+[dev-dependencies]
+soroban-sdk = { version = "22.0.0", features = ["testutils", "alloc"] }
