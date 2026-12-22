@@ -5,7 +5,7 @@ import { Sun, Mountains, Hill, Clouds, Pagoda, Shrine, InkEdge } from '@/design/
 import { Backdrop } from '@/design/scenery/Backdrop';
 import { Birds, Motes } from '@/design/scenery/Ambient';
 import { BellScene, ToriiScene } from '@/design/scenery/Paintings';
-import { Ofuda, Seal } from '@/design/scenery/Ofuda';
+import { Ofuda } from '@/design/scenery/Ofuda';
 import { ChapterHeading } from '@/design/type/ChapterHeading';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
 import { PetalField } from '@/design/sakura/PetalField';
@@ -217,39 +217,27 @@ function Roles() {
   );
 }
 
-/** The guardian kneels before the sealed treasure and never lays a hand on it. */
 /**
- * The seal: a shrine hall at sunset, built in layers so each part can live on its own. The
- * chest, bound and sealed, rests on its dais; the guardian kneels beside it and never touches
- * it. The light through the doors breathes, the lantern flickers, dust turns in the beams, the
- * blade catches the light, and a seal stamps onto the chest as the scene arrives. The words hang
- * on a paper talisman on the dark wall.
+ * The seal: one painting of a shrine hall at sunset, the sealed chest on its dais and the guardian
+ * kneeling beside it, never touching it. Painted together so they share one light; the light is
+ * what moves: the sun and the lantern breathe, the lake and the floor shimmer, the seal on the
+ * chest glows, dust turns in the doorway and the blade catches the light. The words hang on a
+ * paper talisman on the dark wall.
  */
 function Vow() {
   return (
     <Scene id="vow" className="home-vow al-ink" label="vow-head">
-      <Backdrop src="/art/plates/seal-hall.webp" w={1536} h={864} focus={0.5} className="home-vow__art">
-        <span className="home-vow__sun" />
-        <span className="home-vow__lamp" />
-        <Birds x={63} y={13} />
-        <span className="home-vow__aura" />
-        <span className="home-vow__shadow home-vow__shadow--chest" />
-        <span className="home-vow__shadow home-vow__shadow--guardian" />
-        <div className="home-vow__chest" data-step>
-          <img src="/art/characters/sealed-chest.webp" width={1023} height={805} alt="" loading="lazy" decoding="async" draggable={false} />
-          <Seal kanji="封" stamp delay={1100} className="home-vow__chest-seal" />
-        </div>
-        {/* the light from the doors falls across the chest; the guardian kneels in front of it */}
-        <svg className="home-vow__beams" viewBox="0 0 1536 864" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path d="M900 590H1290L1160 110H980Z" />
-          <path d="M740 612H872L330 864H30Z" />
-          <path d="M1228 612H1318L1536 864H1350Z" />
-        </svg>
-        <Motes x={56} y={24} w={28} h={48} seed={5} />
-        <div className="home-vow__guardian" data-step>
-          <img src="/art/characters/guardian-watch.webp" width={1149} height={960} alt="" loading="lazy" decoding="async" draggable={false} />
-          <span className="home-vow__glint" />
-        </div>
+      <Backdrop src="/art/plates/seal-vigil.webp" w={1536} h={864} focus={0.5} className="home-vow__art">
+        {/* one painting, its light alive: the sun and the lantern breathe, the water and the floor shimmer,
+            the seal on the chest glows, and the guardian's blade catches the light now and then */}
+        <span className="home-vow__glow home-vow__glow--sun" />
+        <span className="home-vow__glow home-vow__glow--lamp" />
+        <Birds x={73} y={17} />
+        <span className="home-vow__shimmer home-vow__shimmer--lake" />
+        <span className="home-vow__shimmer home-vow__shimmer--floor" />
+        <span className="home-vow__ward" />
+        <span className="home-vow__glint" />
+        <Motes x={44} y={14} w={42} h={56} seed={5} />
       </Backdrop>
       <PetalField count={8} seed={47} />
       <div className="al-wrap home-words">
