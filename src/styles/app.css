@@ -117,3 +117,15 @@
   .addrow, .addrow--heir, .addrow--threshold { grid-template-columns: minmax(0, 1fr); }
   .addrow__btn { margin-top: 0; justify-self: start; }
 }
+
+/* ---------- guardian and beneficiary views ---------- */
+.role-page { display: grid; gap: var(--space-xl); }
+.role-view { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-xl); align-items: center; }
+.role-view__scene { height: 460px; border-radius: var(--radius-well); background: var(--color-paper-2); color: var(--color-ink); overflow: hidden; }
+.role-view__body { display: grid; gap: var(--space-lg); justify-items: start; }
+.role-view__body .stats, .role-view__body .meter { width: 100%; }
+.role-view__head { display: grid; gap: var(--space-xs); }
+.role-view__head h1 .address { font-size: var(--text-lg); }
+.role-view__why { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); line-height: 1.2; max-width: 30ch; }
+.role-view__note { font-size: var(--text-sm); }
+@media (max-width: 60rem) { .role-view { grid-template-columns: minmax(0, 1fr); } .role-view__scene { height: 340px; } }
