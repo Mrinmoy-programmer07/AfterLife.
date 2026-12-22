@@ -11,12 +11,3 @@ export function LogoMark({ size = 28 }: { size?: number }) {
     </svg>
   );
 }
-
-export function Wordmark() {
-  return (
-    <span className="wordmark">
-      <LogoMark />
-      <span>AfterLife</span>
-    </span>
-  );
-}

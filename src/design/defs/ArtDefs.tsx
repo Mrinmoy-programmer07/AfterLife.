@@ -1,8 +1,4 @@
-const PETAL = 'M0 0C-5 -2 -6.6 -8.2 -2.3 -11.2L0 -9.5L2.3 -11.2C6.6 -8.2 5 -2 0 0Z';
-const STAMENS = Array.from({ length: 9 }, (_, i) => {
-  const a = (i / 9) * Math.PI * 2;
-  return { x: Math.cos(a) * 4.1, y: Math.sin(a) * 4.1 };
-});
+import { PETAL, STAMENS } from '../sakura/blossom';
 
 /**
  * The page's one sprite sheet: ink filters and the sakura symbols every scene uses.
@@ -54,10 +50,6 @@ export function ArtDefs() {
               <circle cx={s.x} cy={s.y} r="0.75" />
             </g>
           ))}
-        </symbol>
-        <symbol id="bud" viewBox="-6 -8 12 14" overflow="visible">
-          <path className="bl-petal" d="M0 -6.5C3.6 -4.5 4 1 0 3.6C-4 1 -3.6 -4.5 0 -6.5Z" />
-          <path className="bl-calyx" d="M-2.6 2.2L0 5.6L2.6 2.2C1 3.4 -1 3.4 -2.6 2.2Z" />
         </symbol>
         <symbol id="petal" viewBox="-10 -10 20 20" overflow="visible">
           <path className="fl-petal" d="M0 9C-6.4 5 -7.4 -4 -2.4 -8.8L0 -6.8L2.4 -8.8C7.4 -4 6.4 5 0 9Z" />

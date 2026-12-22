@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { useLocation, type Location } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { setTransitioning } from './gate';
+import { jumpToTop } from './smooth';
 import { seeded } from '../seeded';
 import '@/styles/transition.css';
 
@@ -67,7 +68,7 @@ export function SakuraTransition({ preload, children }: {
     if (phase.current === 'out') return; // already leaving: the latest page is the one that comes in
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || !stage.current || !veil.current || !field.current) {
-      const go = () => { setShown(latest.current); window.scrollTo(0, 0); };
+      const go = () => { setShown(latest.current); jumpToTop(); };
       const ready = preload?.(location.pathname);
       if (ready) ready.then(go, go); else go();
       return;
@@ -107,7 +108,8 @@ export function SakuraTransition({ preload, children }: {
         { x: tx, y: ty, rotate: petals[i].spin + 160 + r() * 260, opacity: 1, duration: 0.62 + r() * 0.2, ease: 'power2.out' },
         r() * 0.22);
     });
-    if (page) tl.to(page, { '--v': -0.9, duration: 0.4, ease: 'power1.out' }, 0);
+    const gust = page ? Array.from(page.querySelectorAll('.petals')) : [];
+    if (gust.length) tl.to(gust, { '--v': -0.9, duration: 0.4, ease: 'power1.out' }, 0);
     if (main) tl.to(main, { scale: 1.035, transformOrigin: '50% 30%', duration: 0.6, ease: 'power2.in' }, 0.1);
     tl.to(stage.current, { opacity: 0, duration: 0.5, ease: 'power2.in' }, 0.18);
     tl.fromTo(veil.current, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power1.inOut' }, 0.22);
@@ -118,7 +120,7 @@ export function SakuraTransition({ preload, children }: {
       if (timeline.current !== tl) return;
       phase.current = 'in';
       arrived.current = arrive;
-      window.scrollTo(0, 0);
+      jumpToTop();
       setShown(latest.current);
     });
   }
@@ -133,7 +135,8 @@ export function SakuraTransition({ preload, children }: {
     const tl = gsap.timeline({ defaults: { overwrite: 'auto' } });
     tl.to(stage.current, { opacity: 1, duration: 0.55, ease: 'power2.out' }, 0.05);
     if (main) tl.fromTo(main, { scale: 1.035, transformOrigin: '50% 30%' }, { scale: 1, duration: 0.85, ease: 'power3.out' }, 0);
-    if (page) tl.fromTo(page, { '--v': -0.9 }, { '--v': 0, duration: 1.2, ease: 'power2.out' }, 0);
+    const gust = page ? Array.from(page.querySelectorAll('.petals')) : [];
+    if (gust.length) tl.fromTo(gust, { '--v': -0.9 }, { '--v': 0, duration: 1.2, ease: 'power2.out' }, 0);
     tl.to(veil.current, { opacity: 0, duration: 0.6, ease: 'power2.out' }, 0.05);
     nodes().forEach((el) => {
       tl.to(el, {
@@ -146,7 +149,8 @@ export function SakuraTransition({ preload, children }: {
       field.current!.hidden = true;
       gsap.set(veil.current, { visibility: 'hidden' });
       // a transform left on the page would pin its fixed and sticky parts to the wrong box
-      gsap.set([stage.current, main, page].filter(Boolean), { clearProps: 'transform,transformOrigin,opacity,--v' });
+      gsap.set([stage.current, main, page].filter(Boolean), { clearProps: 'transform,transformOrigin,opacity' });
+      if (gust.length) gsap.set(gust, { clearProps: '--v' });
       setTransitioning(false);
     });
     timeline.current = tl;

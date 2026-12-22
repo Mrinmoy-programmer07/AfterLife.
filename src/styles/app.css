@@ -5,8 +5,6 @@
 @import url("./controls.css");
 
 /* ---------- shared ---------- */
-.wordmark { display: inline-flex; align-items: center; gap: var(--space-xs); font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); }
-.wordmark .logo-mark { color: var(--color-accent); }
 
 
 .address { color: var(--color-ink-2); text-decoration: none; }
@@ -48,17 +46,6 @@
 .lookup__row { display: flex; gap: var(--space-xs); }
 .lookup__row .input { flex: 1; min-width: 0; }
 
-/* ---------- role picker ---------- */
-.picker { display: grid; gap: var(--space-xl); padding-block: var(--space-2xl); }
-.picker h1 { font-size: var(--text-3xl); }
-.picker__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: 0; padding: 0; list-style: none; }
-.picker__item { display: grid; align-content: start; gap: var(--space-sm); height: 100%; padding: var(--space-xl); border-radius: var(--radius-well); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); color: var(--color-ink); text-decoration: none; transition: background-color var(--dur-short) var(--ease-out); }
-.picker__item:hover { background: var(--color-paper-3); }
-.picker__item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.picker__title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); line-height: 1.1; }
-.picker__line { color: var(--color-ink-2); }
-.picker__action { margin-top: var(--space-md); font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 0.2em; }
-@media (max-width: 60rem) { .picker__list { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- forms ---------- */
 .duration { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 8rem); gap: var(--space-xs); }
@@ -75,13 +62,11 @@
 .owner__top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-xl); align-items: start; }
 @media (max-width: 60rem) { .owner__top { grid-template-columns: minmax(0, 1fr); } }
 
-.clock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; overflow: hidden; color: var(--color-ink); }
-.clock__scene { height: 420px; }
 .clock__body { display: grid; justify-items: start; gap: var(--space-md); padding: var(--space-xl) var(--space-xl) var(--space-xl) 0; }
 .clock__line { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); line-height: 1.2; max-width: 22ch; }
 .clock__meta { font-size: var(--text-sm); }
 .clock__action { margin-top: var(--space-xs); }
-@media (max-width: 40rem) { .clock { grid-template-columns: minmax(0, 1fr); } .clock__scene { height: 320px; } .clock__body { padding: 0 var(--space-lg) var(--space-lg); } }
+@media (max-width: 40rem) { .clock__body { padding: 0 var(--space-lg) var(--space-lg); } }
 
 .vault { display: grid; gap: var(--space-lg); }
 .vault .stats { padding-block: var(--space-md); border-block: var(--rule-hair) solid var(--color-rule); }

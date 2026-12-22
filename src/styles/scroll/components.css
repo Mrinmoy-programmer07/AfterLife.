@@ -67,9 +67,6 @@
 .al-link { color: inherit; font: 500 17px/1.4 var(--font-mincho); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .al-link:hover { text-decoration-thickness: 2px; }
 
-/* ---------- section heading ---------- */
-.al-heading { max-width: 24ch; margin: 0; letter-spacing: 0; font: 400 clamp(36px, 4.6vw, 64px)/0.98 var(--font-brush); text-transform: uppercase; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
-.al-lede { margin: 0; max-width: 44ch; font: 400 clamp(18px, 1.4vw, 20px)/1.7 var(--font-mincho); }
 
 /* ---------- hero wordmark: the brush name, sized by the page ---------- */
 .al-hero-word { max-width: none; margin: 0; color: var(--sumi); line-height: 1; }

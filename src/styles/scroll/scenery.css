@@ -5,7 +5,6 @@
 .bl-heart { fill: var(--sakura-shade); }
 .bl-stamen line { stroke: var(--sun); stroke-width: 0.45; }
 .bl-stamen circle { fill: var(--sun); }
-.bl-calyx { fill: var(--temple); }
 .fl-petal { fill: var(--sakura); stroke: var(--sakura-shade); stroke-width: 0.4; }
 .fl-vein { fill: none; stroke: var(--sakura-shade); stroke-width: 0.5; opacity: 0.7; }
 
@@ -68,7 +67,6 @@
 .branch--tr { top: 0; right: 0; transform: scaleX(-1); }
 .branch--bl { bottom: 0; left: 0; transform: scaleY(-1); }
 .branch--br { bottom: 0; right: 0; transform: scale(-1, -1); }
-.branch__wood path { fill: var(--sumi); }
 .branch__sway { transform-box: view-box; transform-origin: 0 40px; }
 
 /* ---------- falling petals ---------- */

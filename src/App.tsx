@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { Loading } from './components/ui';
 import { SakuraTransition } from './design/motion/SakuraTransition';
+import { useSmoothScroll } from './design/motion/smooth';
 
 // each page's code loads when it is first visited; the page transition fetches it while the
 // petals cover the screen, so the next page is ready when the paper lifts
@@ -25,6 +26,7 @@ const ConnectPage = lazy(PAGES['/connect']);
 const fallback = <div className="container"><Loading rows={2} label="Loading page" /></div>;
 
 export default function App() {
+  useSmoothScroll();
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>

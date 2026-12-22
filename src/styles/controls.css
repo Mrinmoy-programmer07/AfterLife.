@@ -107,15 +107,10 @@
 @keyframes skeleton { from { opacity: 0.55; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 
-/* ---------- 3D figure frame ---------- */
+/* ---------- a painted scene ---------- */
 .scene { position: relative; margin: 0; min-width: 0; }
 .scene canvas { display: block; }
-.scene__pause { position: absolute; right: var(--space-sm); bottom: var(--space-sm); z-index: var(--z-raised); }
-html:not(.js) .scene__pause { display: none; }
-@media (prefers-reduced-motion: reduce) { .scene__pause { display: none; } }
 
-/* ---------- the one sticky top bar (landing slab or app bar, never both on a page) ---------- */
-.topbar { position: sticky; top: 0; z-index: var(--z-sticky-nav); }
 
 /* ---------- skip link ---------- */
 .skip { position: absolute; left: var(--space-md); top: calc(-1 * var(--space-3xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); }

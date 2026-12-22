@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { seeded } from '../seeded';
+import { woodPicture } from './blossom';
 
 export type Pt = [number, number];
 export interface Bloom { x: number; y: number; rot: number; s: number; bud: boolean }
@@ -86,24 +87,12 @@ export function SakuraBranch({ corner, seed = 7, className = '', bloom = 0.32 }:
   );
 }
 
-/** Cherry wood in sumi ink with its blossoms and buds, as grown by grow(). */
+/**
+ * Cherry wood in sumi ink with its blossoms and buds, as grown by grow(), laid into the drawing
+ * as one picture (blossom.ts) so the branch costs nothing while the page scrolls.
+ */
 export function Wood({ limbs, blooms }: { limbs: string[]; blooms: Bloom[] }) {
-  return (
-    <>
-      <g className="branch__wood">
-        {limbs.map((d, i) => <path key={i} d={d} />)}
-      </g>
-      {blooms.map((b, i) => (
-        <use
-          key={i}
-          href={b.bud ? '#bud' : '#blossom'}
-          width={b.bud ? 12 : 24}
-          height={b.bud ? 14 : 24}
-          x={b.bud ? -6 : -12}
-          y={b.bud ? -8 : -12}
-          transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.rot.toFixed(0)}) scale(${b.s.toFixed(2)})`}
-        />
-      ))}
-    </>
-  );
+  const art = useMemo(() => woodPicture(limbs, blooms), [limbs, blooms]);
+  if (!art) return null;
+  return <image className="branch__wood" href={art.href} x={art.x} y={art.y} width={art.width} height={art.height} preserveAspectRatio="none" />;
 }
