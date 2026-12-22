@@ -11,9 +11,6 @@ import { ridge, roof } from './Scenery';
  *  - BellScene: a temple belfry at dusk. A hanging log swings in and strikes the bell, the bell
  *    sways and its toll ripples out, mist drifts through the valley, a cherry branch sways.
  *
- * (The guild's vault and the torii stairway are generated paintings that move through
- * LivingPicture instead; see Landing.tsx.)
- *
  * Every loop pauses off screen and stands still under reduced motion (paintings.css). Colours
  * all come from the theme's tokens. Scenery only: the Backdrop hides it from assistive tech.
  */
