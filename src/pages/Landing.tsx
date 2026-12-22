@@ -5,7 +5,7 @@ import { Sun, Mountains, Hill, Clouds, Pagoda, Shrine, InkEdge } from '@/design/
 import { Backdrop } from '@/design/scenery/Backdrop';
 import { Birds, Motes } from '@/design/scenery/Ambient';
 import { BellScene, GuildScene, ToriiScene } from '@/design/scenery/Paintings';
-import { IncenseClock, burnMark } from '@/design/scenery/IncenseClock';
+import { MangaStrip, MangaPanel } from '@/design/manga/MangaStrip';
 import { ChapterHeading } from '@/design/type/ChapterHeading';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
 import { PetalField } from '@/design/sakura/PetalField';
@@ -246,29 +246,42 @@ const SCHEDULE: { key: string; state: string; when: string; who: string }[] = [
   { key: 'completed', state: 'Completed', when: 'Every heir has claimed in full', who: 'Nobody' },
 ];
 
+/** How each state is drawn: its panel's picture, light, effect and sound. */
+const PANELS: Record<string, Omit<Parameters<typeof MangaPanel>[0], 'caption'>> = {
+  active: { src: '/art/saga/dawn.webp', w: 1024, h: 1536, tilt: -0.6, light: { x: 62, y: 16, r: 70, tone: 'sun' }, rays: true, effect: 'rings', at: { x: 80, y: 38 }, sfx: 'ゴォン', sfxAt: { x: 84, y: 64 } },
+  warning: { src: '/art/saga/dusk.webp', w: 1024, h: 1536, tilt: 0.7, light: { x: 14, y: 26, r: 48, tone: 'sun' }, effect: 'dusk', sfx: 'シン…', sfxAt: { x: 78, y: 70 } },
+  pending: { src: '/art/saga/banner.webp', w: 1024, h: 1536, tilt: -0.4, light: { x: 52, y: 41, r: 40, tone: 'sun' }, effect: 'wind', sfx: 'バッ', sfxAt: { x: 82, y: 22 } },
+  executing: { src: '/art/saga/open.webp', w: 1024, h: 1536, tilt: 0.5, light: { x: 47, y: 37, r: 90, tone: 'door' }, rays: true, effect: 'lines', at: { x: 47, y: 37 }, sfx: 'ゴゴゴ', sfxAt: { x: 16, y: 40 } },
+  completed: { src: '/art/saga/moon.webp', w: 1024, h: 1536, tilt: -0.5, light: { x: 19, y: 7, r: 46, tone: 'moon' }, effect: 'petals' },
+};
+
 /**
- * The clock as a fire clock: a stick of incense burns along a boat as the page scrolls, and each
- * state is a thread across it whose weight drops when the ember reaches it.
+ * The clock as a manga: five panels the page turns as you scroll, from the morning the owner
+ * rings the bell to the night the emptied vault stands open under the moon. Each panel is one
+ * state, its narration box saying when it comes and who can act.
  */
 function Schedule() {
   return (
-    <Scene id="schedule" className="home-clock" label="schedule-head">
-      <div className="al-wrap">
-        <ChapterHeading
-          id="schedule-head" kanji="時" mark="The clock" title="Five states, one clock"
-          voice="A fuse of incense burns down while you are quiet. A check-in lights a new one."
-        />
-      </div>
-      <div className="al-wrap home-clock__stage"><IncenseClock count={SCHEDULE.length} /></div>
-      <ol className="al-wrap home-clock__states">
-        {SCHEDULE.map((s, i) => (
-          <li key={s.key} className="home-clock__state" style={{ '--ti': burnMark(i, SCHEDULE.length) } as CSSProperties}>
-            <span className="al-state" data-state={s.key}>{s.state}</span>
-            <span className="home-clock__when">{s.when}</span>
-            <span className="home-clock__who">{s.who}</span>
-          </li>
+    <Scene id="schedule" className="home-saga" label="schedule-head">
+      <MangaStrip
+        intro={
+          <ChapterHeading
+            id="schedule-head" kanji="時" mark="The clock" title="Five states, one clock"
+            voice="The sun crosses the sky once. A check-in brings it back to morning."
+          />
+        }
+      >
+        {SCHEDULE.map((s) => (
+          <MangaPanel
+            key={s.key}
+            {...PANELS[s.key]}
+            captionAt={s.key === 'pending' || s.key === 'completed' ? 'bottom' : 'top'}
+            caption={<><span className="al-state" data-state={s.key}>{s.state}</span><strong>{s.when}</strong><small>{s.who}</small></>}
+          >
+            {s.key === 'active' && <div className="manga-panel__actor home-saga__owner"><Character pose="owner-stand" decorative /></div>}
+          </MangaPanel>
         ))}
-      </ol>
+      </MangaStrip>
     </Scene>
   );
 }

@@ -1,0 +1,140 @@
+/*
+ * The manga strip (MangaStrip.tsx): a washi page with panels that the scroll turns sideways.
+ *
+ * Every panel reads one number, --k, its distance from the middle of the screen (0 centred, 1
+ * about an edge away), and derives:
+ *   --a   how far off centre it is, either way
+ *   --f   focus, 1 at the centre falling to 0 off it: light, camera, lettering
+ *   --in  how much of it is inked, 0 still to come to 1 drawn: the frame and the brush-on
+ * Nothing is timed except falling petals; all of it is scrubbed by the scroll. Unpinned (reduced
+ * motion, no script) --k stays 0, so every panel sits fully drawn and lit.
+ */
+
+.manga { position: relative; isolation: isolate; background: var(--washi); color: var(--sumi); }
+/* the printed page: a fine screentone */
+.manga::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(rgba(30, 9, 3, 0.09) 1px, transparent 1.4px); background-size: 7px 7px; }
+
+.manga__track { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-12); padding: 128px max(var(--space-6), 5vw) var(--space-24); }
+.manga__intro { flex: 0 1 420px; }
+.manga__intro .al-chapter__voice { color: var(--sumi-2); }
+.manga__panels { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-12) var(--space-12); margin: 0; padding: 0; list-style: none; }
+
+/* pinned: the stage holds the screen while the strip slides by the length it overruns it */
+.manga[data-pinned] { height: calc(100svh + var(--run, 0px)); }
+.manga[data-pinned] .manga__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.manga[data-pinned] .manga__track { flex-wrap: nowrap; justify-content: flex-start; width: max-content; height: 100%; padding-block: 104px 40px; padding-inline: max(var(--space-6), 6vw) max(var(--space-12), 14vw); gap: max(var(--space-12), 5vw); }
+.manga[data-pinned] .manga__intro { flex: 0 0 min(84vw, 440px); }
+.manga[data-pinned] .manga__panels { flex-wrap: nowrap; height: 100%; gap: max(40px, 3.4vw); }
+
+/* ---------- a panel ---------- */
+.manga-panel {
+  --k: 0;
+  --a: max(var(--k), calc(var(--k) * -1));
+  --f: clamp(0, 1 - var(--a) * 1.6, 1);
+  --in: clamp(0, (1.3 - var(--k)) * 1.8, 1);
+  flex: none; width: clamp(260px, 26vw, 380px); rotate: calc(var(--tilt) * 1deg);
+}
+.manga[data-pinned] .manga-panel { width: auto; height: min(76svh, 860px, 118vw); }
+.manga-panel__frame { position: relative; margin: 0; aspect-ratio: var(--ratio); }
+.manga[data-pinned] .manga-panel__frame { height: 100%; }
+
+/* the offset shadow of a printed panel, laid down with the ink */
+.manga-panel__shadow { position: absolute; inset: 0; translate: 10px 10px; background: var(--sumi); opacity: calc(var(--in) * 0.9); }
+
+/* the picture is brushed on from the left as the panel comes in */
+.manga-panel__art {
+  position: absolute; inset: 0; overflow: hidden; background: var(--washi-2);
+  -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--in) * 150% - 50%), transparent calc(var(--in) * 150% - 8%));
+  mask-image: linear-gradient(100deg, #000 calc(var(--in) * 150% - 50%), transparent calc(var(--in) * 150% - 8%));
+}
+/* the camera: settles in as the panel arrives, drifts against the scroll, brightens at the centre */
+.manga-panel__plate {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none;
+  scale: calc(1.16 - var(--f) * 0.1); translate: calc(var(--k) * -4%) 0;
+  filter: brightness(calc(0.78 + var(--f) * 0.22)) contrast(calc(0.92 + var(--f) * 0.1));
+}
+/* a figure in front moves faster than the plate behind it */
+.manga-panel__actor { position: absolute; translate: calc(var(--k) * -12%) 0; filter: drop-shadow(0 0 1px var(--sumi)); }
+.manga-panel__actor .cast { display: block; height: 100%; width: auto; }
+
+/* light: a glow on its source that swells as the panel takes the centre */
+.manga-light { position: absolute; left: var(--x); top: var(--y); width: var(--r); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen; pointer-events: none; opacity: calc(0.15 + var(--f) * 0.85); scale: calc(0.75 + var(--f) * 0.45); }
+.manga-light--sun { background: radial-gradient(closest-side, rgba(255, 190, 140, 0.75), rgba(248, 101, 6, 0.3) 45%, transparent); }
+.manga-light--door { background: radial-gradient(closest-side, rgba(255, 246, 226, 0.95), rgba(253, 200, 150, 0.45) 40%, transparent); }
+.manga-light--moon { background: radial-gradient(closest-side, rgba(247, 240, 226, 0.7), rgba(200, 210, 230, 0.2) 45%, transparent); }
+/* rays from the source, turning with the scroll */
+.manga-rays {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: calc(var(--f) * 0.85);
+  background: repeating-conic-gradient(from calc(var(--k) * 24deg) at var(--x) var(--y), rgba(255, 240, 220, 0) 0deg 5deg, rgba(255, 240, 220, 0.4) 5deg 6.4deg);
+  -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 6%, transparent 64%);
+  mask-image: radial-gradient(circle at var(--x) var(--y), #000 6%, transparent 64%);
+}
+
+/* effects */
+.manga-fx { position: absolute; inset: 0; pointer-events: none; }
+/* dusk deepens over the waiting bell as it takes the centre */
+.manga-fx--dusk { background: radial-gradient(ellipse at 40% 35%, transparent 25%, rgba(30, 9, 3, 0.8) 100%), linear-gradient(rgba(30, 9, 3, 0) 40%, rgba(30, 9, 3, 0.45)); opacity: calc(0.25 + var(--f) * 0.75); }
+/* focus lines: the manga's shout, bursting in at the centre */
+.manga-fx--lines {
+  background: repeating-conic-gradient(from 0deg at var(--x) var(--y), rgba(30, 9, 3, 0.6) 0deg 0.7deg, transparent 0.7deg 3.4deg);
+  -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), transparent 30%, #000 70%);
+  mask-image: radial-gradient(circle at var(--x) var(--y), transparent 30%, #000 70%);
+  opacity: calc(clamp(0, (var(--f) - 0.4) * 2.2, 1) * 0.75);
+  scale: calc(1.3 - var(--f) * 0.3);
+}
+/* wind: streaks driven across the panel by the scroll */
+.manga-fx--wind {
+  background: repeating-linear-gradient(-12deg, transparent 0 22px, rgba(247, 234, 216, 0.5) 22px 23.5px, transparent 23.5px 61px);
+  background-position: calc(var(--k) * 260px) 0; mix-blend-mode: screen; opacity: calc(0.2 + var(--f) * 0.6);
+}
+/* the bell's toll spreading in rings */
+.manga-ring { position: absolute; left: var(--x); top: var(--y); width: 40%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 3px solid rgba(247, 234, 216, 0.9); mix-blend-mode: screen; pointer-events: none; scale: calc(0.25 + var(--f) * (0.6 + var(--i) * 0.55)); opacity: calc(var(--f) * (0.85 - var(--i) * 0.25)); }
+/* petals falling past the moonlit vault */
+.manga-petal { position: absolute; top: -4%; width: 9px; height: 6px; border-radius: 6px 0; background: var(--sakura); opacity: 0.9; }
+
+/* the print: dots gathering toward the edges */
+.manga-panel__tone { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(rgba(30, 9, 3, 0.5) 0.9px, transparent 1.3px); background-size: 5px 5px; -webkit-mask-image: radial-gradient(ellipse at center, transparent 55%, #000 100%); mask-image: radial-gradient(ellipse at center, transparent 55%, #000 100%); opacity: 0.45; mix-blend-mode: multiply; }
+
+/* sound, lettered down the panel: slams in at the centre, slides off with the page */
+.manga-sfx {
+  position: absolute; left: var(--x, 70%); top: var(--y, 20%); writing-mode: vertical-rl;
+  font: 900 clamp(34px, 6.4svh, 72px)/1 var(--font-mincho); letter-spacing: -0.06em; color: var(--sun);
+  -webkit-text-stroke: 2px var(--sumi); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--sumi);
+  translate: calc(-50% + var(--k) * -40%) -50%; rotate: -7deg;
+  scale: calc(0.5 + var(--f) * 0.6); opacity: clamp(0, (var(--f) - 0.45) * 3.2, 1);
+}
+
+/* the frame, inked round as the panel arrives */
+.manga-panel__ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.manga-panel__ink rect { fill: none; stroke: var(--sumi); stroke-width: 5; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--in)); }
+
+/* the narration box carries the words */
+.manga-panel__caption {
+  position: absolute; z-index: 2; left: -12px; max-width: min(84%, 300px);
+  display: grid; justify-items: start; gap: var(--space-1); padding: 12px 16px 14px;
+  background: var(--washi); border: 2px solid var(--sumi); box-shadow: 5px 5px 0 var(--sumi);
+  opacity: var(--in); translate: 0 calc((1 - var(--in)) * 18px);
+}
+.manga-panel__caption--top { top: -16px; }
+.manga-panel__caption--bottom { bottom: -16px; }
+.manga-panel__caption strong { font: 600 17px/1.35 var(--font-mincho); }
+.manga-panel__caption small { font: 400 14px/1.45 var(--font-gothic); color: var(--sumi-2); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .manga-petal { animation: manga-fall var(--d) linear var(--delay) infinite; }
+  .scene:not([data-inview]) .manga-petal { animation-play-state: paused; }
+}
+@keyframes manga-fall {
+  from { translate: 0 0; rotate: 0deg; }
+  50% { translate: -18px 55cqh; rotate: 160deg; }
+  to { translate: 10px 110cqh; rotate: 320deg; }
+}
+.manga-panel__art { container-type: size; }
+
+/* on a phone each panel nearly fills the screen's width, one at a time */
+@media (max-width: 600px) {
+  .manga[data-pinned] .manga-panel { height: min(66svh, 138vw); }
+  .manga[data-pinned] .manga__panels { gap: 12vw; }
+  .manga-panel__caption { left: -6px; max-width: 88%; padding: 10px 12px 12px; }
+  .manga-panel__caption strong { font-size: 16px; }
+}
