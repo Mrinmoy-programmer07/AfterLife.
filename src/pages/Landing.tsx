@@ -30,12 +30,12 @@ function Hero() {
   const ref = useRef<HTMLElement>(null);
   useScene(ref);
   return (
-    <section ref={ref} id="top" className="hero scene" aria-labelledby="hero-word">
+    <section ref={ref} id="top" className="hero scene" data-dusk aria-labelledby="hero-word">
       <div className="hero__stage">
-        <div className="hero__sun" aria-hidden="true"><Sun /></div>
+        <div className="hero__sun" data-depth="far" aria-hidden="true"><Sun /></div>
         <HeroWordmark id="hero-word" className="hero__word" />
 
-        <div className="hero__land" aria-hidden="true">
+        <div className="hero__land" data-depth="mid" aria-hidden="true">
           <div className="hero__ridge hero__ridge--left"><Mountains seed={11} /></div>
           <div className="hero__ridge hero__ridge--right"><Mountains seed={3} /></div>
           <div className="hero__temple hero__temple--great"><Pagoda tiers={5} /></div>
@@ -45,8 +45,8 @@ function Hero() {
           <Clouds className="hero__cloud hero__cloud--right" />
         </div>
 
-        <div className="hero__owner"><Character pose="owner-stand" priority /></div>
-        <div className="hero__hill" aria-hidden="true"><Hill crown={0.35} /></div>
+        <div className="hero__owner" data-depth="near" data-step><Character pose="owner-stand" priority /></div>
+        <div className="hero__hill" data-depth="near" aria-hidden="true"><Hill crown={0.35} /></div>
 
         <SakuraBranch corner="tl" seed={7} bloom={0.36} className="hero__branch hero__branch--tl" />
         <SakuraBranch corner="tr" seed={12} bloom={0.55} className="hero__branch hero__branch--tr" />

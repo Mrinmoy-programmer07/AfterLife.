@@ -1,12 +1,14 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { ArtDefs } from '../defs/ArtDefs';
 import { SiteNav, type Place } from './SiteNav';
 import { SiteFooter } from './SiteFooter';
 import { SectionDots } from './SectionDots';
+import { useScrollMotion } from '../motion/useScrollMotion';
 import '@/styles/scroll/tokens.css';
 import '@/styles/scroll/base.css';
 import '@/styles/scroll/components.css';
 import '@/styles/scroll/scenery.css';
+import '@/styles/scroll/motion.css';
 
 interface ScrollPageProps {
   current: Place;
@@ -18,11 +20,14 @@ interface ScrollPageProps {
 
 /**
  * The frame of every picture-scroll page: the ink sprite, the nav laid over the first
- * painting, the page's own scenes, the footer and the section index.
+ * painting, the page's own scenes, the footer and the section index, and the scroll motion
+ * that moves them.
  */
 export function ScrollPage({ current, className = '', sections, children }: ScrollPageProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  useScrollMotion(ref);
   return (
-    <div className={`scroll-page al-ground ${className}`} data-theme="scroll">
+    <div ref={ref} className={`scroll-page al-ground ${className}`} data-theme="scroll">
       <ArtDefs />
       <header className="scroll-page__header">
         <SiteNav current={current} />

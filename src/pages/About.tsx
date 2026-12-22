@@ -26,10 +26,10 @@ const SECTIONS = [
 ];
 
 /** A painted scene that pauses its petals and branches once it scrolls away. */
-function Scene({ id, className, label, children }: { id: string; className: string; label: string; children: ReactNode }) {
+function Scene({ id, className, label, dusk, children }: { id: string; className: string; label: string; dusk?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   useScene(ref);
-  return <section ref={ref} id={id} className={`ab-scene scene ${className}`} aria-labelledby={label}>{children}</section>;
+  return <section ref={ref} id={id} className={`ab-scene scene ${className}`} data-dusk={dusk || undefined} aria-labelledby={label}>{children}</section>;
 }
 
 // ---------------------------------------------------------------------------
@@ -38,16 +38,16 @@ function Scene({ id, className, label, children }: { id: string; className: stri
 
 function Opening() {
   return (
-    <Scene id="story" className="ab-open" label="story-head">
+    <Scene id="story" className="ab-open" label="story-head" dusk>
       <div className="ab-open__stage" aria-hidden="true">
-        <div className="ab-open__sun"><Sun /></div>
-        <div className="ab-open__ridge"><Mountains seed={5} /></div>
-        <div className="ab-open__shrine"><Shrine /></div>
-        <div className="ab-open__lantern ab-open__lantern--near"><Lantern lit /></div>
-        <div className="ab-open__lantern ab-open__lantern--far"><Lantern lit /></div>
-        <div className="ab-open__tree"><SakuraTree seed={14} /></div>
-        <div className="ab-open__owner"><Character pose="owner-stand" priority decorative /></div>
-        <div className="ab-open__hill"><Hill crown={0.45} /></div>
+        <div className="ab-open__sun" data-depth="far"><Sun /></div>
+        <div className="ab-open__ridge" data-depth="mid"><Mountains seed={5} /></div>
+        <div className="ab-open__shrine" data-depth="mid"><Shrine /></div>
+        <div className="ab-open__lantern ab-open__lantern--near" data-depth="near"><Lantern lit /></div>
+        <div className="ab-open__lantern ab-open__lantern--far" data-depth="mid"><Lantern lit /></div>
+        <div className="ab-open__tree" data-depth="mid"><SakuraTree seed={14} /></div>
+        <div className="ab-open__owner" data-depth="near" data-step><Character pose="owner-stand" priority decorative /></div>
+        <div className="ab-open__hill" data-depth="near"><Hill crown={0.45} /></div>
         <PetalField count={16} seed={21} />
       </div>
       <div className="ab-open__words">
@@ -77,8 +77,8 @@ function Quiet() {
   return (
     <Scene id="quiet" className="ab-quiet al-ink" label="quiet-head">
       <div className="ab-quiet__dusk" aria-hidden="true">
-        <div className="ab-quiet__sun"><Sun ring={false} /></div>
-        <div className="ab-quiet__ridge"><Mountains seed={9} /></div>
+        <div className="ab-quiet__sun" data-depth="far"><Sun ring={false} /></div>
+        <div className="ab-quiet__ridge" data-wipe><Mountains seed={9} /></div>
       </div>
       <div className="al-wrap ab-quiet__grid">
         <ChapterHeading
@@ -165,7 +165,7 @@ function People() {
       <SakuraBranch corner="tr" seed={31} bloom={0.45} className="ab-people__branch" />
       <div className="al-wrap">
         <div className="ab-people__lead">
-          <figure className="ab-people__figure">
+          <figure className="ab-people__figure" data-step>
             <HangingScroll className="ab-people__scroll">
               <div className="ab-people__sun" aria-hidden="true"><Sun /></div>
               <SakuraBranch corner="tl" seed={12} bloom={0.4} className="ab-people__bough" />
@@ -201,8 +201,8 @@ function Limits() {
   return (
     <Scene id="limits" className="ab-limits al-ink" label="limits-head">
       <div className="ab-limits__stage" aria-hidden="true">
-        <div className="ab-limits__sun"><Sun /></div>
-        <div className="ab-limits__torii"><Torii /></div>
+        <div className="ab-limits__sun" data-depth="far" data-wipe><Sun /></div>
+        <div className="ab-limits__torii" data-depth="mid" data-wipe><Torii /></div>
         <Clouds className="ab-limits__cloud" />
         <PetalField count={14} seed={33} />
       </div>
@@ -230,8 +230,8 @@ function Begin() {
   return (
     <Scene id="begin" className="ab-begin" label="begin-head">
       <div className="ab-begin__stage" aria-hidden="true">
-        <div className="ab-begin__tree"><SakuraTree seed={22} bloom={0.55} /></div>
-        <div className="ab-begin__owner"><Character pose="owner-stand" ink decorative /></div>
+        <div className="ab-begin__tree" data-depth="mid" data-wipe><SakuraTree seed={22} bloom={0.55} /></div>
+        <div className="ab-begin__owner" data-step><Character pose="owner-stand" ink decorative /></div>
         <div className="ab-begin__hill"><Hill crown={0.6} /></div>
       </div>
       <div className="al-wrap ab-begin__words">

@@ -1,0 +1,57 @@
+/*
+ * Scroll motion for the picture scroll. useScrollMotion writes --shift, --leave, --arrive and
+ * --v, and marks the page data-motion only when motion is allowed; without that mark every
+ * rule here is inert and the paintings sit still, whole and readable.
+ *
+ * Pages mark their layers in the markup:
+ *   data-depth="far | mid | near | front"   how far back a layer stands (parallax)
+ *   data-step                               a character who steps forward as the scene arrives
+ *   data-wipe                               a painting that brushes in as it arrives
+ *   data-dusk (on a scene)                  dusk gathers as the scene scrolls away
+ * All movement is translate, scale, rotate, opacity or a mask position; nothing reflows.
+ */
+
+[data-motion] [data-depth="far"] { --depth: 0.42; }
+[data-motion] [data-depth="mid"] { --depth: 0.22; }
+[data-motion] [data-depth="near"] { --depth: 0.06; }
+[data-motion] [data-depth="front"] { --depth: -0.16; }
+
+/* branches lean in from the front */
+[data-motion] .scene .branch { --depth: -0.16; translate: 0 calc(var(--shift, 0px) * var(--depth)); }
+
+/* one translate carries both the parallax and the step, so the two never fight */
+[data-motion] :is([data-depth], [data-step]) {
+  translate: 0 calc(var(--shift, 0px) * var(--depth, 0) + var(--step-y, 0px));
+}
+[data-motion] [data-step] {
+  --step-y: calc((1 - var(--arrive, 1)) * 36px);
+  scale: calc(0.92 + 0.08 * var(--arrive, 1));
+  opacity: calc(0.25 + 0.75 * var(--arrive, 1));
+  transform-origin: 50% 100%;
+}
+
+/* a painting brushes in from the left behind a ragged ink edge */
+[data-motion] [data-wipe] {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H104C110 8 98 15 107 24C114 33 101 41 109 50C116 59 103 67 111 76C117 85 104 92 110 100H0Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H104C110 8 98 15 107 24C114 33 101 41 109 50C116 59 103 67 111 76C117 85 104 92 110 100H0Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  /* arrive 0 shows the empty right of the mask, arrive 1 its inked left */
+  -webkit-mask-position: calc((1 - var(--arrive, 1)) * 60%) 0; mask-position: calc((1 - var(--arrive, 1)) * 60%) 0;
+}
+
+/* dusk: a warm shadow settles over a painting as it leaves, and its sun sinks (data-depth far) */
+[data-motion] .scene[data-dusk]::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(169, 42, 8, 0) 10%, rgba(169, 42, 8, 0.32) 60%, rgba(30, 9, 3, 0.55));
+  opacity: calc(var(--leave, 0) * 1.6);
+}
+
+/* petals answer the scroll: lifted against its direction, turning with its speed; near ones more */
+[data-motion] .petals__p {
+  translate: calc(var(--v, 0) * -70px * var(--s)) calc(var(--v, 0) * -150px * var(--s));
+  rotate: calc(var(--v, 0) * var(--turn) * 0.35);
+}
+
+/* a painted plate pans inside its frame */
+[data-motion] .plate__img { translate: 0 calc(var(--shift, 0px) * -0.18); }

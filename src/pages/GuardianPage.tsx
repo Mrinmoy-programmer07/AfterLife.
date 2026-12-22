@@ -13,6 +13,7 @@ import { ScrollPage } from '@/design/layout/ScrollPage';
 import { ChapterHeading } from '@/design/type/ChapterHeading';
 import { Sun, Mountains, Hill, Pagoda, Shrine, Lantern } from '@/design/scenery/Scenery';
 import { LanternVigil } from '@/design/scenery/LanternVigil';
+import { PaintedPlate } from '@/design/scenery/PaintedPlate';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
 import { PetalField } from '@/design/sakura/PetalField';
 import { Character } from '@/design/characters/Character';
@@ -28,10 +29,10 @@ const SECTIONS = [
 ];
 
 /** A painted scene that pauses its petals and branches once it scrolls away. */
-function Scene({ id, className, label, children }: { id: string; className: string; label: string; children: ReactNode }) {
+function Scene({ id, className, label, dusk, children }: { id: string; className: string; label: string; dusk?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   useScene(ref);
-  return <section ref={ref} id={id} className={`gd-scene scene ${className}`} aria-labelledby={label}>{children}</section>;
+  return <section ref={ref} id={id} className={`gd-scene scene ${className}`} data-dusk={dusk || undefined} aria-labelledby={label}>{children}</section>;
 }
 
 // ---------------------------------------------------------------------------
@@ -40,17 +41,17 @@ function Scene({ id, className, label, children }: { id: string; className: stri
 
 function Hero() {
   return (
-    <Scene id="top" className="gd-hero" label="guardian-head">
+    <Scene id="top" className="gd-hero" label="guardian-head" dusk>
       <div className="gd-hero__stage">
-        <div className="gd-hero__sun" aria-hidden="true"><Sun /></div>
-        <div className="gd-hero__ridge" aria-hidden="true"><Mountains seed={11} /></div>
-        <div className="gd-hero__pagoda" aria-hidden="true"><Pagoda /></div>
-        <div className="gd-hero__shrine" aria-hidden="true"><Shrine /></div>
-        <div className="gd-hero__lantern gd-hero__lantern--near" aria-hidden="true"><Lantern lit /></div>
-        <div className="gd-hero__lantern gd-hero__lantern--far" aria-hidden="true"><Lantern lit /></div>
-        <div className="gd-hero__owner"><Character pose="owner-stand" priority /></div>
-        <div className="gd-hero__guardian"><Character pose="guardian-kneel" priority /></div>
-        <div className="gd-hero__hill" aria-hidden="true"><Hill crown={0.4} /></div>
+        <div className="gd-hero__sun" data-depth="far" aria-hidden="true"><Sun /></div>
+        <div className="gd-hero__ridge" data-depth="mid" aria-hidden="true"><Mountains seed={11} /></div>
+        <div className="gd-hero__pagoda" data-depth="mid" aria-hidden="true"><Pagoda /></div>
+        <div className="gd-hero__shrine" data-depth="mid" aria-hidden="true"><Shrine /></div>
+        <div className="gd-hero__lantern gd-hero__lantern--near" data-depth="near" aria-hidden="true"><Lantern lit /></div>
+        <div className="gd-hero__lantern gd-hero__lantern--far" data-depth="mid" aria-hidden="true"><Lantern lit /></div>
+        <div className="gd-hero__owner" data-depth="near" data-step><Character pose="owner-stand" priority /></div>
+        <div className="gd-hero__guardian" data-depth="near" data-step><Character pose="guardian-kneel" priority /></div>
+        <div className="gd-hero__hill" data-depth="near" aria-hidden="true"><Hill crown={0.4} /></div>
         <SakuraBranch corner="tl" seed={17} bloom={0.36} className="gd-hero__branch gd-hero__branch--tl" />
         <SakuraBranch corner="tr" seed={23} bloom={0.34} className="gd-hero__branch gd-hero__branch--tr" />
         <PetalField count={18} seed={41} />
@@ -214,8 +215,8 @@ function Choose() {
   return (
     <Scene id="choose" className="gd-choose al-ink" label="choose-head">
       <div className="gd-choose__stage" aria-hidden="true">
-        <div className="gd-choose__sun"><Sun /></div>
-        <div className="gd-choose__shrine"><Shrine /></div>
+        <div className="gd-choose__sun" data-depth="far" data-wipe><Sun /></div>
+        <div className="gd-choose__shrine" data-wipe><Shrine /></div>
         <div className="gd-choose__lantern"><Lantern lit /></div>
         <PetalField count={12} seed={52} />
       </div>
@@ -238,6 +239,7 @@ export default function GuardianPage() {
     <ScrollPage current="guardian" className="guardian" sections={SECTIONS}>
       <Hero />
       <KeepWatch />
+      <PaintedPlate src="/art/plates/shrine-path.webp" w={1536} h={864} className="gd-plate" />
       <Choose />
     </ScrollPage>
   );

@@ -110,3 +110,6 @@
   .gd-choose { display: flex; flex-direction: column; }
   .gd-choose__stage { order: 2; }
 }
+
+/* ---------- the shrine path, between the watch and the owners ---------- */
+.gd-plate { --plate-above: var(--washi); --plate-below: var(--sumi); }
