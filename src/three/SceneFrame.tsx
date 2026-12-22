@@ -47,6 +47,7 @@ export function SceneFrame({ label, className, camera = { position: [0, 0, 9], f
         <Canvas
           aria-hidden="true"
           frameloop={running ? 'always' : 'demand'}
+          shadows
           dpr={[1, 1.75]}
           camera={camera}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
