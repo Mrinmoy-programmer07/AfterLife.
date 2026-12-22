@@ -1,116 +1,152 @@
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { config, explorerLink, isContractConfigured } from '@/config/network';
 import { shortAddress } from '@/lib/format';
-import { derive, PHASE_LABEL, type Reading } from '@/lib/protocolState';
-import type { Protocol } from '@/lib/types';
-import { Wordmark } from '@/components/Logo';
-import { SceneFrame } from '@/three/SceneFrame';
-import { EmberDust, StarField } from '@/three/Atmosphere';
-import { Hourglass } from '@/three/Hourglass';
-import { OwnerVault } from '@/three/OwnerVault';
-import { GuardianVote } from '@/three/GuardianVote';
-import { HeirClaim } from '@/three/HeirClaim';
+import { ArtDefs } from '@/design/defs/ArtDefs';
+import { Sun, Mountains, Hill, Clouds, Pagoda, InkEdge } from '@/design/scenery/Scenery';
+import { SakuraBranch } from '@/design/sakura/SakuraBranch';
+import { PetalField } from '@/design/sakura/PetalField';
+import { Character } from '@/design/characters/Character';
+import { HeroWordmark } from '@/design/type/HeroWordmark';
+import { SiteNav } from '@/design/layout/SiteNav';
+import { SiteFooter, REPO } from '@/design/layout/SiteFooter';
+import { SectionDots } from '@/design/layout/SectionDots';
+import { InkAnchor, InkLink } from '@/design/controls/InkButton';
+import { useScene } from '@/design/motion/useScene';
+import '@/styles/scroll/tokens.css';
+import '@/styles/scroll/base.css';
+import '@/styles/scroll/components.css';
+import '@/styles/scroll/scenery.css';
+import '@/styles/scroll/home.css';
 
-const REPO = 'https://github.com/Mrinmoy-programmer07/AfterLife';
 const SOURCE = `${REPO}/blob/main/contracts/afterlife/src/lib.rs`;
 
+const SECTIONS = [
+  { id: 'top', label: 'AfterLife' },
+  { id: 'about', label: 'About' },
+  { id: 'roles', label: 'Three people, one vault' },
+  { id: 'schedule', label: 'Five states, one clock' },
+  { id: 'needs', label: 'What you need' },
+];
+
 // ---------------------------------------------------------------------------
-// Hero demo: a 30-day threshold, run day by day through the real derive()
+// The hero: the home painting, rebuilt from its parts
 // ---------------------------------------------------------------------------
 
-const DAY = 17_280; // ledgers
-const DEMO_THRESHOLD_DAYS = 30;
-const LAST_DAY = 40; // past death, so every state shows
-const STILL_DAY = 18; // the frame shown when the scene holds still
-const TICK_MS = 450; // one example day
-const HOLD_TICKS = 6; // rest on the emptied glass before turning it over
-
-function demoReading(day: number): { reading: Reading; text: string } {
-  const p: Protocol = {
-    isRegistered: true, lastHeartbeatLedger: 0, inactivityThresholdLedgers: DEMO_THRESHOLD_DAYS * DAY,
-    isDead: day >= 36, initialVaultBalance: 0n, vestingStartLedger: 36 * DAY, totalAllocationBps: 10_000,
-    deathDeclarationLedger: 36 * DAY,
-  };
-  const votes = { voters: day >= 33 && day < 36 ? ['first guardian'] : [], required: 2 };
-  const reading = derive(p, day * DAY + 1, votes);
-  const left = DEMO_THRESHOLD_DAYS - day;
-  const text = {
-    active: `${left} days before guardians may vote`,
-    warning: left > 0 ? `${left} days left, time to check in` : 'Threshold passed, guardians may vote',
-    pending: 'One of two guardian votes is in',
-    executing: 'Death declared, heirs begin to vest',
-    completed: 'Every heir has claimed',
-  }[reading.phase];
-  return { reading, text };
-}
-
-/** Runs the example clock while its scene runs: on screen, not paused, motion allowed. */
-function HeroDemo() {
-  const [running, setRunning] = useState(false);
-  const [clock, setClock] = useState({ day: STILL_DAY, cycle: 0, hold: 0 });
-  const { reading, text } = useMemo(() => demoReading(clock.day), [clock.day]);
-
-  useEffect(() => {
-    if (!running) return;
-    const id = window.setInterval(() => setClock((c) => {
-      if (c.day < LAST_DAY) return { ...c, day: c.day + 1 };
-      if (c.hold < HOLD_TICKS) return { ...c, hold: c.hold + 1 };
-      return { day: 0, cycle: c.cycle + 1, hold: 0 }; // turn the glass over
-    }), TICK_MS);
-    return () => window.clearInterval(id);
-  }, [running]);
-
-  const label = running
-    ? 'An example hourglass on a 30-day threshold, emptying day by day from active to warning to the guardian vote and a declared death, then turned over to start again'
-    : `Example hourglass on a 30-day threshold, day ${clock.day}: ${PHASE_LABEL[reading.phase]}, ${text.toLowerCase()}`;
-
+function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  useScene(ref);
   return (
-    <div className="hero__visual">
-      <SceneFrame
-        className="hero__scene"
-        label={label}
-        camera={{ position: [0, 0.2, 9.5], fov: 38 }}
-        onRunningChange={setRunning}
-      >
-        <StarField />
-        <EmberDust heat={reading.heat} radius={4.5} />
-        <Hourglass fill={1 - reading.ratio} heat={reading.heat} settled={reading.phase === 'executing'} cycle={clock.cycle} />
-      </SceneFrame>
-    </div>
+    <section ref={ref} id="top" className="hero scene" aria-labelledby="hero-word">
+      <div className="hero__stage">
+        <div className="hero__sun" aria-hidden="true"><Sun /></div>
+        <HeroWordmark id="hero-word" className="hero__word" />
+
+        <div className="hero__land" aria-hidden="true">
+          <div className="hero__ridge hero__ridge--left"><Mountains seed={11} /></div>
+          <div className="hero__ridge hero__ridge--right"><Mountains seed={3} /></div>
+          <div className="hero__temple hero__temple--great"><Pagoda tiers={5} /></div>
+          <div className="hero__temple hero__temple--hall"><Pagoda tiers={2} /></div>
+          <div className="hero__temple hero__temple--small"><Pagoda tiers={3} /></div>
+          <Clouds className="hero__cloud hero__cloud--left" />
+          <Clouds className="hero__cloud hero__cloud--right" />
+        </div>
+
+        <div className="hero__owner"><Character pose="owner-stand" priority /></div>
+        <div className="hero__hill" aria-hidden="true"><Hill crown={0.35} /></div>
+
+        <SakuraBranch corner="tl" seed={7} bloom={0.36} className="hero__branch hero__branch--tl" />
+        <SakuraBranch corner="tr" seed={12} bloom={0.55} className="hero__branch hero__branch--tr" />
+        <SakuraBranch corner="tr" seed={19} bloom={0.5} className="hero__branch hero__branch--right" />
+        <SakuraBranch corner="bl" seed={4} bloom={0.6} className="hero__branch hero__branch--bl" />
+        <PetalField count={18} seed={8} />
+        <InkEdge className="hero__edge" seed={5} />
+      </div>
+
+      <div className="hero__copy">
+        <p className="hero__tag">A legacy is never meant to end.</p>
+        <p className="hero__body">
+          Some things are too valuable to disappear with time.<br />
+          Protect what matters. Preserve what remains.
+        </p>
+        <svg className="hero__rule" viewBox="0 0 290 12" aria-hidden="true">
+          <path d="M0 6H136M154 6H290" />
+          <path className="hero__rule-seal" d="M145 0.5L150.5 6L145 11.5L139.5 6Z" />
+        </svg>
+      </div>
+
+      <a className="hero__cue" href="#about">
+        <svg className="hero__cue-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" pathLength={100} strokeDasharray="78 22" transform="rotate(-50 50 50)" filter="url(#ink-rough)" />
+        </svg>
+        <span>Scroll to explore</span>
+        <svg className="hero__cue-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2V14M3 9L8 14L13 9" /></svg>
+      </a>
+    </section>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Roles switcher: one 3D scene per role, every panel real without script
+// Below the painting: the facts the old home page carried, on the new paper
 // ---------------------------------------------------------------------------
+
+const CONTRAST = [
+  { what: 'The keys', without: 'Your seed phrase goes with you.', with: 'Nothing to hand over. The contract holds the XLM.' },
+  { what: 'Who decides', without: 'Nobody, or a court, months later.', with: 'Guardians you chose, by majority, after your threshold.' },
+  { what: 'What heirs get', without: 'An address they can see and never open.', with: 'Their share, on the vesting schedule you set.' },
+];
+
+function About() {
+  return (
+    <section id="about" className="home-about al-ink" aria-labelledby="about-head">
+      <InkEdge className="home-about__edge" />
+      <div className="al-wrap home-about__grid">
+        <div className="home-about__intro">
+          <h2 id="about-head" className="al-heading">Inheritance for XLM, kept by a clock</h2>
+          <p className="al-lede">Check in now and then. Go quiet, and your heirs claim.</p>
+          <div className="home-actions">
+            <InkLink to="/app" look="paper">Open the vault</InkLink>
+            <a className="al-link" href={SOURCE} target="_blank" rel="noreferrer">Read the contract</a>
+          </div>
+        </div>
+        <div className="home-about__table">
+          <h3 className="home-about__sub">What a silent wallet turns into</h3>
+          <div className="home-rows" role="table" aria-label="What a silent wallet turns into">
+            <div role="row" className="home-rows__row home-rows__row--head">
+              <span role="columnheader"><span className="visually-hidden">Question</span></span>
+              <span role="columnheader">Without a plan</span>
+              <span role="columnheader">With AfterLife</span>
+            </div>
+            {CONTRAST.map((r) => (
+              <div role="row" className="home-rows__row" key={r.what}>
+                <span role="rowheader" className="home-rows__what">{r.what}</span>
+                <span role="cell" className="home-rows__without">{r.without}</span>
+                <span role="cell">{r.with}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 const ROLES = [
   {
-    key: 'owner', tab: 'Owner', title: 'Deposit, name, check in',
+    key: 'owner', tab: 'Owner', title: 'Deposit, name, check in', to: '/owner', go: 'Set up your vault',
     line: 'Fund the vault, list guardians and heirs, and prove life before the threshold runs out.',
     facts: [['Threshold', 'from 2 minutes on testnet'], ['Guardians', 'up to 10'], ['Heirs', 'up to 20, shares in basis points']],
-    label: 'Example: XLM drops into a strongbox, the ticks round its dial light up as time passes, and a check-in turns the dial back to zero',
   },
   {
-    key: 'guardian', tab: 'Guardian', title: 'Watch the clock, vote when it runs out',
+    key: 'guardian', tab: 'Guardian', title: 'Watch the clock, vote when it runs out', to: '/guardian', go: 'Watch a vault',
     line: 'A guardian can confirm inactivity only after the threshold passes, and never touches the funds.',
     facts: [['Majority', '1 of 1, 2 of 3, 3 of 4'], ['A heartbeat', 'clears every vote'], ['Funds', 'out of reach']],
-    label: 'Example: three guardian lanterns around a padlock; two light up and send a beam to the lock, and at the majority it opens'
   },
   {
-    key: 'beneficiary', tab: 'Beneficiary', title: 'Claim what has vested',
+    key: 'beneficiary', tab: 'Beneficiary', title: 'Claim what has vested', to: '/beneficiary', go: 'Claim a share',
     line: 'Linear shares vest ledger by ledger. Cliff shares pay out all at once when the term ends.',
     facts: [['Fee', '10% of each claim'], ['Revival', 'the owner can undo it within 120 ledgers'], ['Claims', 'as often as you like']],
-    label: 'Example: vested coins drop into a glass tube, then hop across to the heir when claimed'
   },
 ] as const;
-
-function RoleScene({ k }: { k: (typeof ROLES)[number]['key'] }) {
-  if (k === 'owner') return <OwnerVault />;
-  if (k === 'guardian') return <GuardianVote demo total={3} voted={0} required={2} />;
-  return <HeirClaim demo vested={0} claimed={0} />;
-}
 
 function Roles() {
   const [active, setActive] = useState(0);
@@ -124,173 +160,128 @@ function Roles() {
   };
 
   return (
-    <section className="lp-section lp-roles" aria-labelledby="roles-head">
-      <div className="lp-head">
-        <h2 id="roles-head">Three people, one vault</h2>
-        <div className="seg" role="tablist" aria-label="Role" onKeyDown={onKey}>
-          {ROLES.map((r, i) => (
-            <button
-              key={r.key} id={`role-tab-${r.key}`} type="button" role="tab"
-              aria-selected={i === active} aria-controls={`role-${r.key}`} tabIndex={i === active ? 0 : -1}
-              onClick={() => setActive(i)}
-            >
-              {r.tab}
-            </button>
-          ))}
+    <section id="roles" className="home-roles" aria-labelledby="roles-head">
+      <div className="al-wrap home-roles__grid">
+        <div className="home-roles__head">
+          <h2 id="roles-head" className="al-heading">Three people, one vault</h2>
+          <div className="home-tabs" role="tablist" aria-label="Role" onKeyDown={onKey}>
+            {ROLES.map((r, i) => (
+              <button
+                key={r.key} id={`role-tab-${r.key}`} type="button" role="tab" className="home-tab"
+                aria-selected={i === active} aria-controls={`role-${r.key}`} tabIndex={i === active ? 0 : -1}
+                onClick={() => setActive(i)}
+              >
+                {r.tab}
+              </button>
+            ))}
+          </div>
+        </div>
+        {ROLES.map((r, i) => (
+          <div
+            key={r.key} id={`role-${r.key}`} role="tabpanel" aria-labelledby={`role-tab-${r.key}`}
+            hidden={i !== active} className="home-role al-sheet al-paper"
+          >
+            <h3 className="home-role__title">{r.title}</h3>
+            <p className="home-role__line">{r.line}</p>
+            <dl className="home-facts">
+              {r.facts.map(([dt, dd]) => <div key={dt}><dt>{dt}</dt><dd>{dd}</dd></div>)}
+            </dl>
+            <InkLink to={r.to} look="brush">{r.go}</InkLink>
+          </div>
+        ))}
+        <div className="home-roles__statement">
+          <p>Guardians can vote but never touch the XLM</p>
+          <a className="al-link" href={SOURCE} target="_blank" rel="noreferrer">See confirm_inactivity in the source</a>
         </div>
       </div>
-      {ROLES.map((r, i) => (
-        <div key={r.key} id={`role-${r.key}`} role="tabpanel" aria-labelledby={`role-tab-${r.key}`} hidden={i !== active} className="lp-role">
-          <div className="lp-role__text">
-            <h3>{r.title}</h3>
-            <p>{r.line}</p>
-            <dl className="lp-facts">
-              {r.facts.map(([dt, dd]) => (
-                <div key={dt}><dt>{dt}</dt><dd>{dd}</dd></div>
-              ))}
-            </dl>
-          </div>
-          {i === active && (
-            <SceneFrame className="lp-role__scene" label={r.label} camera={{ position: [0, 0, 8.5], fov: 40 }}>
-              <RoleScene k={r.key} />
-            </SceneFrame>
-          )}
-        </div>
-      ))}
     </section>
   );
 }
 
-// ---------------------------------------------------------------------------
-// The page
-// ---------------------------------------------------------------------------
-
-const SCHEDULE: { heat: number; state: string; when: string; who: string }[] = [
-  { heat: 1, state: 'Active', when: 'The owner proves life', who: 'The owner, any time' },
-  { heat: 3, state: 'Warning', when: '70% of the threshold has passed', who: 'The owner, before it runs out' },
-  { heat: 5, state: 'Pending', when: 'A guardian confirms inactivity', who: 'The other guardians, until a majority' },
-  { heat: 6, state: 'Executing', when: 'A majority of guardians agree', who: 'Heirs claim; the owner may revive for 120 ledgers' },
-  { heat: 0, state: 'Completed', when: 'Every heir has claimed in full', who: 'Nobody' },
+const SCHEDULE: { key: string; state: string; when: string; who: string }[] = [
+  { key: 'active', state: 'Active', when: 'The owner proves life', who: 'The owner, any time' },
+  { key: 'warning', state: 'Warning', when: '70% of the threshold has passed', who: 'The owner, before it runs out' },
+  { key: 'pending', state: 'Pending', when: 'A guardian confirms inactivity', who: 'The other guardians, until a majority' },
+  { key: 'executing', state: 'Executing', when: 'A majority of guardians agree', who: 'Heirs claim; the owner may revive for 120 ledgers' },
+  { key: 'completed', state: 'Completed', when: 'Every heir has claimed in full', who: 'Nobody' },
 ];
 
-const CONTRAST = [
-  { what: 'The keys', without: 'Your seed phrase goes with you.', with: 'Nothing to hand over. The contract holds the XLM.' },
-  { what: 'Who decides', without: 'Nobody, or a court, months later.', with: 'Guardians you chose, by majority, after your threshold.' },
-  { what: 'What heirs get', without: 'An address they can see and never open.', with: 'Their share, on the vesting schedule you set.' },
-];
-
-export default function Landing() {
+function Schedule() {
   return (
-    <div className="lp">
-      <header className="lp-nav topbar">
-        <div className="lp-nav__inner">
-          <Link to="/" className="lp-nav__home" aria-label="AfterLife home"><Wordmark /></Link>
-          <nav aria-label="Page" className="lp-nav__links">
-            <a href="#schedule">How it works</a>
-            <a href={REPO} target="_blank" rel="noreferrer">Source</a>
-          </nav>
-          <Link to="/app" className="btn btn--sm">Open the vault</Link>
-        </div>
-      </header>
-
-      <main id="main">
-        <section className="lp-hero" aria-labelledby="hero-head">
-          <div className="lp-hero__inner">
-            <div className="hero__text">
-              <h1 id="hero-head">Inheritance for XLM, kept by a clock</h1>
-              <p className="lead">Check in now and then. Go quiet, and your heirs claim.</p>
-              <div className="hero__actions">
-                <Link to="/app" className="btn btn--primary">Open the vault</Link>
-                <a href={SOURCE} className="btn" target="_blank" rel="noreferrer">Read the contract</a>
-              </div>
-            </div>
-            <HeroDemo />
-          </div>
-        </section>
-
-        <section className="lp-section lp-contrast" aria-labelledby="contrast-head">
-          <div className="lp-head"><h2 id="contrast-head">What a silent wallet turns into</h2></div>
-          <div className="lp-rows" role="table" aria-labelledby="contrast-head">
-            <div role="row" className="lp-rows__row lp-rows__row--head">
-              <span role="columnheader" />
-              <span role="columnheader">Without a plan</span>
-              <span role="columnheader">With AfterLife</span>
-            </div>
-            {CONTRAST.map((r) => (
-              <div role="row" className="lp-rows__row" key={r.what}>
-                <span role="rowheader" className="lp-rows__what">{r.what}</span>
-                <span role="cell" className="muted">{r.without}</span>
-                <span role="cell">{r.with}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <Roles />
-
-        <section className="lp-section lp-statement" aria-label="Guardian limits">
-          <p className="lp-statement__line">Guardians can vote but never touch the XLM</p>
-          <a className="link" href={SOURCE} target="_blank" rel="noreferrer">See confirm_inactivity in the source</a>
-        </section>
-
-        <section className="lp-section lp-schedule" id="schedule" aria-labelledby="schedule-head">
-          <div className="lp-head lp-head--split">
-            <h2 id="schedule-head">Five states, one clock</h2>
-            <p className="lead">The colour of each state is how hot the vault has run.</p>
-          </div>
-          <div className="table-wrap">
-            <table className="table lp-table">
+    <section id="schedule" className="home-schedule" aria-labelledby="schedule-head">
+      <div className="al-wrap">
+        <div className="al-sheet al-paper home-schedule__sheet">
+          <h2 id="schedule-head" className="al-heading">Five states, one clock</h2>
+          <div className="home-table-wrap">
+            <table className="home-table">
               <thead><tr><th scope="col">State</th><th scope="col">Begins when</th><th scope="col">Who acts</th></tr></thead>
               <tbody>
                 {SCHEDULE.map((s) => (
-                  <tr key={s.state}>
-                    <th scope="row"><span className="phase"><span className="ramp" data-heat={s.heat} aria-hidden="true" />{s.state}</span></th>
+                  <tr key={s.key}>
+                    <th scope="row"><span className="al-state" data-state={s.key}>{s.state}</span></th>
                     <td>{s.when}</td>
-                    <td className="muted">{s.who}</td>
+                    <td>{s.who}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </section>
-
-        <section className="lp-section lp-needs" aria-labelledby="needs-head">
-          <div className="lp-head"><h2 id="needs-head">What you need</h2></div>
-          <dl className="lp-index">
-            <div><dt>A Stellar wallet</dt><dd>Freighter, Albedo, xBull or Lobstr</dd></div>
-            <div><dt>A funded account</dt><dd>On testnet, <a href="https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot" target="_blank" rel="noreferrer">Friendbot</a> sends free test XLM</dd></div>
-            <div>
-              <dt>The contract</dt>
-              <dd>
-                {isContractConfigured
-                  ? <a className="mono" href={explorerLink.contract(config.contractId)} target="_blank" rel="noreferrer">{shortAddress(config.contractId, 8)}</a>
-                  : 'Not configured in this build'}
-                {isContractConfigured && <> on Stellar {config.network === 'mainnet' ? 'mainnet' : 'testnet'}</>}
-              </dd>
-            </div>
-            <div><dt>The fee</dt><dd>10% of each claim, paid to the platform treasury, and nothing else</dd></div>
-          </dl>
-        </section>
-
-        <section className="lp-band" aria-labelledby="close-head">
-          <div className="lp-band__inner">
-            <h2 id="close-head">Try a two-minute threshold on testnet</h2>
-            <Link to="/app" className="btn">Open the vault</Link>
-          </div>
-        </section>
-      </main>
-
-      <footer className="lp-footer">
-        <div className="lp-footer__inner">
-          <p className="lp-footer__line">Check in, or your guardians will</p>
-          <ul className="lp-footer__links">
-            <li><a href={REPO} target="_blank" rel="noreferrer">Source on GitHub</a></li>
-            {isContractConfigured && <li><a href={explorerLink.contract(config.contractId)} target="_blank" rel="noreferrer">Contract on Stellar Expert</a></li>}
-            <li><a href="https://forms.gle/PqcBEm5bqUFACZWr6" target="_blank" rel="noreferrer">Send feedback</a></li>
-          </ul>
-          <p className="lp-footer__legal">MIT licence. Testnet software, not audited: do not store real value.</p>
         </div>
-      </footer>
+      </div>
+    </section>
+  );
+}
+
+function Needs() {
+  return (
+    <section id="needs" className="home-needs" aria-labelledby="needs-head">
+      <div className="al-wrap">
+        <h2 id="needs-head" className="al-heading">What you need</h2>
+        <dl className="home-index">
+          <div><dt>A Stellar wallet</dt><dd>Freighter, Albedo, xBull or Lobstr</dd></div>
+          <div>
+            <dt>A funded account</dt>
+            <dd>On testnet, <a className="al-link" href="https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot" target="_blank" rel="noreferrer">Friendbot</a> sends free test XLM</dd>
+          </div>
+          <div>
+            <dt>The contract</dt>
+            <dd>
+              {isContractConfigured
+                ? <a className="al-link home-index__address" href={explorerLink.contract(config.contractId)} target="_blank" rel="noreferrer">{shortAddress(config.contractId, 8)}</a>
+                : 'Not configured in this build'}
+              {isContractConfigured && <> on Stellar {config.network === 'mainnet' ? 'mainnet' : 'testnet'}</>}
+            </dd>
+          </div>
+          <div><dt>The fee</dt><dd>10% of each claim, paid to the platform treasury, and nothing else</dd></div>
+        </dl>
+        <div className="home-close">
+          <p className="home-close__line">Try a two-minute threshold on testnet</p>
+          <div className="home-actions">
+            <InkLink to="/app">Open the vault</InkLink>
+            <InkAnchor href={SOURCE}>Read the contract</InkAnchor>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function Landing() {
+  return (
+    <div className="home al-ground" data-theme="scroll">
+      <ArtDefs />
+      <header className="home__header">
+        <SiteNav current="home" />
+      </header>
+      <main id="main">
+        <Hero />
+        <About />
+        <Roles />
+        <Schedule />
+        <Needs />
+      </main>
+      <SiteFooter />
+      <SectionDots sections={SECTIONS} />
     </div>
   );
 }
