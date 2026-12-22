@@ -82,7 +82,8 @@
 /* ---------- owner: register (the empty state) ---------- */
 .register { display: grid; gap: var(--space-lg); max-width: 44rem; margin: var(--space-xl) auto; padding: var(--space-xl); }
 .register__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-md); align-items: start; }
-.register__form .btn { margin-top: calc(var(--space-lg) + var(--space-2xs)); }
+.register__form .btn { margin-top: var(--label-offset); }
+.register .input, .register .select { min-height: var(--control-h); }
 @media (max-width: 40rem) { .register__form { grid-template-columns: minmax(0, 1fr); } .register__form .btn { margin-top: 0; } }
 
 /* ---------- owner: dashboard ---------- */
@@ -111,7 +112,7 @@
 .addrow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 4fr) auto; gap: var(--space-sm); align-items: start; padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
 .addrow--heir { grid-template-columns: minmax(0, 2fr) minmax(0, 4fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 2.5fr) auto; }
 .addrow--threshold { grid-template-columns: minmax(0, 22rem) auto; border-top: 0; padding-top: 0; }
-.addrow__btn { margin-top: calc(var(--space-lg) - var(--space-3xs)); }
+.addrow__btn { margin-top: var(--label-offset); }
 .addrow__help { grid-column: 1 / -1; }
 @media (max-width: 60rem) {
   .addrow, .addrow--heir, .addrow--threshold { grid-template-columns: minmax(0, 1fr); }

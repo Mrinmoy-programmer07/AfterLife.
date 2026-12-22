@@ -11,6 +11,9 @@
   --control-h: 48px;
   --control-h-app: 40px;
   --bar-h: 6px;
+  --radius-control: 10px;
+  /* a field label's line plus its gap: buttons beside fields drop by this to sit level with the input */
+  --label-offset: calc(var(--text-sm) * 1.55 + var(--space-2xs));
 }
 
 /* ---------- buttons ---------- */
@@ -39,10 +42,10 @@
 
 /* ---------- inputs ---------- */
 .field { display: grid; gap: var(--space-2xs); min-width: 0; }
-.field > label, .field > .label { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+.field > label, .field > .label { font-size: var(--text-sm); line-height: 1.55; font-weight: 500; color: var(--color-muted); }
 .input, .select {
   width: 100%; min-height: var(--control-h); padding: 0 var(--space-md);
-  border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-well);
+  border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-control);
   background: var(--color-paper-2); color: var(--color-ink);
   outline: 2px solid transparent; outline-offset: -3px;
 }
