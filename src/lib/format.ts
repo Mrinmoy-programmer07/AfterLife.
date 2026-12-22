@@ -52,6 +52,12 @@ export function ledgersToDuration(ledgers: number): string {
   return `${days} days`;
 }
 
+/** Milliseconds as whole days, hours, minutes and seconds; negative counts as zero. */
+export function splitMs(ms: number): { d: number; h: number; m: number; s: number } {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  return { d: Math.floor(t / 86_400), h: Math.floor((t % 86_400) / 3_600), m: Math.floor((t % 3_600) / 60), s: t % 60 };
+}
+
 export function bpsToPercent(bps: number): string {
   const pct = bps / 100;
   return `${Number.isInteger(pct) ? pct : pct.toFixed(2).replace(/0+$/, '')}%`;

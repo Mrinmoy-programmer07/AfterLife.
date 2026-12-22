@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  splitMs,
   bpsToPercent, durationToLedgers, formatXlm, isAccountAddress,
   ledgersToDuration, parseXlm, percentToBps, shortAddress,
 } from './format';
@@ -57,5 +58,15 @@ describe('addresses', () => {
   });
   it('shortens', () => {
     expect(shortAddress(addr)).toBe('GDMZ…P6DE');
+  });
+});
+
+describe('countdowns', () => {
+  it('splits milliseconds into days, hours, minutes and seconds', () => {
+    expect(splitMs(((2 * 24 + 3) * 3_600 + 4 * 60 + 5) * 1000 + 999)).toEqual({ d: 2, h: 3, m: 4, s: 5 });
+    expect(splitMs(59_999)).toEqual({ d: 0, h: 0, m: 0, s: 59 });
+  });
+  it('never goes below zero', () => {
+    expect(splitMs(-5_000)).toEqual({ d: 0, h: 0, m: 0, s: 0 });
   });
 });
