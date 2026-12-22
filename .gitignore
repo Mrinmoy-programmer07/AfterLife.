@@ -2,23 +2,31 @@
 logs
 *.log
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
+# Dependencies and builds
 node_modules
 dist
 dist-ssr
+*.tsbuildinfo
 *.local
 
-# Editor directories and files
+# Secrets: never commit keys
+.env
+.env.*
+!.env.example
+
+# Rust / Soroban
+contracts/target/
+target/
+.stellar/
+
+# Editor
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
 *.sw?
+
+# Hallmark render output
+.hallmark/shots/
