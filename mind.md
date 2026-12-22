@@ -13,9 +13,10 @@
 | **Core Concept** | Decentralized "Dead Man's Switch" for crypto inheritance |
 | **Target Chain** | Stellar (Soroban) — Testnet initially |
 | **Contract Language** | Rust (soroban-sdk → compiled to WebAssembly) |
-| **Frontend Stack** | React 18 + TypeScript + Vite + Three.js |
+| **Frontend Stack** | React 18 + TypeScript + Vite + GSAP |
 | **Wallet Integration** | Freighter, Albedo, xBull via Stellar Wallets Kit |
-| **GitHub Repo** | https://github.com/Mrinmoy-programmer07/AfterLife_.git |
+| **GitHub Repo** | https://github.com/Mrinmoy-programmer07/AfterLife..git |
+| **Testnet contract** | `CA4N2DMPCWZ4FQR56FKHTYQ7CRD37RGWIGYFRICKO7FRI5Z223W2UJCS` |
 
 ---
 
@@ -51,15 +52,15 @@ BENEFICIARY → Claims allocated XLM after vesting begins
 ```
 ACTIVE → WARNING → PENDING → EXECUTING → COMPLETED
    ↑_____________________________________________|
-         (Owner can revive within 7-day grace period)
+         (Owner can revive within 120 ledgers of the declaration)
 ```
 
 | State | Trigger |
 |---|---|
 | `ACTIVE` | Default; owner heartbeat is fresh |
 | `WARNING` | Inactivity reaches 70% of ledger threshold |
-| `PENDING` | Guardian calls `confirm_inactivity()` |
-| `EXECUTING` | Vesting clock starts; beneficiaries may claim |
+| `PENDING` | Threshold passed and at least one guardian has voted with `confirm_inactivity()` |
+| `EXECUTING` | Strict majority of guardians voted; vesting clock starts; beneficiaries may claim |
 | `COMPLETED` | All beneficiaries have fully claimed |
 
 ---
@@ -75,8 +76,8 @@ ACTIVE → WARNING → PENDING → EXECUTING → COMPLETED
    - UI converts days → ledger count for user friendliness
 
 2. **Storage Model**
-   - `Instance` storage for protocol-level data (auto-expires with ledger)
-   - `Persistent` storage for guardian/beneficiary maps
+   - `Instance` storage for the contract's config (token, treasury); lifetime extended on every call
+   - `Persistent` storage per owner: protocol, guardians, beneficiaries, balance, votes
    - Owner address is the primary key for all mappings
 
 3. **Asset Handling**
@@ -90,33 +91,7 @@ ACTIVE → WARNING → PENDING → EXECUTING → COMPLETED
 
 ### Contract Functions (Soroban)
 
-```rust
-// Owner
-fn register(env, threshold_ledgers: u32)
-fn prove_life(env)
-fn add_guardian(env, name: String, wallet: Address)
-fn remove_guardian(env, wallet: Address)
-fn set_guardian_fixed(env, wallet: Address, fixed: bool)
-fn add_beneficiary(env, name: String, wallet: Address, allocation_bps: u32, vesting_type: VestingType, duration_ledgers: u32)
-fn remove_beneficiary(env, wallet: Address)
-fn deposit(env, amount: i128)
-fn withdraw(env, amount: i128)
-fn update_threshold(env, new_threshold: u32)
-
-// Guardian
-fn confirm_inactivity(env, owner: Address)
-
-// Beneficiary
-fn claim(env, owner: Address)
-
-// Views
-fn get_protocol(env, owner: Address) -> Protocol
-fn get_guardians(env, owner: Address) -> Vec<Guardian>
-fn get_beneficiaries(env, owner: Address) -> Vec<Beneficiary>
-fn get_claimable(env, owner: Address, beneficiary: Address) -> i128
-fn get_owner_balance(env, owner: Address) -> i128
-fn is_registered(env, owner: Address) -> bool
-```
+The full list, with who may call each one, is in the README under "Contract API".
 
 ### Constants
 
@@ -135,74 +110,34 @@ MIN_THRESHOLD_LEDGERS = 24       // ~2 min  (testnet value; mainnet target 17_28
 ### Pages / Views
 
 ```
-/ (EntryView)         → Landing page, connect wallet CTA
-/role                 → Role selection (Owner / Guardian / Beneficiary)
-/owner                → Owner dashboard (vault, guardians, beneficiaries, heartbeat)
-/guardian             → Guardian dashboard (monitor owner, confirm inactivity)
-/beneficiary          → Beneficiary dashboard (view allocation, claim assets)
+/              → Home
+/about         → How it works
+/owner         → Owner desk (clock, proof of life, vault, guardians, heirs)
+/guardian      → Guardian desk (check on an owner, vote)
+/beneficiary   → Heir desk (vesting, claims)
+/connect       → Connect a wallet and choose a role (/app and unknown paths land here)
 ```
 
 ### Key Tech Choices
 
 | Concern | Solution |
 |---|---|
-| Stellar wallet connection | `@creit-tech/stellar-wallets-kit` (Freighter primary; Albedo, xBull secondary) |
-| Contract invocation | `@stellar/stellar-sdk` v12 (Soroban RPC simulation + submission) |
-| State management | **Zustand** + **TanStack Query** |
-| 3D background | `three.js` + `@react-three/fiber` + `@react-three/drei` (10,000+ star particle system + rotating hourglass wireframe) |
-| Animations | `framer-motion` |
-| Toasts | `react-hot-toast` |
-| Icons | `lucide-react` |
-| Fonts | Google Fonts — `Cinzel` (headings) + `DM Sans` (body) |
+| Stellar wallet connection | `@creit.tech/stellar-wallets-kit`, loaded only when needed |
+| Contract invocation | `@stellar/stellar-sdk` 17 (Soroban RPC simulation + submission) |
+| Server state | TanStack Query |
+| Routing | React Router 7 |
+| Animation and scrolling | GSAP + ScrollTrigger, Lenis |
 
-### Design System — "Cosmic Afterlife" Theme (from PRD)
+### Design: the picture scroll
 
-```
-Primary:     Gold/Crimson  #C9484C  (PRD accent)
-Background:  Near Black    #050508
-Surface:     Deep Navy     #0D1117
-Border:      Gold alpha    rgba(201, 72, 76, 0.2)
-Danger:      Nebula Red    #FF453A
-Success:     Aurora Green  #30D158
-```
-
-### Typography (from PRD)
-```
-Headings:    Cinzel       (eternal/ancient feel — Google Fonts)
-Body:        DM Sans      (clean, modern — Google Fonts)
-```
+Japanese samurai manga: orange paper, a giant red sun, cherry blossom and ink. Each role has its own
+character (Owner, Guardian, Beneficiary). All 2D; the scenes live in `src/design` and `src/styles/scroll`.
 
 ---
 
 ## 🖼️ Logo & Branding
 
-### Logo Concept (from PRD)
-- **Elements**: Hourglass (time), Keyhole (security), Cosmic ring (eternity)
-- **Style**: Minimalist glowing SVG — gold/teal gradient
-- **Usage**: Animated on landing page, static in nav
-- **Tagline**: *"Your legacy, secured by code"*
-
----
-
-## 🔗 Key Dependencies (V2)
-
-```json
-{
-  "@creit-tech/stellar-wallets-kit": "latest",
-  "@stellar/stellar-sdk": "^12.x",
-  "zustand": "^4.x",
-  "@tanstack/react-query": "^5.x",
-  "react": "^18",
-  "vite": "^5",
-  "typescript": "^5",
-  "three": "^0.165",
-  "@react-three/fiber": "^8",
-  "@react-three/drei": "^9",
-  "framer-motion": "^11",
-  "lucide-react": "latest",
-  "react-hot-toast": "^2"
-}
-```
+- **Logo**: a cherry blossom with a keyhole at its heart (`public/logo.svg`)
 
 ---
 
@@ -215,8 +150,9 @@ Body:        DM Sans      (clean, modern — Google Fonts)
 - Use `soroban-sdk` test harness with mock ledger environment
 
 ### Frontend Tests
+- Vitest unit tests for formatting and the state machine (`pnpm test`)
 - Manual testing flow for each role (Owner, Guardian, Beneficiary)
-- End-to-end on Stellar Testnet (Futurenet or Testnet)
+- End-to-end on Stellar Testnet 
 
 ---
 
@@ -246,14 +182,15 @@ Body:        DM Sans      (clean, modern — Google Fonts)
   guardian strict-majority vote (`Votes(owner)` key, `get_vote_status`); dead vaults frozen;
   owner cannot be their own heir; one `vesting()` for claim and view; tests now compile
   (`mod test;` was missing, so CI ran zero contract tests).
-- Public ABI kept: the new frontend also runs against the deployed CBTAWNMZ… build and falls
+- Public ABI kept: the new frontend also runs against builds from before the vote, and falls
   back to single-guardian rules when `get_vote_status` is missing.
 - Frontend: SDK `rpc.Server` pipeline, typed client, client-side five-state machine with tests,
   TanStack Query hooks, Stellar Wallets Kit, on-chain event log.
-- Design: Hallmark, theme Kiln (Boska over Geist, ember accent, heat ramp = inactivity heat).
+- Design (since replaced by the picture scroll): Hallmark, theme Kiln (Boska over Geist, ember accent, heat ramp = inactivity heat).
   3D: hourglass (inactivity timer), strongbox (owner: deposit, clock, check-in), lanterns and padlock (guardian vote), coin tube and tray (heir: vesting and claims), stars + ember dust; all share one studio (Studio.tsx) and materials (materials.tsx).
-- To do: redeploy the contract with `scripts/deploy.sh`; raise MIN_THRESHOLD / GRACE before mainnet;
-  audit.
+- Redeployed to testnet with `scripts/deploy.sh`: `CA4N2DMPCWZ4FQR56FKHTYQ7CRD37RGWIGYFRICKO7FRI5Z223W2UJCS`,
+  replacing `CD7RLGB56JISA45WJMFCGFASGO2CTZBFUPEPWDH62WWHBIMQHUFFPNRA`.
+- To do: raise MIN_THRESHOLD / GRACE before mainnet; audit.
 
 ---
 
@@ -274,7 +211,7 @@ Body:        DM Sans      (clean, modern — Google Fonts)
 2. Multi-chain adds complexity early on — solve single-chain first
 3. The `confirm_inactivity` guard (threshold check) MUST be on-chain, not UI-side
 4. Pull-over-push for asset transfers prevents batch-revert attacks
-5. The 3D background (Three.js) is expensive — use `useFrame` carefully with frame limiting
+5. A 3D background (Three.js) was expensive — V2 now paints its scenes in 2D
 
 ---
 

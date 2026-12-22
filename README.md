@@ -9,7 +9,7 @@
 Lock XLM in a vault, name the people you trust, and check in now and then.<br>
 If you go silent, your guardians confirm it and your heirs receive what you set aside.
 
-[![CI](https://github.com/Mrinmoy-programmer07/AfterLife/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mrinmoy-programmer07/AfterLife/actions/workflows/ci.yml)
+[![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
 
 [Contract](#contract-addresses) · [Screenshots](#screenshots) · [System flow](#system-flow) · [Architecture](#architecture) · [Run it](#run-it) · [Contract API](#contract-api)
 
@@ -33,12 +33,18 @@ Network: **Stellar testnet** (`Test SDF Network ; September 2015`)
 
 | Contract | Address |
 | --- | --- |
-| **AfterLife** | [`CD7RLGB56JISA45WJMFCGFASGO2CTZBFUPEPWDH62WWHBIMQHUFFPNRA`](https://stellar.expert/explorer/testnet/contract/CD7RLGB56JISA45WJMFCGFASGO2CTZBFUPEPWDH62WWHBIMQHUFFPNRA) |
+| **AfterLife** | [`CA4N2DMPCWZ4FQR56FKHTYQ7CRD37RGWIGYFRICKO7FRI5Z223W2UJCS`](https://stellar.expert/explorer/testnet/contract/CA4N2DMPCWZ4FQR56FKHTYQ7CRD37RGWIGYFRICKO7FRI5Z223W2UJCS) |
 | Native XLM (Stellar Asset Contract) | [`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
 | Platform treasury (receives the claim fee) | [`GDMZTVFVYFJHBABTPEAOQSMKVUA2UOAYLPWVZSO334KCE3B2GHSPP6DE`](https://stellar.expert/explorer/testnet/account/GDMZTVFVYFJHBABTPEAOQSMKVUA2UOAYLPWVZSO334KCE3B2GHSPP6DE) |
 
-> [!IMPORTANT]
-> The deployed contract is an earlier build than the source in this repository. The app works with both, but the guardian vote differs: on the deployed build **one** guardian's confirmation declares death, while the source here requires a **strict majority**. See [Deployed build and source](#deployed-build-and-source).
+The contract is built from the source in this repository and deployed with [`scripts/deploy.sh`](scripts/deploy.sh). Wasm SHA-256: `c4f4c52fd2e479b62e3528b31ffaa52caef01ce42e471a496167aedfd283e602`.
+
+<details>
+<summary>Opening a vault from the earlier deployment</summary>
+
+The earlier contract is [`CD7RLGB56JISA45WJMFCGFASGO2CTZBFUPEPWDH62WWHBIMQHUFFPNRA`](https://stellar.expert/explorer/testnet/contract/CD7RLGB56JISA45WJMFCGFASGO2CTZBFUPEPWDH62WWHBIMQHUFFPNRA). Vaults do not move between contracts. To reach one there, for example to withdraw from it, set `VITE_CONTRACT_ID` to that address and restart the app. On that build a single guardian can declare death.
+
+</details>
 
 ## Screenshots
 
@@ -211,8 +217,8 @@ docs/screenshots/        the pictures in this README
 You need Node 22, pnpm 9, and a Stellar wallet such as [Freighter](https://freighter.app) set to testnet.
 
 ```bash
-git clone https://github.com/Mrinmoy-programmer07/AfterLife.git
-cd AfterLife
+git clone https://github.com/Mrinmoy-programmer07/AfterLife..git afterlife
+cd afterlife
 pnpm install
 cp .env.example .env   # points at the testnet contract above
 pnpm dev
@@ -270,16 +276,6 @@ The script builds the wasm, deploys it with the native XLM token and the treasur
 | `confirm_inactivity(guardian, owner)` | Guardian | One vote per round; a strict majority declares death |
 | `claim(caller, owner)` | Heir | Pays what has vested, less the 10% fee |
 | `get_protocol`, `get_guardians`, `get_beneficiaries`, `get_balance`, `is_registered`, `get_claimable`, `get_revive_status`, `get_vote_status`, `get_config` | Anyone | Read-only |
-
-### Deployed build and source
-
-The source keeps the function signatures the app uses, so the app runs against either. These differences apply once the current source is deployed:
-
-| | Deployed on testnet | Source in this repository |
-| --- | --- | --- |
-| Declaring death | One guardian is enough | Strict majority of guardians |
-| Setup | Separate `initialize` call, already made | Constructor, atomic with the deploy |
-| `get_vote_status`, `get_config` | Not available | Available |
 
 ## Security
 
