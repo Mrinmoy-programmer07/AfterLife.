@@ -31,11 +31,11 @@ function demoReading(day: number): { reading: Reading; text: string } {
   const reading = derive(p, day * DAY + 1, votes);
   const left = DEMO_THRESHOLD_DAYS - day;
   const text = {
-    active: `${left} days before guardians may vote.`,
-    warning: left > 0 ? `${left} days left. Time to check in.` : 'Threshold passed. Guardians may vote.',
-    pending: 'One of two guardian votes is in.',
-    executing: 'Death declared. Heirs begin to vest.',
-    completed: 'Every heir has claimed.',
+    active: `${left} days before guardians may vote`,
+    warning: left > 0 ? `${left} days left, time to check in` : 'Threshold passed, guardians may vote',
+    pending: 'One of two guardian votes is in',
+    executing: 'Death declared, heirs begin to vest',
+    completed: 'Every heir has claimed',
   }[reading.phase];
   return { reading, text };
 }
@@ -49,7 +49,7 @@ function HeroDemo() {
     <div className="hero__visual">
       <SceneFrame
         className="hero__scene"
-        label={`Example hourglass on a 30-day threshold, day ${day}: ${PHASE_LABEL[reading.phase]}. ${text}`}
+        label={`Example hourglass on a 30-day threshold, day ${day}: ${PHASE_LABEL[reading.phase]}, ${text.toLowerCase()}`}
         camera={{ position: [0, 0.2, 9.5], fov: 38 }}
       >
         <StarField />
@@ -74,19 +74,19 @@ function HeroDemo() {
 
 const ROLES = [
   {
-    key: 'owner', tab: 'Owner', title: 'Deposit, name, check in.',
+    key: 'owner', tab: 'Owner', title: 'Deposit, name, check in',
     line: 'Fund the vault, list guardians and heirs, and prove life before the threshold runs out.',
     facts: [['Threshold', 'from 2 minutes on testnet'], ['Guardians', 'up to 10'], ['Heirs', 'up to 20, shares in basis points']],
     label: 'Example hourglass with about 60% of the threshold left',
   },
   {
-    key: 'guardian', tab: 'Guardian', title: 'Watch the clock. Vote when it runs out.',
+    key: 'guardian', tab: 'Guardian', title: 'Watch the clock, vote when it runs out',
     line: 'A guardian can confirm inactivity only after the threshold passes, and never touches the funds.',
     facts: [['Majority', '1 of 1, 2 of 3, 3 of 4'], ['A heartbeat', 'clears every vote'], ['Funds', 'out of reach']],
     label: 'Example vote: three guardians, one has confirmed, two are needed',
   },
   {
-    key: 'beneficiary', tab: 'Beneficiary', title: 'Claim what has vested.',
+    key: 'beneficiary', tab: 'Beneficiary', title: 'Claim what has vested',
     line: 'Linear shares vest ledger by ledger. Cliff shares pay out all at once when the term ends.',
     facts: [['Fee', '10% of each claim'], ['Revival', 'the owner can undo it within 120 ledgers'], ['Claims', 'as often as you like']],
     label: 'Example orbit: 55% vested, 30% claimed',
@@ -184,7 +184,7 @@ export default function Landing() {
         <section className="lp-hero" aria-labelledby="hero-head">
           <div className="lp-hero__inner">
             <div className="hero__text">
-              <h1 id="hero-head">Inheritance for XLM, kept by a clock.</h1>
+              <h1 id="hero-head">Inheritance for XLM, kept by a clock</h1>
               <p className="lead">Check in now and then. Go quiet, and your heirs claim.</p>
               <div className="hero__actions">
                 <Link to="/app" className="btn btn--primary">Open the vault</Link>
@@ -216,7 +216,7 @@ export default function Landing() {
         <Roles />
 
         <section className="lp-section lp-statement" aria-label="Guardian limits">
-          <p className="lp-statement__line">Guardians can vote. They can never touch the XLM.</p>
+          <p className="lp-statement__line">Guardians can vote but never touch the XLM</p>
           <a className="link" href={SOURCE} target="_blank" rel="noreferrer">See confirm_inactivity in the source</a>
         </section>
 
@@ -244,24 +244,24 @@ export default function Landing() {
         <section className="lp-section lp-needs" aria-labelledby="needs-head">
           <div className="lp-head"><h2 id="needs-head">What you need</h2></div>
           <dl className="lp-index">
-            <div><dt>A Stellar wallet</dt><dd>Freighter, Albedo, xBull or Lobstr.</dd></div>
-            <div><dt>A funded account</dt><dd>On testnet, <a href="https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot" target="_blank" rel="noreferrer">Friendbot</a> sends free test XLM.</dd></div>
+            <div><dt>A Stellar wallet</dt><dd>Freighter, Albedo, xBull or Lobstr</dd></div>
+            <div><dt>A funded account</dt><dd>On testnet, <a href="https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot" target="_blank" rel="noreferrer">Friendbot</a> sends free test XLM</dd></div>
             <div>
               <dt>The contract</dt>
               <dd>
                 {isContractConfigured
                   ? <a className="mono" href={explorerLink.contract(config.contractId)} target="_blank" rel="noreferrer">{shortAddress(config.contractId, 8)}</a>
-                  : 'Not configured in this build.'}
-                {' '}on Stellar {config.network === 'mainnet' ? 'mainnet' : 'testnet'}.
+                  : 'Not configured in this build'}
+                {isContractConfigured && <> on Stellar {config.network === 'mainnet' ? 'mainnet' : 'testnet'}</>}
               </dd>
             </div>
-            <div><dt>The fee</dt><dd>10% of each claim, paid to the platform treasury. Nothing else is charged by the contract.</dd></div>
+            <div><dt>The fee</dt><dd>10% of each claim, paid to the platform treasury, and nothing else</dd></div>
           </dl>
         </section>
 
         <section className="lp-band" aria-labelledby="close-head">
           <div className="lp-band__inner">
-            <h2 id="close-head">Try a two-minute threshold on testnet.</h2>
+            <h2 id="close-head">Try a two-minute threshold on testnet</h2>
             <Link to="/app" className="btn">Open the vault</Link>
           </div>
         </section>
@@ -269,7 +269,7 @@ export default function Landing() {
 
       <footer className="lp-footer">
         <div className="lp-footer__inner">
-          <p className="lp-footer__line">Your legacy, secured by code.</p>
+          <p className="lp-footer__line">Check in, or your guardians will</p>
           <ul className="lp-footer__links">
             <li><a href={REPO} target="_blank" rel="noreferrer">Source on GitHub</a></li>
             {isContractConfigured && <li><a href={explorerLink.contract(config.contractId)} target="_blank" rel="noreferrer">Contract on Stellar Expert</a></li>}
