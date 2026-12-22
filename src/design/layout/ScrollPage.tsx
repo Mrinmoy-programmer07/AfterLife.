@@ -11,6 +11,7 @@ import '@/styles/scroll/scenery.css';
 import '@/styles/scroll/ambient.css';
 import '@/styles/scroll/paintings.css';
 import '@/styles/scroll/manga.css';
+import '@/styles/scroll/living.css';
 import '@/styles/scroll/motion.css';
 
 interface ScrollPageProps {

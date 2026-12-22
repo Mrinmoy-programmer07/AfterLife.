@@ -6,6 +6,7 @@ import { Backdrop } from '@/design/scenery/Backdrop';
 import { Birds, Motes } from '@/design/scenery/Ambient';
 import { BellScene, GuildScene, ToriiScene } from '@/design/scenery/Paintings';
 import { MangaStrip, MangaPanel } from '@/design/manga/MangaStrip';
+import type { Motion } from '@/design/living/LivingPicture';
 import { ChapterHeading } from '@/design/type/ChapterHeading';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
 import { PetalField } from '@/design/sakura/PetalField';
@@ -246,6 +247,46 @@ const SCHEDULE: { key: string; state: string; when: string; who: string }[] = [
   { key: 'completed', state: 'Completed', when: 'Every heir has claimed in full', who: 'Nobody' },
 ];
 
+/**
+ * How each panel's painting moves on its own (LivingPicture), in percent of the picture: the
+ * bell swings and the sun breathes at dawn, clouds pass the silent bell at dusk, the banner and
+ * cape whip in the wind, the vault's light trembles and its seal streams, the moonlit blossom sways.
+ */
+const LIFE: Record<string, Motion> = {
+  active: {
+    drift: { dir: [1, 0], speed: 0.22, reach: 0.022, regions: [{ ellipse: [18, 19, 21, 7] }, { ellipse: [20, 50, 26, 8], s: 0.8 }, { ellipse: [26, 61, 28, 6], s: 0.8 }, { ellipse: [14, 70, 20, 5], s: 0.6 }] },
+    glow: { color: [1, 0.5, 0.25], strength: 0.24, speed: 1.1, regions: [{ ellipse: [61, 16.5, 18, 11.5] }] },
+    sway: { pivot: [79.6, 28.6], angle: 1.6, speed: 2.2, regions: [{ poly: [[72.5, 29.5], [86.5, 29.5], [87.5, 44.5], [71.5, 44.5]] }] },
+  },
+  warning: {
+    drift: { dir: [1, 0], speed: 0.18, reach: 0.02, regions: [{ poly: [[0, 23], [13, 21], [18, 28], [38, 31], [39, 44], [0, 45]] }] },
+    glow: { color: [1, 0.45, 0.2], strength: 0.32, speed: 0.8, regions: [{ ellipse: [20.4, 39.8, 8, 4.4] }] },
+    flutter: { amp: 0.005, freq: 9, speed: 1.6, regions: [{ poly: [[0, 0], [32, 0], [30, 12], [22, 20], [0, 22]], s: 0.8 }] },
+  },
+  pending: {
+    flutter: {
+      amp: 0.01, freq: 16, speed: 4.5,
+      regions: [
+        { poly: [[46, 0], [66, 0], [88, 9], [95, 25], [90, 37], [74, 34], [54, 30], [44, 18]], s: 0.55 },
+        { poly: [[63, 4], [86, 8], [95, 25], [90, 37], [76, 34], [66, 22]], s: 0.45 },
+        { poly: [[46, 38], [54, 37], [72, 44], [74, 57], [60, 57], [48, 50]], s: 0.7 },
+        { poly: [[0, 58], [24, 57], [32, 63], [22, 100], [0, 100]], s: 0.35 },
+      ],
+    },
+    drift: { dir: [1, 0.35], speed: 0.3, reach: 0.02, regions: [{ poly: [[0, 0], [36, 0], [30, 8], [20, 14], [0, 24]], s: 0.9 }, { ellipse: [93, 47, 7, 8], s: 0.8 }, { ellipse: [79, 55, 20, 2.6], s: 0.7 }, { ellipse: [80, 80, 22, 9], s: 0.5 }] },
+    glow: { color: [1, 0.4, 0.2], strength: 0.36, speed: 1, regions: [{ ellipse: [80.5, 61, 5.5, 3] }] },
+  },
+  executing: {
+    glow: { color: [1, 0.92, 0.78], strength: 0.3, speed: 1.4, regions: [{ ellipse: [44, 33, 12, 19] }] },
+    shimmer: { amp: 0.006, regions: [{ ellipse: [43, 35, 12, 17], s: 0.8 }] },
+    flutter: { amp: 0.007, freq: 12, speed: 3.5, regions: [{ poly: [[61, 9], [70, 9], [83, 24], [81, 28], [67, 22]] }, { poly: [[0, 2], [21, 2], [21, 40], [0, 40]], s: 0.35 }, { poly: [[80, 20], [100, 0], [100, 42], [80, 42]], s: 0.35 }] },
+  },
+  completed: {
+    glow: { color: [0.95, 0.92, 0.82], strength: 0.18, speed: 0.7, regions: [{ ellipse: [28, 11, 13.5, 9.5] }] },
+    flutter: { amp: 0.004, freq: 7, speed: 1.3, regions: [{ poly: [[52, 0], [100, 0], [100, 31], [88, 28], [74, 15], [56, 5]], s: 0.8 }, { poly: [[0, 0], [18, 0], [20, 50], [0, 55]], s: 0.35 }] },
+  },
+};
+
 /** How each state is drawn: its panel's picture, light, effect and sound. */
 const PANELS: Record<string, Omit<Parameters<typeof MangaPanel>[0], 'caption'>> = {
   active: { src: '/art/saga/dawn.webp', w: 1024, h: 1536, tilt: -0.6, light: { x: 62, y: 16, r: 70, tone: 'sun' }, rays: true, effect: 'rings', at: { x: 80, y: 38 }, sfx: 'ゴォン', sfxAt: { x: 84, y: 64 } },
@@ -275,6 +316,7 @@ function Schedule() {
           <MangaPanel
             key={s.key}
             {...PANELS[s.key]}
+            motion={LIFE[s.key]}
             captionAt={s.key === 'pending' || s.key === 'completed' ? 'bottom' : 'top'}
             caption={<><span className="al-state" data-state={s.key}>{s.state}</span><strong>{s.when}</strong><small>{s.who}</small></>}
           >

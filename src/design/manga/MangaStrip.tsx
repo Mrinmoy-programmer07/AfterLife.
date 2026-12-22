@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { LivingPicture, type Motion } from '../living/LivingPicture';
 
 /** Scroll this many pixels for each pixel the strip moves, so each panel holds the screen a while. */
 const PACE = 1.6;
@@ -100,11 +101,14 @@ type Light = Spot & { r: number; tone: 'sun' | 'door' | 'moon' };
 export type PanelEffect = 'rings' | 'lines' | 'dusk' | 'petals' | 'wind';
 
 /**
- * One panel: a painted plate under its own light, an optional figure stepping out of it
- * (children), one effect, a sound in lettering, and a narration box carrying the words.
+ * One panel: a painted plate (alive, if given a motion) under its own light, an optional figure
+ * stepping out of it (children), one effect, a sound in lettering, and a narration box carrying
+ * the words.
  */
-export function MangaPanel({ src, w, h, tilt = 0, light, rays = false, effect, at, sfx, sfxAt, caption, captionAt = 'top', children }: {
+export function MangaPanel({ src, w, h, tilt = 0, motion, light, rays = false, effect, at, sfx, sfxAt, caption, captionAt = 'top', children }: {
   src: string; w: number; h: number; tilt?: number;
+  /** How the painting's own pixels move (LivingPicture); keep it a constant, not a fresh object. */
+  motion?: Motion;
   light?: Light; rays?: boolean;
   effect?: PanelEffect; at?: Spot;
   sfx?: string; sfxAt?: Spot;
@@ -117,7 +121,9 @@ export function MangaPanel({ src, w, h, tilt = 0, light, rays = false, effect, a
       <figure className="manga-panel__frame">
         <span className="manga-panel__shadow" aria-hidden="true" />
         <div className="manga-panel__art" aria-hidden="true">
-          <img className="manga-panel__plate" src={src} width={w} height={h} alt="" loading="lazy" draggable={false} />
+          {motion
+            ? <LivingPicture className="manga-panel__plate" src={src} w={w} h={h} motion={motion} />
+            : <img className="manga-panel__plate" src={src} width={w} height={h} alt="" loading="lazy" draggable={false} />}
           {effect === 'dusk' && <span className="manga-fx manga-fx--dusk" />}
           {light && <span className={`manga-light manga-light--${light.tone}`} style={{ ...spot(light), '--r': `${light.r}%` } as CSSProperties} />}
           {rays && light && <span className="manga-rays" style={spot(light) as CSSProperties} />}
