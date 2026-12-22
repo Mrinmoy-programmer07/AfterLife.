@@ -112,7 +112,6 @@
 }
 
 /* ---------- the shrine path, between the watch and the owners ---------- */
-.gd-plate { --plate-above: var(--washi); --plate-below: var(--sumi); }
 
 /* ---------- the vigil, painted, while there is no vault to watch ---------- */
 .gd-console[data-idle] { padding-top: 0; border-top: 0; }
@@ -134,3 +133,6 @@
   .gd-vigil { aspect-ratio: 4 / 3; margin-inline: calc(var(--gutter) * -1); }
   .gd-vigil__guardian { height: 40%; right: -6%; }
 }
+
+/* the colour this page's scenes end in, for the mist at their seams (seams.css) */
+.gd-hero { --edge-bottom: var(--sumi); }

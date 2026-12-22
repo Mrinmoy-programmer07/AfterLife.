@@ -103,7 +103,6 @@ const CONTRAST = [
 function About() {
   return (
     <Scene id="about" className="home-about al-ink" label="about-head">
-      <InkEdge className="home-about__edge" />
       <Backdrop w={1600} h={900} focus={0.6} className="home-about__art">
         <BellScene />
         <Birds x={44} y={12} />

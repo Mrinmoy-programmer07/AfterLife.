@@ -3,6 +3,7 @@ import { ArtDefs } from '../defs/ArtDefs';
 import { SiteNav, type Place } from './SiteNav';
 import { SiteFooter } from './SiteFooter';
 import { SectionDots } from './SectionDots';
+import { Seams } from './Seams';
 import { useScrollMotion } from '../motion/useScrollMotion';
 import '@/styles/scroll/tokens.css';
 import '@/styles/scroll/base.css';
@@ -12,6 +13,7 @@ import '@/styles/scroll/ambient.css';
 import '@/styles/scroll/paintings.css';
 import '@/styles/scroll/manga.css';
 import '@/styles/scroll/living.css';
+import '@/styles/scroll/seams.css';
 import '@/styles/scroll/motion.css';
 
 interface ScrollPageProps {
@@ -24,8 +26,8 @@ interface ScrollPageProps {
 
 /**
  * The frame of every picture-scroll page: the ink sprite, the nav laid over the first
- * painting, the page's own scenes, the footer and the section index, and the scroll motion
- * that moves them.
+ * painting, the page's own scenes joined by mist, the footer and the section index, and the
+ * scroll motion that moves them.
  */
 export function ScrollPage({ current, className = '', sections, children }: ScrollPageProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -38,6 +40,7 @@ export function ScrollPage({ current, className = '', sections, children }: Scro
       </header>
       <main id="main">{children}</main>
       <SiteFooter />
+      <Seams page={ref} />
       {sections && <SectionDots sections={sections} />}
     </div>
   );

@@ -61,7 +61,7 @@
 }
 
 /* ---------- three parts ---------- */
-.cn-part { padding-block: var(--space-24); }
+.cn-part { padding-block: var(--space-24) calc(var(--space-24) + var(--space-12)); }
 .cn-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); margin: var(--space-16) 0 0; padding: 0; list-style: none; }
 .cn-doors__link { display: grid; justify-items: start; gap: var(--space-2); color: var(--sumi); text-decoration: none; }
 .cn-doors__link:focus-visible { outline: 2px solid var(--focus); outline-offset: 8px; border-radius: 2px; }
@@ -100,3 +100,6 @@
   .cn-write { --sun-w: 70vw; padding-bottom: calc(var(--sun-w) * 0.75); }
   .cn-write__sun { right: 15vw; }
 }
+
+/* the colour this page's scenes end in, for the mist at their seams (seams.css) */
+.cn-hero { --edge-bottom: var(--sumi); }

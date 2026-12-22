@@ -125,9 +125,6 @@
 .home-needs { --scrim: rgba(248, 101, 6, 0.9); --scrim-mid: rgba(248, 101, 6, 0.55); }
 .home-about .al-chapter__voice, .home-vow .al-chapter__voice { color: var(--washi); }
 
-/* the bell: the torn ink edge rises into the hill above it */
-.home-about { overflow: visible; }
-.home-about__edge { position: absolute; z-index: 7; left: 0; right: 0; bottom: calc(100% - 1px); }
 .home-about__sub { margin: 0 0 var(--space-4); font: 600 22px/1.3 var(--font-mincho); color: var(--washi); }
 .home-about__table { width: 100%; padding: var(--space-6) var(--space-6) var(--space-2); background: rgba(30, 9, 3, 0.72); border-top: 2px solid var(--persimmon); }
 .home-rows__row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-4); border-top: 1px solid var(--rule-washi); font: 400 15px/1.55 var(--font-gothic); color: var(--washi); }
@@ -235,3 +232,7 @@
   .home-facts, .home-ema { grid-template-columns: minmax(0, 1fr); }
   .home-about__table { padding-inline: var(--space-4); }
 }
+
+/* the colour this page's scenes end in, for the mist at their seams (seams.css) */
+.hero, .home-roles { --edge-bottom: var(--sumi); }
+.home-saga { --seam-ground: var(--washi); }

@@ -166,3 +166,6 @@
   .ab-clock__sun { position: absolute; top: 0; right: 0; width: 76px; }
   .ab-limits__cloud { left: 8%; top: 12%; }
 }
+
+/* the colour this page's scenes end in, for the mist at their seams (seams.css) */
+.ab-open { --edge-bottom: var(--sumi); }

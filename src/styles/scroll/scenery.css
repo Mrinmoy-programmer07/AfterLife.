@@ -45,16 +45,9 @@
 .vigil .lantern[data-lit] .lantern__light { fill: var(--sakura); }
 .vigil__caption { font: 500 14px/1.3 var(--font-gothic); color: var(--sumi-2); }
 
-/* a painted interlude: a wide strip onto a full painting, its ink edges torn */
+/* a painted interlude: a wide strip onto a full painting */
 .plate { position: relative; overflow: hidden; isolation: isolate; height: clamp(280px, 56vh, 620px); background: var(--persimmon); }
 .plate__img { position: absolute; left: 0; top: -30%; width: 100%; height: 160%; object-fit: cover; object-position: 60% 50%; user-select: none; }
-/* the torn edges run past both sides: the roughening filter pulls their ends in a little */
-.plate__edge { position: absolute; left: -24px; width: calc(100% + 48px); z-index: 6; }
-.plate__edge--top { top: -1px; transform: scaleY(-1); }
-.plate__edge--bottom { bottom: -1px; }
-/* each torn edge takes the colour of the ground it tears from */
-.plate__edge--top path { fill: var(--plate-above, var(--sumi)); }
-.plate__edge--bottom path { fill: var(--plate-below, var(--sumi)); }
 
 /* kakejiku: cord, rod, cloth mount, the painting, the roller with its end knobs */
 .kake { position: relative; display: grid; justify-items: center; filter: drop-shadow(0 18px 22px rgba(30, 9, 3, 0.22)); }

@@ -126,7 +126,6 @@
 .bf-heirs__edge--bottom { bottom: -1px; }
 
 /* ---------- the cherry hill, between the inheritance and the owners ---------- */
-.bf-plate { --plate-above: var(--washi); --plate-below: var(--sumi); }
 
 /* ---------- for owners ---------- */
 .bf-legacy { padding-block: var(--space-24); --sun-w: min(42vw, 580px); }
@@ -156,3 +155,6 @@
 
 /* wide ridge strips crop the top of their own peaks; let them rise past the box */
 .bf-scene .mountains, .bf-heirs .mountains { overflow: visible; }
+
+/* the colour this page's scenes end in, for the mist at their seams (seams.css) */
+.bf-hero { --edge-bottom: var(--sumi); }

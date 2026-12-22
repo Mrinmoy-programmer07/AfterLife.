@@ -1,0 +1,55 @@
+/*
+ * Mist at the seams (Seams.tsx): where one scene meets the next, the foot of the upper scene
+ * dissolves into a bank of mist and the lower one rises out of it, so a page reads as one long
+ * painted scroll and not as pictures laid end to end.
+ *
+ * Every scene says what colour its top and bottom edges are (--edge-top, --edge-bottom). By
+ * default that is its ground: persimmon paper, washi (al-paper) or sumi (al-ink). A scene whose
+ * painting ends in something else, a dark hill or a night sky, says so in its page's stylesheet.
+ * The mist runs from the upper edge's colour, through the two mixed at the seam, to the lower's.
+ */
+
+:where(.scroll-page main > *, .scroll-page .al-footer) {
+  position: relative;
+  isolation: isolate;
+  --edge-top: var(--seam-ground, var(--persimmon));
+  --edge-bottom: var(--seam-ground, var(--persimmon));
+}
+:where(.al-ink) { --seam-ground: var(--sumi); }
+:where(.al-paper) { --seam-ground: var(--washi); }
+/* the footer's words stand above the mist that rises into it */
+.al-footer > .al-wrap { position: relative; z-index: 6; }
+
+.seam-mist {
+  /* where two grounds differ, their mix is warmed with ember, as a wash dries warm at its
+     edge, instead of going grey */
+  --m: color-mix(in oklab, color-mix(in oklab, var(--a), var(--b)), var(--ember) var(--warm, 0%));
+  position: absolute; inset-inline: 0; z-index: 5;
+  height: var(--depth);
+  overflow: hidden; pointer-events: none;
+}
+.seam-mist--bottom { bottom: 0; }
+.seam-mist--top { top: 0; }
+
+/* twice the width, its mask one tile per screen width (never under 900px, or the lumps crowd on
+   a phone), so it can slide one tile and start again unseen */
+.seam-mist__body {
+  position: absolute; inset-block: 0; left: 0; width: max(200%, 1800px);
+  -webkit-mask: var(--mask) 0 0 / 50% 100% repeat-x;
+  mask: var(--mask) 0 0 / 50% 100% repeat-x;
+}
+/* the same fine grain the paper has, so the mist reads as paper and not as a screen gradient */
+.seam-mist__body::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .12 0 0 0 0 .04 0 0 0 1.2 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+}
+/* eased, so both banks level out into the same colour at the seam and no line shows where they meet */
+.seam-mist--bottom .seam-mist__body { background-image: linear-gradient(var(--a), color-mix(in oklab, var(--a), var(--m) 72%) 45%, var(--m) 82%); }
+.seam-mist--top .seam-mist__body { background-image: linear-gradient(var(--m) 18%, color-mix(in oklab, var(--b), var(--m) 72%) 55%, var(--b)); }
+
+/* it drifts, slower than a cloud, and only on screen; the two banks at a seam at different speeds */
+@keyframes seam-mist-drift { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .seam-mist[data-live] .seam-mist__body { animation: seam-mist-drift 210s linear infinite; }
+  .seam-mist--top[data-live] .seam-mist__body { animation-duration: 160s; }
+}

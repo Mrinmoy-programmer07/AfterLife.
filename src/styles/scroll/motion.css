@@ -45,6 +45,9 @@
   content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
   background: linear-gradient(to bottom, rgba(169, 42, 8, 0) 10%, rgba(169, 42, 8, 0.32) 60%, rgba(30, 9, 3, 0.55));
   opacity: calc(var(--leave, 0) * 1.6);
+  /* but not over the seam mist at its foot (Seams.tsx), which has to meet the next scene's in the same light */
+  -webkit-mask: linear-gradient(to top, transparent, #000 var(--seam-foot, 0px));
+  mask: linear-gradient(to top, transparent, #000 var(--seam-foot, 0px));
 }
 
 /* petals answer the scroll: lifted against its direction, turning with its speed; near ones more */
