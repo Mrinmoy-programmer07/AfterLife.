@@ -290,7 +290,9 @@ export function LivingPicture({ src, w, h, motion, alt = '', className = '', nat
   }, [src, w, h, motion, natural]);
 
   return (
-    <div ref={box} className={`living${natural ? ' living--natural' : ''} ${className}`}>
+    // a natural picture keeps the art's own proportions, so its width comes from its height as a
+    // plain image's would, and a narrow box can never crop the figure
+    <div ref={box} className={`living${natural ? ' living--natural' : ''} ${className}`} style={natural ? { aspectRatio: `${w} / ${h}` } : undefined}>
       <img ref={picture} className="living__img" src={src} width={w} height={h} alt={alt} loading={eager ? 'eager' : 'lazy'} draggable={false} />
       <canvas ref={surface} className="living__gl" aria-hidden="true" />
     </div>

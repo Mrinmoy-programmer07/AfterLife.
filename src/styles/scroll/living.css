@@ -9,4 +9,4 @@
 .living[data-live] .living__gl { visibility: visible; }
 .living[data-live] .living__img { visibility: hidden; }
 :where(.living--natural) { width: auto; height: 100%; }
-.living--natural .living__img { width: auto; height: 100%; object-fit: contain; }
+.living--natural .living__img { width: 100%; height: 100%; object-fit: contain; }
