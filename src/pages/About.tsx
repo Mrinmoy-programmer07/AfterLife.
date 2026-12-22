@@ -5,6 +5,7 @@ import { ScrollPage } from '@/design/layout/ScrollPage';
 import { REPO } from '@/design/layout/SiteFooter';
 import { ChapterHeading } from '@/design/type/ChapterHeading';
 import { Sun, Mountains, Hill, Shrine, Torii, Lantern, Clouds } from '@/design/scenery/Scenery';
+import { HangingScroll } from '@/design/scenery/HangingScroll';
 import { SakuraTree } from '@/design/sakura/SakuraTree';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
 import { PetalField } from '@/design/sakura/PetalField';
@@ -165,8 +166,11 @@ function People() {
       <div className="al-wrap">
         <div className="ab-people__lead">
           <figure className="ab-people__figure">
-            <Character pose="owner-offer" />
-            <div className="ab-people__mist" aria-hidden="true" />
+            <HangingScroll className="ab-people__scroll">
+              <div className="ab-people__sun" aria-hidden="true"><Sun /></div>
+              <SakuraBranch corner="tl" seed={12} bloom={0.4} className="ab-people__bough" />
+              <div className="ab-people__owner"><Character pose="owner-stand" /></div>
+            </HangingScroll>
           </figure>
           <ChapterHeading
             id="people-head" kanji="三" mark="Chapter III" title="Three people, one vault"
