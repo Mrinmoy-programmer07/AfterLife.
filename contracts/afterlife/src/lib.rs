@@ -532,4 +532,86 @@ impl AfterLifeContract {
         env.events()
             .publish((symbol_short!("claim"), owner, caller), claimable);
     }
+
+    // -----------------------------------------------------------------------
+    // Views (read-only; simulate them, no signature needed)
+    // -----------------------------------------------------------------------
+
+    pub fn get_protocol(env: Env, owner: Address) -> Option<Protocol> {
+        storage::get_protocol(&env, &owner)
+    }
+
+    pub fn get_guardians(env: Env, owner: Address) -> Vec<Guardian> {
+        storage::get_guardians(&env, &owner)
+    }
+
+    pub fn get_beneficiaries(env: Env, owner: Address) -> Vec<Beneficiary> {
+        storage::get_beneficiaries(&env, &owner)
+    }
+
+    pub fn get_balance(env: Env, owner: Address) -> i128 {
+        storage::get_balance(&env, &owner)
+    }
+
+    pub fn is_registered(env: Env, owner: Address) -> bool {
+        storage::get_protocol(&env, &owner)
+            .map(|p| p.is_registered)
+            .unwrap_or(false)
+    }
+
+    pub fn get_claimable(env: Env, owner: Address, beneficiary: Address) -> ClaimInfo {
+        let empty = ClaimInfo {
+            claimable: 0,
+            total_entitlement: 0,
+            already_claimed: 0,
+            vested_amount: 0,
+        };
+        let protocol = match storage::get_protocol(&env, &owner) {
+            Some(p) if p.is_dead && p.vesting_start_ledger != 0 => p,
+            _ => return empty,
+        };
+
+        match storage::get_beneficiaries(&env, &owner)
+            .iter()
+            .find(|b| b.wallet == beneficiary)
+        {
+            Some(b) => {
+                let (entitlement, vested) = vesting(&protocol, &b, env.ledger().sequence());
+                ClaimInfo {
+                    claimable: if vested > b.amount_claimed { vested - b.amount_claimed } else { 0 },
+                    total_entitlement: entitlement,
+                    already_claimed: b.amount_claimed,
+                    vested_amount: vested,
+                }
+            }
+            None => empty,
+        }
+    }
+
+    /// (can revive, ledgers left in the window). Same boundary as prove_life.
+    pub fn get_revive_status(env: Env, owner: Address) -> (bool, u32) {
+        match storage::get_protocol(&env, &owner) {
+            Some(p) if p.is_dead => {
+                let now = env.ledger().sequence();
+                let end = grace_end(&p);
+                if now < end { (true, end - now) } else { (false, 0) }
+            }
+            _ => (false, 0),
+        }
+    }
+
+    /// The current inactivity vote round.
+    pub fn get_vote_status(env: Env, owner: Address) -> VoteStatus {
+        let guardians = storage::get_guardians(&env, &owner);
+        VoteStatus {
+            voters: live_votes(&env, &owner, &guardians),
+            required: required_votes(guardians.len()),
+        }
+    }
+
+    /// (native token, platform wallet)
+    pub fn get_config(env: Env) -> (Address, Address) {
+        storage::bump_instance(&env);
+        (storage::native_token(&env), storage::platform_wallet(&env))
+    }
 }
