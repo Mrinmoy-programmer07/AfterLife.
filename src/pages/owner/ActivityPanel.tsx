@@ -40,7 +40,7 @@ export function ActivityPanel({ owner }: { owner: string }) {
       </div>
       {events.isPending ? <Loading rows={3} label="Loading events" />
         : events.error ? <ErrorState error={events.error} onRetry={() => void events.refetch()} />
-        : events.data.length === 0 ? <Empty title="No events in the RPC window."><p>Older activity is still on the ledger; the explorer shows it.</p></Empty>
+        : events.data.length === 0 ? <Empty title="No events in the RPC window"><p>Older activity is still on the ledger; the explorer shows it.</p></Empty>
         : (
           <div className="table-wrap">
             <table className="table">
@@ -53,7 +53,7 @@ export function ActivityPanel({ owner }: { owner: string }) {
                       <th scope="row" className="row-name">{title}</th>
                       <td className="muted">{detail}</td>
                       <td className="num">{e.ledger.toLocaleString('en-US')}</td>
-                      <td className="muted"><time dateTime={e.closedAt}>{new Date(e.closedAt).toLocaleString()}</time></td>
+                      <td className="muted"><time dateTime={e.closedAt}>{new Date(e.closedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</time></td>
                       <td className="num"><a href={explorerLink.tx(e.txHash)} target="_blank" rel="noreferrer">View</a></td>
                     </tr>
                   );

@@ -43,14 +43,14 @@ export function GuardiansPanel({ guardians, votes, frozen }: { guardians: Guardi
       </div>
 
       {guardians.length === 0 ? (
-        <Empty title="No guardians yet.">
+        <Empty title="No guardians yet">
           <p>Until you add one, nobody can declare you inactive and your heirs can never claim.</p>
         </Empty>
       ) : (
         <div className="table-wrap">
           <table className="table">
             <thead>
-              <tr><th scope="col">Name</th><th scope="col">Wallet</th><th scope="col">This round</th><th scope="col">Removal</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr>
+              <tr><th scope="col">Name</th><th scope="col">Wallet</th><th scope="col">This round</th><th scope="col">Lock</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr>
             </thead>
             <tbody>
               {guardians.map((g) => (
@@ -59,11 +59,13 @@ export function GuardiansPanel({ guardians, votes, frozen }: { guardians: Guardi
                   <td><Address value={g.wallet} /></td>
                   <td>{votes.voters.includes(g.wallet) ? 'Voted' : <span className="muted">No vote</span>}</td>
                   <td>
+                    <span className={g.isFixed ? undefined : 'muted'}>{g.isFixed ? 'Locked' : 'Removable'}</span>{' '}
                     <button
                       type="button" className="link" disabled={frozen || busy !== null}
-                      onClick={() => void run(g.isFixed ? 'Unfix guardian' : 'Fix guardian', (c) => actions.setGuardianFixed(c, g.wallet, !g.isFixed))}
+                      aria-label={`${g.isFixed ? 'Unlock' : 'Lock'} ${g.name}`}
+                      onClick={() => void run(g.isFixed ? 'Unlock guardian' : 'Lock guardian', (c) => actions.setGuardianFixed(c, g.wallet, !g.isFixed))}
                     >
-                      {g.isFixed ? 'Fixed (unfix)' : 'Allowed (fix)'}
+                      {g.isFixed ? 'Unlock' : 'Lock'}
                     </button>
                   </td>
                   <td className="num">

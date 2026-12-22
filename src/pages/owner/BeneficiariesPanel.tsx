@@ -57,7 +57,7 @@ export function BeneficiariesPanel({ protocol, beneficiaries, frozen }: { protoc
       </div>
 
       {beneficiaries.length === 0 ? (
-        <Empty title="No heirs yet.">
+        <Empty title="No heirs yet">
           <p>Name who receives your XLM and how it vests after death is declared.</p>
         </Empty>
       ) : (
