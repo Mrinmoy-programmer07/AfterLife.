@@ -7,6 +7,7 @@ import { VaultPanel } from './owner/VaultPanel';
 import { GuardiansPanel } from './owner/GuardiansPanel';
 import { BeneficiariesPanel } from './owner/BeneficiariesPanel';
 import { ThresholdPanel } from './owner/ThresholdPanel';
+import { ActivityPanel } from './owner/ActivityPanel';
 
 function OwnerDashboard({ owner }: { owner: string }) {
   const vault = useVault(owner);
@@ -25,6 +26,7 @@ function OwnerDashboard({ owner }: { owner: string }) {
       <GuardiansPanel guardians={vault.guardians} votes={vault.votes} frozen={vault.protocol.isDead} />
       <BeneficiariesPanel protocol={vault.protocol} beneficiaries={vault.beneficiaries} frozen={vault.protocol.isDead} />
       <ThresholdPanel protocol={vault.protocol} />
+      <ActivityPanel owner={owner} />
     </div>
   );
 }
