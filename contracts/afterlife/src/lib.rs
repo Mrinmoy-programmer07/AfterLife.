@@ -182,4 +182,157 @@ impl AfterLifeContract {
         storage::set_protocol(&env, &caller, &protocol);
         storage::clear_votes(&env, &caller);
     }
+
+    // -----------------------------------------------------------------------
+    // Owner: guardians
+    // -----------------------------------------------------------------------
+
+    pub fn add_guardian(env: Env, caller: Address, name: String, wallet: Address) {
+        caller.require_auth();
+        storage::bump_instance(&env);
+        load_alive(&env, &caller);
+
+        if wallet == caller {
+            panic_with_error!(&env, Error::CannotBeSelf);
+        }
+
+        let mut guardians = storage::get_guardians(&env, &caller);
+        if guardians.len() >= MAX_GUARDIANS {
+            panic_with_error!(&env, Error::TooManyGuardians);
+        }
+        for g in guardians.iter() {
+            if g.wallet == wallet {
+                panic_with_error!(&env, Error::GuardianExists);
+            }
+        }
+
+        guardians.push_back(Guardian {
+            name,
+            wallet: wallet.clone(),
+            is_fixed: false,
+        });
+        storage::set_guardians(&env, &caller, &guardians);
+
+        env.events()
+            .publish((symbol_short!("g_add"), caller), wallet);
+    }
+
+    pub fn remove_guardian(env: Env, caller: Address, wallet: Address) {
+        caller.require_auth();
+        storage::bump_instance(&env);
+        load_alive(&env, &caller);
+
+        let mut guardians = storage::get_guardians(&env, &caller);
+        let idx = guardians
+            .iter()
+            .position(|g| g.wallet == wallet)
+            .unwrap_or_else(|| panic_with_error!(&env, Error::GuardianNotFound)) as u32;
+
+        if guardians.get(idx).unwrap().is_fixed {
+            panic_with_error!(&env, Error::FixedGuardian);
+        }
+
+        guardians.remove(idx);
+        storage::set_guardians(&env, &caller, &guardians);
+
+        env.events()
+            .publish((symbol_short!("g_rm"), caller), wallet);
+    }
+
+    /// Locks or unlocks a guardian against removal.
+    pub fn set_guardian_fixed(env: Env, caller: Address, wallet: Address, fixed: bool) {
+        caller.require_auth();
+        storage::bump_instance(&env);
+        load_alive(&env, &caller);
+
+        let mut guardians = storage::get_guardians(&env, &caller);
+        let idx = guardians
+            .iter()
+            .position(|g| g.wallet == wallet)
+            .unwrap_or_else(|| panic_with_error!(&env, Error::GuardianNotFound)) as u32;
+
+        let mut g = guardians.get(idx).unwrap();
+        g.is_fixed = fixed;
+        guardians.set(idx, g);
+        storage::set_guardians(&env, &caller, &guardians);
+    }
+
+    // -----------------------------------------------------------------------
+    // Owner: beneficiaries
+    // -----------------------------------------------------------------------
+
+    pub fn add_beneficiary(
+        env: Env,
+        caller: Address,
+        name: String,
+        wallet: Address,
+        allocation_bps: u32,
+        vesting_type: VestingType,
+        duration_ledgers: u32,
+    ) {
+        caller.require_auth();
+        storage::bump_instance(&env);
+        let mut protocol = load_alive(&env, &caller);
+
+        if wallet == caller {
+            panic_with_error!(&env, Error::CannotBeSelf);
+        }
+        if allocation_bps == 0 {
+            panic_with_error!(&env, Error::ZeroAllocation);
+        }
+        if duration_ledgers == 0 {
+            panic_with_error!(&env, Error::ZeroDuration);
+        }
+        if allocation_bps > BPS || protocol.total_allocation_bps + allocation_bps > BPS {
+            panic_with_error!(&env, Error::AllocationExceeds100);
+        }
+
+        let mut beneficiaries = storage::get_beneficiaries(&env, &caller);
+        if beneficiaries.len() >= MAX_BENEFICIARIES {
+            panic_with_error!(&env, Error::TooManyBeneficiaries);
+        }
+        for b in beneficiaries.iter() {
+            if b.wallet == wallet {
+                panic_with_error!(&env, Error::BeneficiaryExists);
+            }
+        }
+
+        beneficiaries.push_back(Beneficiary {
+            name,
+            wallet: wallet.clone(),
+            allocation_bps,
+            amount_claimed: 0,
+            vesting_type,
+            vesting_duration_ledgers: duration_ledgers,
+        });
+        protocol.total_allocation_bps += allocation_bps;
+
+        storage::set_beneficiaries(&env, &caller, &beneficiaries);
+        storage::set_protocol(&env, &caller, &protocol);
+
+        env.events()
+            .publish((symbol_short!("b_add"), caller), wallet);
+    }
+
+    pub fn remove_beneficiary(env: Env, caller: Address, wallet: Address) {
+        caller.require_auth();
+        storage::bump_instance(&env);
+        let mut protocol = load_alive(&env, &caller);
+
+        let mut beneficiaries = storage::get_beneficiaries(&env, &caller);
+        let idx = beneficiaries
+            .iter()
+            .position(|b| b.wallet == wallet)
+            .unwrap_or_else(|| panic_with_error!(&env, Error::BeneficiaryNotFound)) as u32;
+
+        let allocation = beneficiaries.get(idx).unwrap().allocation_bps;
+        beneficiaries.remove(idx);
+        protocol.total_allocation_bps -= allocation;
+
+        storage::set_beneficiaries(&env, &caller, &beneficiaries);
+        storage::set_protocol(&env, &caller, &protocol);
+
+        env.events()
+            .publish((symbol_short!("b_rm"), caller), wallet);
+    }
 }
