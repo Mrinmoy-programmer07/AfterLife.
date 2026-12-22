@@ -11,7 +11,7 @@ import { Address, Empty, ErrorState, Loading, OwnerLookup, Stat } from '@/compon
 import { VaultTimer } from '@/components/VaultTimer';
 import { ScrollPage } from '@/design/layout/ScrollPage';
 import { ChapterHeading } from '@/design/type/ChapterHeading';
-import { Sun, Mountains, Hill, Pagoda, Shrine, Lantern } from '@/design/scenery/Scenery';
+import { Sun, Mountains, Hill, Pagoda, Shrine, Lantern, InkEdge } from '@/design/scenery/Scenery';
 import { LanternVigil } from '@/design/scenery/LanternVigil';
 import { PaintedPlate } from '@/design/scenery/PaintedPlate';
 import { SakuraBranch } from '@/design/sakura/SakuraBranch';
@@ -129,6 +129,28 @@ function Watch({ owner, me }: { owner: string; me: string }) {
   );
 }
 
+/**
+ * The guardian's vigil, painted: he kneels before a row of lit stone lanterns at the shrine.
+ * It fills the watch until there is a real vault to show, then the live lanterns take over.
+ */
+function VigilScene() {
+  return (
+    <div className="gd-vigil al-ground" data-wipe aria-hidden="true">
+      <div className="gd-vigil__sun" data-depth="far"><Sun /></div>
+      <div className="gd-vigil__ridge"><Mountains seed={19} /></div>
+      <div className="gd-vigil__shrine"><Shrine /></div>
+      <div className="gd-vigil__lantern gd-vigil__lantern--1"><Lantern lit /></div>
+      <div className="gd-vigil__lantern gd-vigil__lantern--2"><Lantern lit /></div>
+      <div className="gd-vigil__lantern gd-vigil__lantern--3"><Lantern lit /></div>
+      <div className="gd-vigil__hill"><Hill crown={0.5} /></div>
+      <div className="gd-vigil__guardian" data-step><Character pose="guardian-kneel" decorative /></div>
+      <PetalField count={10} seed={63} />
+      <InkEdge className="gd-vigil__edge gd-vigil__edge--top" seed={41} />
+      <InkEdge className="gd-vigil__edge gd-vigil__edge--bottom" seed={17} />
+    </div>
+  );
+}
+
 /** Connect, find the owner, then watch: the same gate, lookup and vault reads as before. */
 function Console() {
   const { address, connect, connecting, disconnect } = useWallet();
@@ -136,7 +158,8 @@ function Console() {
   const owner = params.get('owner') ?? '';
 
   return (
-    <div className="gd-console">
+    <div className="gd-console" data-idle={!address || !owner || undefined}>
+      {(!address || !owner) && <VigilScene />}
       {!isContractConfigured && (
         <p className="gd-console__banner" role="alert">
           No contract is configured. Set VITE_CONTRACT_ID in .env (scripts/deploy.sh writes it), then restart the dev server.
