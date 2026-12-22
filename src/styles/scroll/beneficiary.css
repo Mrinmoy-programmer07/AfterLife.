@@ -1,0 +1,158 @@
+/*
+ * The Beneficiary page: the owner handing his sword to his successor under a cherry tree at
+ * sunset, the heir's inheritance and claim, and how an owner divides a legacy. The painting
+ * uses the hero's unit, --u, a hundredth of its height; --axis is where the sword changes hands.
+ */
+
+.bf-scene { position: relative; overflow: hidden; isolation: isolate; }
+
+/* ---------- the painting ---------- */
+.bf-hero {
+  --u: min(max(1svh, 6.2px), 1.5vw);
+  --axis: 66%;
+  display: flex; align-items: center; min-height: max(100svh, 640px);
+}
+.bf-hero::before { content: ""; position: absolute; inset: 0; z-index: 0; background: radial-gradient(130% 95% at 66% 48%, transparent 58%, var(--vignette) 100%); }
+.bf-hero__stage { position: absolute; inset: 0; z-index: 0; }
+.bf-hero__sun { position: absolute; width: calc(var(--u) * 74); aspect-ratio: 1; left: calc(var(--axis) - var(--u) * 37); bottom: calc(var(--u) * 17); }
+.bf-hero__far, .bf-hero__ridge { -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%); }
+.bf-hero__far { position: absolute; left: 30%; right: 0; bottom: calc(var(--u) * 14); height: calc(var(--u) * 22); opacity: 0.75; }
+.bf-hero__ridge { position: absolute; left: 36%; right: 0; bottom: calc(var(--u) * 5); height: calc(var(--u) * 24); }
+.bf-hero__pagoda { position: absolute; left: calc(var(--axis) - var(--u) * 44); bottom: calc(var(--u) * 17); height: calc(var(--u) * 15); --sil: var(--temple); opacity: 0.85; }
+/* the old tree stands between them, its crown arching over the sun and the handover */
+.bf-hero__tree { position: absolute; left: calc(var(--axis) - var(--u) * 36); bottom: calc(var(--u) * 9); height: calc(var(--u) * 90); aspect-ratio: 500 / 540; }
+/* the owner stands just past the sword's tip; the successor kneels before him, the blade held level between them */
+.bf-hero__owner { position: absolute; z-index: 2; left: calc(var(--axis) + var(--u) * 2); bottom: calc(var(--u) * 7); height: calc(var(--u) * 68); }
+.bf-hero__heir { position: absolute; z-index: 3; right: calc(100% - var(--axis)); bottom: calc(var(--u) * 4); height: calc(var(--u) * 44); }
+.bf-hero__hill { position: absolute; z-index: 4; left: calc(var(--axis) - var(--u) * 50); right: calc(var(--u) * -12); bottom: 0; height: calc(var(--u) * 11); }
+
+.bf-hero__words { position: relative; z-index: 6; width: min(40%, 580px); margin-left: max(var(--gutter), calc(50% - 680px)); padding-block: 120px var(--space-16); }
+.bf-hero__mark { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4); font: 600 13px/1 var(--font-mincho); letter-spacing: 0.22em; text-transform: uppercase; }
+.bf-hero__mark::after { content: ""; width: 6rem; height: 1px; background: currentColor; }
+/* "Beneficiary" is a long word in a wide brush face: sized so it never breaks */
+.bf-hero__title { margin: 0; font: 400 clamp(46px, 4.6vw, 84px)/0.95 var(--font-brush); text-transform: uppercase; overflow-wrap: break-word; min-width: 0; }
+.bf-hero__tag { margin: var(--space-4) 0 0; font: 500 clamp(22px, 2.1vw, 30px)/1.25 var(--font-mincho); }
+.bf-hero__body { margin: var(--space-4) 0 0; max-width: 40ch; font: 400 clamp(17px, 1.2vw, 19px)/1.7 var(--font-mincho); }
+.bf-hero__cta { margin-top: var(--space-8); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bf-hero__heir { animation: bf-kneel var(--dur-enter) var(--ease-out) 450ms both; }
+  .bf-hero__words > * { animation: bf-settle 900ms var(--ease-out) both; }
+  .bf-hero__title { animation-delay: 120ms; }
+  .bf-hero__tag { animation-delay: 520ms; }
+  .bf-hero__body { animation-delay: 700ms; }
+  .bf-hero__cta { animation-delay: 880ms; }
+}
+@keyframes bf-kneel { from { opacity: 0; transform: translateY(calc(var(--u) * 1.5)); } }
+@keyframes bf-settle { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+  .bf-hero { --u: min(0.6svh, 0.9vw); --axis: 40%; flex-direction: column; align-items: stretch; min-height: 0; }
+  .bf-hero__words { order: -1; width: auto; margin: 0; padding: 112px var(--gutter) var(--space-8); }
+  .bf-hero__title { font-size: clamp(36px, 9.4vw, 76px); }
+  .bf-hero__stage { position: relative; inset: auto; height: calc(var(--u) * 100); flex: none; }
+  .bf-hero__far, .bf-hero__ridge { left: 0; }
+}
+
+/* ---------- the inheritance ---------- */
+.bf-inherit { padding-block: var(--space-24); }
+.bf-inherit__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-16); align-items: start; }
+.bf-steps { display: grid; gap: var(--space-6); margin: var(--space-12) 0 0; padding: 0; list-style: none; }
+.bf-steps__step { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--space-4); row-gap: var(--space-1); }
+.bf-steps__n { grid-row: span 2; font: 600 30px/1.1 var(--font-mincho); color: var(--sun-deep); }
+.bf-steps__title { margin: 0; font: 600 20px/1.3 var(--font-mincho); }
+.bf-steps__text { margin: 0; font: 400 16px/1.6 var(--font-gothic); color: var(--sumi-2); }
+
+.bf-console { display: grid; gap: var(--space-8); align-content: start; min-width: 0; padding-top: var(--space-6); border-top: 3px solid var(--sumi); }
+.bf-console[data-idle] { padding-top: 0; border-top: 0; }
+.bf-console__banner { margin: 0; padding: var(--space-4) 0; border-bottom: 2px solid var(--state-urgent); font: 500 15px/1.5 var(--font-gothic); color: var(--state-urgent); }
+.bf-console__who { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0; font: 400 16px/1.5 var(--font-gothic); color: var(--sumi-2); }
+.bf-console__who .address { color: var(--sumi); }
+.bf-console__off { min-height: 44px; padding: 0; border: 0; background: none; color: var(--sumi); cursor: pointer; font: 500 15px/1 var(--font-gothic); text-decoration: underline; text-underline-offset: 4px; }
+.bf-console__off:hover { text-decoration-thickness: 2px; }
+.bf-console__off:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+
+.bf-gate { display: grid; justify-items: start; gap: var(--space-4); }
+.bf-gate__title { margin: 0; font: 400 clamp(30px, 3vw, 42px)/1 var(--font-brush); text-transform: uppercase; }
+.bf-gate__why { margin: 0; max-width: 44ch; font: 400 18px/1.65 var(--font-mincho); color: var(--sumi-2); }
+
+.bf-share { display: grid; gap: var(--space-6); justify-items: start; }
+.bf-share > .stats, .bf-share > .legacy, .bf-share > .claim { width: 100%; }
+.bf-share__head { display: grid; gap: var(--space-2); }
+.bf-share__title { margin: 0; font: 600 clamp(22px, 2vw, 28px)/1.25 var(--font-mincho); }
+.bf-share__why { margin: 0; max-width: 36ch; font: 500 clamp(20px, 1.8vw, 26px)/1.35 var(--font-mincho); }
+.bf-share__note { margin: 0; max-width: 56ch; font: 400 14px/1.55 var(--font-gothic); color: var(--sumi-2); }
+
+/* the claim: the figure that can be taken now, set large, with what the fee leaves */
+[data-theme="scroll"] .claim { display: grid; gap: var(--space-6); }
+[data-theme="scroll"] .claim__now { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-6) 0 0; border: 0; border-top: 3px solid var(--sumi); border-radius: 0; background: none; }
+.claim__now p { margin: 0; max-width: 52ch; font: 400 15px/1.55 var(--font-gothic); }
+.claim__now .claim__head { display: grid; gap: var(--space-2); max-width: none; }
+.claim__figure { font-size: clamp(40px, 4.4vw, 64px); color: var(--sumi); overflow-wrap: anywhere; }
+.claim__now .al-btn { margin-top: var(--space-3); }
+
+/* ---------- the share, as one inked blade ---------- */
+.legacy { margin: 0; display: grid; gap: var(--space-3); }
+.legacy__blade { display: flex; align-items: center; height: 28px; }
+.legacy__hilt { flex: none; width: 56px; height: 16px; border-radius: 3px; background: repeating-linear-gradient(135deg, var(--sumi) 0 6px, var(--washi) 6px 8px); box-shadow: inset 0 0 0 2px var(--sumi); }
+.legacy__hilt::after { content: ""; display: block; width: 10px; height: 28px; margin: -6px 0 0 calc(100% - 2px); border-radius: 3px; background: var(--sumi); }
+.legacy__track { position: relative; flex: 1; height: 16px; margin-left: 8px; border-radius: 0 3px 999px 0; overflow: hidden; background: var(--washi-2); box-shadow: inset 0 0 0 2px var(--sumi); }
+.legacy__part { position: absolute; inset: 0; transform-origin: left; transition: transform 900ms var(--ease-out); }
+.legacy__part--waiting { background: var(--sun); }
+.legacy__part--claimed { background: var(--sumi); }
+.legacy__key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); font: 500 14px/1.4 var(--font-gothic); color: var(--sumi-2); }
+.legacy__item { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legacy__item b { font-weight: 600; color: var(--sumi); font-variant-numeric: tabular-nums; }
+.legacy__swatch { width: 14px; height: 14px; border-radius: 2px; box-shadow: inset 0 0 0 2px var(--sumi); }
+.legacy__item--claimed .legacy__swatch { background: var(--sumi); }
+.legacy__item--waiting .legacy__swatch { background: var(--sun); }
+.legacy__item--vesting .legacy__swatch { background: var(--washi-2); }
+/* while the share vests, a glint runs along the vested edge */
+@media (prefers-reduced-motion: no-preference) {
+  .legacy[data-flowing] .legacy__part--waiting { background-image: linear-gradient(90deg, transparent 70%, var(--sakura) 92%, transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: bf-glint 2.6s var(--ease-out) infinite; }
+}
+@keyframes bf-glint { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+
+/* ---------- the heir, painted, while there is no share to show ---------- */
+.bf-heirs { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 16 / 10; }
+.bf-heirs__sun { position: absolute; left: 34%; top: 10%; width: 46%; aspect-ratio: 1; }
+.bf-heirs__ridge { position: absolute; left: 0; right: 0; bottom: 12%; height: 30%; }
+.bf-heirs__tree { position: absolute; z-index: 1; left: -14%; bottom: 10%; height: 96%; aspect-ratio: 500 / 540; }
+.bf-heirs__hill { position: absolute; z-index: 2; left: -4%; right: -4%; bottom: 0; height: 18%; }
+.bf-heirs__heir { position: absolute; z-index: 3; right: 16%; bottom: 7%; height: 82%; }
+.bf-heirs__edge { position: absolute; left: -24px; width: calc(100% + 48px); z-index: 6; }
+.bf-heirs__edge path { fill: var(--washi); }
+.bf-heirs__edge--top { top: -1px; transform: scaleY(-1); }
+.bf-heirs__edge--bottom { bottom: -1px; }
+
+/* ---------- the cherry hill, between the inheritance and the owners ---------- */
+.bf-plate { --plate-above: var(--washi); --plate-below: var(--sumi); }
+
+/* ---------- for owners ---------- */
+.bf-legacy { padding-block: var(--space-24); --sun-w: min(42vw, 580px); }
+.bf-legacy__stage { position: absolute; inset: 0; z-index: 0; }
+.bf-legacy__sun { position: absolute; right: 7%; bottom: 14%; width: var(--sun-w); aspect-ratio: 1; }
+.bf-legacy__ridge { position: absolute; left: 42%; right: 0; bottom: 0; height: min(18vw, 240px); }
+.bf-legacy__pagoda { position: absolute; right: calc(7% + var(--sun-w) * 0.62); bottom: min(2.4vw, 32px); height: min(15vw, 210px); --sil: var(--temple); }
+.bf-legacy__words { position: relative; z-index: 6; display: grid; justify-items: start; gap: var(--space-12); }
+.bf-legacy .al-chapter__voice { color: var(--washi); }
+.bf-rules { display: grid; gap: var(--space-6); max-width: 34rem; margin: 0; }
+.bf-rules > div { padding-top: var(--space-4); border-top: 1px solid var(--rule-washi); }
+.bf-rules dt { font: 600 19px/1.3 var(--font-mincho); color: var(--washi); }
+.bf-rules dd { margin: var(--space-1) 0 0; font: 400 16px/1.6 var(--font-gothic); color: var(--washi); opacity: 0.85; }
+
+@media (max-width: 960px) {
+  .bf-inherit__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+  .bf-legacy { display: flex; flex-direction: column; padding-bottom: 0; --sun-w: 66vw; }
+  .bf-legacy__stage { position: relative; inset: auto; order: 2; height: 60vw; margin-top: var(--space-12); }
+  .bf-legacy__sun { right: 17vw; bottom: 6vw; }
+  .bf-legacy__ridge { left: 0; height: 26vw; }
+  .bf-legacy__pagoda { right: auto; left: 6vw; bottom: 3vw; height: 26vw; }
+}
+@media (max-width: 600px) {
+  .bf-heirs { aspect-ratio: 4 / 3; margin-inline: calc(var(--gutter) * -1); }
+  .bf-heirs__heir { right: 10%; }
+}
+
+/* wide ridge strips crop the top of their own peaks; let them rise past the box */
+.bf-scene .mountains, .bf-heirs .mountains { overflow: visible; }
