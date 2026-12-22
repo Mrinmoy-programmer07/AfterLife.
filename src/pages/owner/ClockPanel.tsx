@@ -4,6 +4,7 @@ import { PHASE_LABEL, type Reading } from '@/lib/protocolState';
 import type { Protocol, VoteStatus } from '@/lib/types';
 import { useTx } from '@/hooks/useTx';
 import { PhaseChip } from '@/components/ui';
+import { VaultTimer } from '@/components/VaultTimer';
 import { SceneFrame } from '@/three/SceneFrame';
 import { EmberDust } from '@/three/Atmosphere';
 import { Hourglass } from '@/three/Hourglass';
@@ -11,16 +12,16 @@ import { Hourglass } from '@/three/Hourglass';
 function sentence(r: Reading, votes: VoteStatus): string {
   switch (r.phase) {
     case 'active':
-      return `Guardians may vote in ${ledgersToDuration(r.remaining)}.`;
+      return 'Every proof of life starts this clock again.';
     case 'warning':
       return r.votingOpen
         ? 'Your threshold has passed. Guardians may vote now.'
-        : `Only ${ledgersToDuration(r.remaining)} left. Prove life to reset the clock.`;
+        : 'Most of your threshold has passed. Prove life to reset the clock.';
     case 'pending':
       return `${votes.voters.length} of ${votes.required} guardian votes are in. Prove life to clear them.`;
     case 'executing':
       return r.graceLeft > 0
-        ? `Death was declared. You can revive the vault for ${ledgersToDuration(r.graceLeft)} more.`
+        ? 'Death was declared. Prove life before the window closes to revive the vault.'
         : 'Death was declared and the grace window has closed. Heirs are claiming.';
     case 'completed':
       return 'Every heir has claimed in full.';
@@ -28,7 +29,7 @@ function sentence(r: Reading, votes: VoteStatus): string {
 }
 
 /** The owner's signature object: the hourglass and the one action it asks for. */
-export function ClockPanel({ protocol, reading, votes }: { protocol: Protocol; reading: Reading; votes: VoteStatus }) {
+export function ClockPanel({ protocol, reading, votes, ledger }: { protocol: Protocol; reading: Reading; votes: VoteStatus; ledger: number }) {
   const { run, busy } = useTx();
   const dead = protocol.isDead;
   const canRevive = dead && reading.graceLeft > 0;
@@ -47,6 +48,7 @@ export function ClockPanel({ protocol, reading, votes }: { protocol: Protocol; r
       <div className="clock__body">
         <h2 id="clock-head" className="visually-hidden">Your clock</h2>
         <PhaseChip reading={reading} />
+        <VaultTimer protocol={protocol} reading={reading} ledger={ledger} role="owner" />
         <p className="clock__line">{sentence(reading, votes)}</p>
         <p className="muted clock__meta">
           Threshold {ledgersToDuration(protocol.inactivityThresholdLedgers)}, last proof of life at ledger {protocol.lastHeartbeatLedger.toLocaleString('en-US')}.

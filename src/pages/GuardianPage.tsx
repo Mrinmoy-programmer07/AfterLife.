@@ -6,6 +6,7 @@ import { useVault } from '@/hooks/useVault';
 import { useTx } from '@/hooks/useTx';
 import { useWallet } from '@/wallet/WalletProvider';
 import { Address, ConnectGate, Empty, ErrorState, Loading, OwnerLookup, PhaseChip, Stat } from '@/components/ui';
+import { VaultTimer } from '@/components/VaultTimer';
 import { SceneFrame } from '@/three/SceneFrame';
 import { GuardianVote } from '@/three/GuardianVote';
 
@@ -32,7 +33,7 @@ function Watch({ owner, me }: { owner: string; me: string }) {
       : voted
         ? `Your vote is in. ${votes.required - votes.voters.length} more needed.`
         : !reading.votingOpen
-          ? `You can vote in ${ledgersToDuration(reading.remaining + 1)}, if the owner stays silent.`
+          ? 'If the owner stays silent until the timer runs out, you can vote.'
           : 'The owner has been silent past their threshold.';
 
   return (
@@ -50,6 +51,7 @@ function Watch({ owner, me }: { owner: string; me: string }) {
           <PhaseChip reading={reading} />
           <h1>Watching <Address value={owner} /></h1>
         </div>
+        <VaultTimer protocol={protocol} reading={reading} ledger={vault.ledger} role="guardian" />
         <dl className="stats">
           <Stat label="Silent for">{ledgersToDuration(reading.elapsed)}</Stat>
           <Stat label="Threshold">{ledgersToDuration(protocol.inactivityThresholdLedgers)}</Stat>

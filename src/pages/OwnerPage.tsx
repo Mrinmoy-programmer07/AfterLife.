@@ -20,7 +20,7 @@ function OwnerDashboard({ owner }: { owner: string }) {
   return (
     <div className="owner">
       <div className="owner__top">
-        <ClockPanel protocol={vault.protocol} reading={vault.reading} votes={vault.votes} />
+        <ClockPanel protocol={vault.protocol} reading={vault.reading} votes={vault.votes} ledger={vault.ledger} />
         <VaultPanel protocol={vault.protocol} balance={vault.balance} guardianCount={vault.guardians.length} />
       </div>
       <GuardiansPanel guardians={vault.guardians} votes={vault.votes} frozen={vault.protocol.isDead} />
