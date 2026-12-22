@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useWallet } from '@/wallet/WalletProvider';
 import { shortAddress } from '@/lib/format';
 import { Wordmark } from '../brand/Wordmark';
 
-export type Place = 'home' | 'about' | 'guardian' | 'beneficiary';
+export type Place = 'home' | 'about' | 'guardian' | 'beneficiary' | 'connect';
 
 const PLACES: { key: Place; label: string; to: string }[] = [
   { key: 'home', label: 'Home', to: '/' },
@@ -31,24 +31,17 @@ function PlaceLink({ p, current, onGo }: { p: (typeof PLACES)[number]; current: 
   return <Link to={to} {...common}>{p.label}{here && <Stroke />}</Link>;
 }
 
-/** Connect opens the wallet picker; once connected it shows the address and leads to the vault. */
-function ConnectLink({ onGo }: { onGo?: () => void }) {
-  const { address, connect, connecting } = useWallet();
-  const navigate = useNavigate();
-  if (address) {
-    return (
-      <Link to="/app" className="al-nav__link" onClick={onGo} aria-label={`Open the vault, connected as ${address}`}>
-        {shortAddress(address)}
-      </Link>
-    );
-  }
+/** Connect leads to the closing page, where the wallet is connected; once connected it shows the address. */
+function ConnectLink({ current, onGo }: { current: Place; onGo?: () => void }) {
+  const { address } = useWallet();
+  const here = current === 'connect';
   return (
-    <button
-      type="button" className="al-nav__link" aria-busy={connecting || undefined}
-      onClick={async () => { onGo?.(); if (await connect()) navigate('/app'); }}
+    <Link
+      to="/connect" className="al-nav__link" onClick={onGo} aria-current={here ? 'page' : undefined}
+      aria-label={address ? `Connect, connected as ${address}` : undefined}
     >
-      {connecting ? 'Connecting' : 'Connect'}
-    </button>
+      {address ? shortAddress(address) : 'Connect'}{here && <Stroke />}
+    </Link>
   );
 }
 
@@ -74,7 +67,7 @@ export function SiteNav({ current }: { current: Place }) {
       <Wordmark />
       <ul className="al-nav__links">
         {PLACES.map((p) => <li key={p.key}><PlaceLink p={p} current={current} /></li>)}
-        <li><ConnectLink /></li>
+        <li><ConnectLink current={current} /></li>
       </ul>
       <button
         ref={toggle} type="button" className="al-btn al-btn--brush al-btn--small al-menu al-nav__end"
@@ -84,7 +77,7 @@ export function SiteNav({ current }: { current: Place }) {
       </button>
       <div id={sheetId} className="al-nav__sheet al-paper" data-open={open || undefined}>
         {PLACES.map((p) => <PlaceLink key={p.key} p={p} current={current} onGo={close} />)}
-        <ConnectLink onGo={close} />
+        <ConnectLink current={current} onGo={close} />
       </div>
     </nav>
   );

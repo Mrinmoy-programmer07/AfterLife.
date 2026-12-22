@@ -11,6 +11,7 @@ const About = lazy(() => import('./pages/About'));
 const OwnerPage = lazy(() => import('./pages/OwnerPage'));
 const GuardianPage = lazy(() => import('./pages/GuardianPage'));
 const BeneficiaryPage = lazy(() => import('./pages/BeneficiaryPage'));
+const ConnectPage = lazy(() => import('./pages/ConnectPage'));
 
 const fallback = <div className="container"><Loading rows={2} label="Loading page" /></div>;
 
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/guardian" element={<GuardianPage />} />
           <Route path="/beneficiary" element={<BeneficiaryPage />} />
+          <Route path="/connect" element={<ConnectPage />} />
           <Route element={<AppLayout />}>
             <Route path="/app" element={<RolePicker />} />
             <Route path="/owner" element={<OwnerPage />} />
