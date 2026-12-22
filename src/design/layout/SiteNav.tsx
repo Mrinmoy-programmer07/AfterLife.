@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { useWallet } from '@/wallet/WalletProvider';
 import { shortAddress } from '@/lib/format';
 import { Wordmark } from '../brand/Wordmark';

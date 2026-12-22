@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { LogoMark } from '@/components/Logo';
 
 /** The logo: the cherry-blossom mark and the name in brush lettering, linking home. */

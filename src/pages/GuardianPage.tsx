@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { isContractConfigured } from '@/config/network';
 import { actions } from '@/lib/contract';
 import { ledgersToDuration } from '@/lib/format';

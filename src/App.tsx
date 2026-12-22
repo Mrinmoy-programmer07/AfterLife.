@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { Toaster } from 'react-hot-toast';
 import { Loading } from './components/ui';
 import { SakuraTransition } from './design/motion/SakuraTransition';

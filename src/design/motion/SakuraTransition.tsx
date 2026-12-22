@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useLocation, type Location } from 'react-router-dom';
+import { useLocation, type Location } from 'react-router';
 import { gsap } from 'gsap';
 import { setTransitioning } from './gate';
 import { jumpToTop } from './smooth';

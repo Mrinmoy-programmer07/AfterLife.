@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { config, explorerLink, isContractConfigured } from '@/config/network';
 import { useWallet } from '@/wallet/WalletProvider';
 import { Address } from '@/components/ui';
