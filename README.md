@@ -36,12 +36,14 @@ src/
   config/network.ts      network presets and protocol constants
   lib/soroban.ts         RPC: simulate, sign, submit, poll, events
   lib/contract.ts        typed client for every contract method
+  lib/address.ts         account address check (apart from format.ts, so Home never loads the SDK)
   lib/protocolState.ts   the five-state machine, derived client side
   wallet/                Stellar Wallets Kit (Freighter, Albedo, xBull, Lobstr…)
   hooks/                 TanStack Query hooks and the transaction runner
-  three/                 3D: hourglass, owner strongbox, guardian lanterns and padlock, heir's coin tube, stars
-  pages/                 landing, owner, guardian, beneficiary
-  styles/                design tokens and component CSS
+  design/                the picture scroll: logo, characters, scenery, cherry trees, page frame
+  design/motion/         opening scene, page transition, smooth scroll, scroll-linked motion
+  pages/                 home, about, owner, guardian, beneficiary, connect
+  styles/                the app's controls; styles/scroll/ holds the picture scroll's tokens and scenes
 ```
 
 ## Run it
@@ -54,7 +56,7 @@ cp .env.example .env   # points at the current testnet contract
 pnpm dev
 ```
 
-Fund a testnet account with [Friendbot](https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot), open `/app`, and register with a two-minute threshold.
+Fund a testnet account with [Friendbot](https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot), open `/owner`, connect, and register with a two-minute threshold.
 
 ```bash
 pnpm typecheck   # TypeScript
@@ -113,7 +115,9 @@ Frontend fixes in the same rebuild: XLM amounts are parsed with BigInt instead o
 
 ## Design
 
-The interface was designed with [Hallmark](https://github.com/nutlope/hallmark) (theme: Kiln). The heat ramp in the CSS tokens marks only how close a vault is to execution, in the UI and in the 3D scenes, which read the same tokens. Every 3D canvas pauses off screen, holds a still frame under reduced motion, and has a visible pause control.
+The site is a samurai picture scroll: persimmon paper, sumi ink, cherry blossom and a plain red sun, in 2D (CSS, SVG, a little canvas and WebGL). The logo is a cherry blossom with a keyhole at its heart, and the first visit in a session opens through that keyhole; `/?opening` plays it again. Loops pause off screen, and under reduced motion the opening, the page transition and the scroll effects do not run.
+
+The wallet kit and the Stellar SDK are most of the code. They load only on the pages that use them, so keep imports of `lib/contract`, `lib/soroban` and `lib/address` out of Home, About, the nav and `components/ui.tsx`.
 
 Product facts for design work live in [PRODUCT.md](PRODUCT.md), read by [Impeccable](https://impeccable.style). To get its skill and design checks in Claude Code, run `npx impeccable install --providers=claude --scope=project --yes` and then `npx impeccable hooks on`.
 

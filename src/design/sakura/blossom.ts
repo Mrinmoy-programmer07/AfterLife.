@@ -2,8 +2,8 @@ import type { Bloom } from './SakuraBranch';
 
 /** A blossom's petal, five of them round a heart; shared by the page's sprite and the wood picture. */
 export const PETAL = 'M0 0C-5 -2 -6.6 -8.2 -2.3 -11.2L0 -9.5L2.3 -11.2C6.6 -8.2 5 -2 0 0Z';
-export const BUD_PETAL = 'M0 -6.5C3.6 -4.5 4 1 0 3.6C-4 1 -3.6 -4.5 0 -6.5Z';
-export const BUD_CALYX = 'M-2.6 2.2L0 5.6L2.6 2.2C1 3.4 -1 3.4 -2.6 2.2Z';
+const BUD_PETAL = 'M0 -6.5C3.6 -4.5 4 1 0 3.6C-4 1 -3.6 -4.5 0 -6.5Z';
+const BUD_CALYX = 'M-2.6 2.2L0 5.6L2.6 2.2C1 3.4 -1 3.4 -2.6 2.2Z';
 export const STAMENS = Array.from({ length: 9 }, (_, i) => {
   const a = (i / 9) * Math.PI * 2;
   return { x: Math.cos(a) * 4.1, y: Math.sin(a) * 4.1 };

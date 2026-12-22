@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   splitMs,
-  bpsToPercent, durationToLedgers, formatXlm, isAccountAddress,
+  bpsToPercent, durationToLedgers, formatXlm,
   ledgersToDuration, parseXlm, percentToBps, shortAddress,
 } from './format';
+import { isAccountAddress } from './address';
 
 describe('formatXlm', () => {
   it('formats whole and fractional XLM exactly', () => {

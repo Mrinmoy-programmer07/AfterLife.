@@ -13,7 +13,7 @@
 import { PROTOCOL } from '@/config/network';
 import type { Beneficiary, Protocol, VoteStatus } from './types';
 
-export type Phase = 'active' | 'warning' | 'pending' | 'executing' | 'completed';
+type Phase = 'active' | 'warning' | 'pending' | 'executing' | 'completed';
 
 export interface Reading {
   phase: Phase;
@@ -39,7 +39,7 @@ export const PHASE_LABEL: Record<Phase, string> = {
   completed: 'Completed',
 };
 
-export function entitlement(p: Protocol, b: Beneficiary): bigint {
+function entitlement(p: Protocol, b: Beneficiary): bigint {
   return (p.initialVaultBalance * BigInt(b.allocationBps)) / 10_000n;
 }
 

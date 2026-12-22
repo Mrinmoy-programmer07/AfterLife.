@@ -27,8 +27,6 @@
   --state-calm: #3e6b48;
   --state-warn: #a8450a;
   --state-urgent: #a82a0a;
-  /* the darker ground the hero's words sit on: washi reads 5.7:1 on its centre */
-  --dusk: rgba(150, 36, 6, 0.9);
   /* the painting darkens toward its corners */
   --vignette: rgba(169, 42, 8, 0.38);
   --shadow-sheet: 0 2px 3px rgba(70, 22, 4, 0.18), 0 28px 50px -24px rgba(70, 22, 4, 0.5);
@@ -52,7 +50,6 @@
   --measure: 1360px;
 
   /* shape */
-  --radius-seal: 4px;
   --radius-sheet: 6px;
   --radius-field: 8px;
   --radius-pill: 999px;
@@ -60,18 +57,12 @@
   /* motion */
   --dur-press: 160ms;
   --dur-enter: 1100ms;
-  --dur-gather: 720ms;
-  --dur-scatter: 980ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
   --ease-sway: cubic-bezier(0.45, 0, 0.55, 1);
 
   /* layers */
   --z-scene: 0;
-  --z-cast: 2;
-  --z-text: 3;
   --z-petals: 5;
   --z-sheet: 6;
   --z-nav: 50;
-  --z-transition: 100;
 }

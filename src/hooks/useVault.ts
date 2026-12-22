@@ -2,15 +2,16 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { isContractConfigured } from '@/config/network';
 import { ownerEvents, views } from '@/lib/contract';
-import { isAccountAddress } from '@/lib/format';
+import { isAccountAddress } from '@/lib/address';
 import { derive } from '@/lib/protocolState';
 import { latestLedger } from '@/lib/soroban';
 
 /** A ledger closes about every 5 s; polling at that pace keeps timers honest. */
-export function useLedger() {
+function useLedger(enabled: boolean) {
   return useQuery({
     queryKey: ['ledger'],
     queryFn: latestLedger,
+    enabled,
     refetchInterval: 5_000,
     staleTime: 4_000,
   });
@@ -28,9 +29,9 @@ export function useVault(owner: string | null | undefined) {
   const key = ['vault', owner] as const;
   const opts = { enabled, refetchInterval: POLL };
 
-  const ledger = useLedger();
   const protocol = useQuery({ ...opts, queryKey: [...key, 'protocol'], queryFn: () => views.protocol(owner!) });
   const registered = Boolean(protocol.data);
+  const ledger = useLedger(enabled && registered);
   const more = { ...opts, enabled: enabled && registered };
 
   const guardians = useQuery({ ...more, queryKey: [...key, 'guardians'], queryFn: () => views.guardians(owner!) });

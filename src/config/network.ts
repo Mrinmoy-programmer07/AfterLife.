@@ -1,6 +1,6 @@
 /** Network and contract configuration, read once from Vite env. */
 
-export type NetworkName = 'testnet' | 'mainnet';
+type NetworkName = 'testnet' | 'mainnet';
 
 const PRESETS = {
   testnet: {
@@ -28,8 +28,6 @@ export const config = {
   passphrase: preset.passphrase,
   explorer: preset.explorer,
   contractId: env.VITE_CONTRACT_ID ?? '',
-  nativeTokenId: env.VITE_NATIVE_TOKEN_ID ?? '',
-  platformWallet: env.VITE_PLATFORM_WALLET ?? '',
 } as const;
 
 export const isContractConfigured = /^C[A-Z2-7]{55}$/.test(config.contractId);

@@ -2,7 +2,8 @@ import { explorerLink } from '@/config/network';
 import { formatXlm, ledgersToDuration, shortAddress } from '@/lib/format';
 import type { ProtocolEvent } from '@/lib/types';
 import { useOwnerEvents } from '@/hooks/useVault';
-import { Empty, ErrorState, Loading } from '@/components/ui';
+import { Empty, Loading } from '@/components/ui';
+import { ErrorState } from '@/components/vault-ui';
 
 const amount = (v: unknown) => (typeof v === 'bigint' ? `${formatXlm(v)} XLM` : '');
 const who = (v: unknown) => (typeof v === 'string' ? shortAddress(v, 6) : '');

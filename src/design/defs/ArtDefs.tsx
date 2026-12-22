@@ -13,14 +13,6 @@ export function ArtDefs() {
           <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n" />
           <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" />
         </filter>
-        {/* dry brush: ragged edges and long streaks where the ink ran thin */}
-        <filter id="ink-dry" x="-6%" y="-14%" width="112%" height="128%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.24" numOctaves="2" seed="11" result="streak" />
-          <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -11 6.45" result="mask" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="2" result="rough" />
-          <feDisplacementMap in="SourceGraphic" in2="rough" scale="11" xChannelSelector="R" yChannelSelector="G" result="ragged" />
-          <feComposite in="ragged" in2="mask" operator="in" />
-        </filter>
         {/* the hero word: a loaded brush whose edges drag and whose long strokes run dry in streaks */}
         <filter id="ink-word" x="-4%" y="-10%" width="108%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency="0.006 0.22" numOctaves="2" seed="7" result="streak" />

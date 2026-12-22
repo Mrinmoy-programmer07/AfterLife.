@@ -6,7 +6,7 @@ import { Address, Contract, nativeToScVal, scValToNative, xdr } from '@stellar/s
 import { config } from '@/config/network';
 import { ContractError, contractEvents, invoke, simulateRead, type Signer } from './soroban';
 import type {
-  Beneficiary, ClaimInfo, Guardian, Protocol, ProtocolEvent, ReviveStatus, VestingType, VoteStatus,
+  Beneficiary, ClaimInfo, Guardian, Protocol, ProtocolEvent, VestingType, VoteStatus,
 } from './types';
 
 const contract = () => new Contract(config.contractId);
@@ -89,10 +89,6 @@ export const views = {
       alreadyClaimed: BigInt(m.already_claimed as bigint),
       vestedAmount: BigInt(m.vested_amount as bigint),
     }), { claimable: 0n, totalEntitlement: 0n, alreadyClaimed: 0n, vestedAmount: 0n }),
-  reviveStatus: (owner: string) =>
-    read<ReviveStatus>('get_revive_status', [addr(owner)],
-      ([canRevive, left]: [boolean, number]) => ({ canRevive, ledgersLeft: Number(left) }),
-      { canRevive: false, ledgersLeft: 0 }),
   /**
    * Guardian vote round. Contracts deployed before the vote existed lack
    * this method; for those a single confirmation declares death.

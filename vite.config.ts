@@ -17,14 +17,9 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    chunkSizeWarningLimit: 2500,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          stellar: ['@stellar/stellar-sdk'],
-        },
-      },
-    },
+    // the Stellar SDK and the wallet kit are large, but load only where a wallet or vault is used;
+    // leave the splitting to Rollup, as naming their chunks pulls shared helpers into them
+    chunkSizeWarningLimit: 700,
   },
   optimizeDeps: {
     include: ['@stellar/stellar-sdk', '@creit.tech/stellar-wallets-kit', 'buffer'],

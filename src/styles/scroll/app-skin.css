@@ -63,6 +63,7 @@
 [data-theme="scroll"] .stat dt { font: 500 14px/1.3 var(--font-gothic); color: var(--sumi-2); white-space: nowrap; }
 [data-theme="scroll"] .stat dd { margin: 0; }
 [data-theme="scroll"] .stat .figure { font-size: 28px; color: var(--sumi); }
+[data-theme="scroll"] .stat__note { color: var(--sumi-2); }
 [data-theme="scroll"] .stat .figure small { font: 500 15px/1 var(--font-gothic); color: var(--sumi-2); }
 
 [data-theme="scroll"] .meter { position: relative; height: 8px; border-radius: var(--radius-pill); background: var(--washi-2); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }

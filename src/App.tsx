@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { Loading } from './components/ui';
 import { SakuraTransition } from './design/motion/SakuraTransition';
 import { Opening } from './design/motion/Opening';
 import { useSmoothScroll } from './design/motion/smooth';
+import { loadKit } from './wallet/WalletProvider';
 
 // each page's code loads when it is first visited; the page transition fetches it while the
 // petals cover the screen, so the next page is ready when the paper lifts
@@ -28,6 +29,15 @@ const fallback = <div className="container"><Loading rows={2} label="Loading pag
 
 export default function App() {
   useSmoothScroll();
+  const { pathname } = useLocation();
+  // Home and About only tell the story; every other page has a Connect button, so once it has
+  // settled the wallet code is fetched ahead of the click
+  const connects = pathname !== '/' && pathname !== '/about';
+  useEffect(() => {
+    if (!connects) return;
+    const id = window.setTimeout(() => { loadKit().catch(() => {}); }, 1500);
+    return () => window.clearTimeout(id);
+  }, [connects]);
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>

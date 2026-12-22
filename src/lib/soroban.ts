@@ -7,7 +7,7 @@ import {
 } from '@stellar/stellar-sdk';
 import { config } from '@/config/network';
 
-export const server = new rpc.Server(config.rpcUrl, {
+const server = new rpc.Server(config.rpcUrl, {
   allowHttp: config.rpcUrl.startsWith('http://'),
 });
 
@@ -23,7 +23,7 @@ export class ContractError extends Error {
 }
 
 /** Pulls `Error(Contract, #8)` out of a simulation or result message. */
-export function toError(raw: unknown): Error {
+function toError(raw: unknown): Error {
   const text = typeof raw === 'string' ? raw : raw instanceof Error ? raw.message : JSON.stringify(raw);
   const m = /Error\(Contract, #(\d+)\)/.exec(text);
   return m ? new ContractError(Number(m[1]), text) : new Error(text);

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { PROTOCOL } from '@/config/network';
 import { actions } from '@/lib/contract';
-import { bpsToPercent, formatXlm, isAccountAddress, ledgersToDuration, percentToBps } from '@/lib/format';
+import { bpsToPercent, formatXlm, ledgersToDuration, percentToBps } from '@/lib/format';
+import { isAccountAddress } from '@/lib/address';
 import type { Beneficiary, Protocol, VestingType } from '@/lib/types';
 import { useTx } from '@/hooks/useTx';
 import { useWallet } from '@/wallet/WalletProvider';

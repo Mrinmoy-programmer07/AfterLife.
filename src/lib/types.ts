@@ -42,11 +42,6 @@ export interface VoteStatus {
   required: number;
 }
 
-export interface ReviveStatus {
-  canRevive: boolean;
-  ledgersLeft: number;
-}
-
 export interface ProtocolEvent {
   id: string;
   kind: string;

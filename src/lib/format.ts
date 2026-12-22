@@ -1,7 +1,6 @@
-import { StrKey } from '@stellar/stellar-sdk';
 import { PROTOCOL } from '@/config/network';
 
-export const STROOPS_PER_XLM = 10_000_000n;
+const STROOPS_PER_XLM = 10_000_000n;
 const XLM_DECIMALS = 7;
 
 /** Stroops to an XLM string, exact, grouped, trimmed to `maxFraction` digits. */
@@ -74,9 +73,4 @@ export function percentToBps(input: string): number | null {
 export function shortAddress(addr: string, chars = 4): string {
   if (!addr || addr.length <= chars * 2 + 1) return addr;
   return `${addr.slice(0, chars)}…${addr.slice(-chars)}`;
-}
-
-/** A G… account address with a valid checksum. */
-export function isAccountAddress(addr: string): boolean {
-  return StrKey.isValidEd25519PublicKey(addr.trim());
 }

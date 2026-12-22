@@ -8,7 +8,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import { WalletProvider } from './wallet/WalletProvider';
 import App from './App';
-import './styles/controls.css';
 import './styles/app.css';
 
 const queryClient = new QueryClient({
