@@ -68,6 +68,24 @@ fn live_votes(env: &Env, owner: &Address, guardians: &Vec<Guardian>) -> Vec<Addr
     out
 }
 
+/// (total entitlement, vested so far) for a beneficiary at ledger `now`.
+/// Shared by `claim` and `get_claimable` so the two can never disagree.
+fn vesting(p: &Protocol, b: &Beneficiary, now: u32) -> (i128, i128) {
+    let entitlement = (p.initial_vault_balance * b.allocation_bps as i128) / BPS as i128;
+    let elapsed = now.saturating_sub(p.vesting_start_ledger);
+    let vested = if elapsed >= b.vesting_duration_ledgers {
+        entitlement
+    } else {
+        match b.vesting_type {
+            VestingType::Cliff => 0,
+            VestingType::Linear => {
+                (entitlement * elapsed as i128) / b.vesting_duration_ledgers as i128
+            }
+        }
+    };
+    (entitlement, vested)
+}
+
 /// End of the revival window (exclusive).
 fn grace_end(p: &Protocol) -> u32 {
     p.death_declaration_ledger
@@ -457,5 +475,61 @@ impl AfterLifeContract {
 
         env.events()
             .publish((symbol_short!("dead"), owner), now);
+    }
+
+    // -----------------------------------------------------------------------
+    // Beneficiary: claim
+    // -----------------------------------------------------------------------
+
+    /// Claims everything vested so far from `owner`'s vault. 10% goes to the
+    /// platform treasury, the rest to the beneficiary.
+    pub fn claim(env: Env, caller: Address, owner: Address) {
+        caller.require_auth();
+        storage::bump_instance(&env);
+
+        let protocol = load(&env, &owner);
+        if !protocol.is_dead {
+            panic_with_error!(&env, Error::ProtocolActive);
+        }
+        if protocol.vesting_start_ledger == 0 {
+            panic_with_error!(&env, Error::VestingNotStarted);
+        }
+
+        let mut beneficiaries = storage::get_beneficiaries(&env, &owner);
+        let idx = beneficiaries
+            .iter()
+            .position(|b| b.wallet == caller)
+            .unwrap_or_else(|| panic_with_error!(&env, Error::NotBeneficiary)) as u32;
+        let mut b = beneficiaries.get(idx).unwrap();
+
+        let (_, vested) = vesting(&protocol, &b, env.ledger().sequence());
+        if vested <= b.amount_claimed {
+            panic_with_error!(&env, Error::NothingToClaim);
+        }
+        let claimable = vested - b.amount_claimed;
+
+        let balance = storage::get_balance(&env, &owner);
+        if balance < claimable {
+            panic_with_error!(&env, Error::VaultInsolvency);
+        }
+
+        let fee = (claimable * PLATFORM_FEE_BPS) / BPS as i128;
+        let payout = claimable - fee;
+
+        // Effects before interactions
+        b.amount_claimed += claimable;
+        beneficiaries.set(idx, b);
+        storage::set_beneficiaries(&env, &owner, &beneficiaries);
+        storage::set_balance(&env, &owner, &(balance - claimable));
+
+        let xlm = token::Client::new(&env, &storage::native_token(&env));
+        let vault = env.current_contract_address();
+        xlm.transfer(&vault, &caller, &payout);
+        if fee > 0 {
+            xlm.transfer(&vault, &storage::platform_wallet(&env), &fee);
+        }
+
+        env.events()
+            .publish((symbol_short!("claim"), owner, caller), claimable);
     }
 }
