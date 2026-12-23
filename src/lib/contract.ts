@@ -195,10 +195,16 @@ const MESSAGES: Record<number, string> = {
   28: 'You already confirmed inactivity in this round.',
 };
 
+/** The text of anything thrown. The wallet kit throws plain { code, message } objects, not Errors. */
+function messageOf(err: unknown): string {
+  if (typeof err === 'object' && err !== null && 'message' in err) return String(err.message);
+  return String(err);
+}
+
 /** A sentence for any error thrown by views or actions. */
 export function explain(err: unknown): string {
   if (err instanceof ContractError) return MESSAGES[err.code] ?? `The contract refused (code ${err.code}).`;
-  const msg = err instanceof Error ? err.message : String(err);
+  const msg = messageOf(err);
   if (/reject|declin|denied|cancel/i.test(msg)) return 'You declined the request in your wallet.';
   if (/Failed to fetch|NetworkError|timeout/i.test(msg)) return 'Could not reach the Stellar RPC. Check your connection and try again.';
   return msg.length > 220 ? `${msg.slice(0, 220)}…` : msg;
