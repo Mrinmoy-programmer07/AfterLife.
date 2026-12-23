@@ -104,25 +104,37 @@ export async function latestLedger(): Promise<number> {
   return (await server.getLatestLedger()).sequence;
 }
 
+/** The RPC searches at most this many ledgers per request, and says nothing about the rest. */
+const EVENT_SPAN = 10_000;
+
+/** Pages of events whose ledgers have all closed: they can no longer change. */
+const closedPages = new Map<string, rpc.Api.EventResponse[]>();
+
 /**
- * Contract events whose second topic matches `topic1` (base64 ScVal), newest
- * first. RPC keeps a limited window, so the start ledger steps down until
- * the node accepts it.
+ * Every event the RPC still keeps (about a week) whose second topic is `topic1`, newest first.
+ * Read in fixed pages side by side; only the page still filling is asked for again.
  */
-export async function contractEvents(contractId: string, topic1: string, limit = 50) {
-  const latest = await latestLedger();
+export async function contractEvents(contractId: string, topic1: string) {
+  const { latestLedger: latest, oldestLedger: oldest } = await server.getHealth();
   const filters: rpc.Api.EventFilter[] = [
     { type: 'contract', contractIds: [contractId], topics: [['*', topic1]] },
     { type: 'contract', contractIds: [contractId], topics: [['*', topic1, '*']] },
   ];
-  let lastError: unknown;
-  for (const back of [120_960, 17_280, 2_000]) {
-    try {
-      const res = await server.getEvents({ startLedger: Math.max(1, latest - back), filters, limit });
-      return res.events.slice().reverse();
-    } catch (err) {
-      lastError = err;
-    }
+  const page = async (start: number) => {
+    const key = `${contractId}:${topic1}:${start}`;
+    const kept = closedPages.get(key);
+    if (kept) return kept;
+    // the oldest ledgers are dropped as we ask, so stay a little clear of the edge
+    const { events } = await server.getEvents({ startLedger: Math.max(start, oldest + 10), filters, limit: 1_000 });
+    const own = events.filter((e) => e.ledger < start + EVENT_SPAN);
+    if (start + EVENT_SPAN <= latest) closedPages.set(key, own);
+    return own;
+  };
+  const starts: number[] = [];
+  for (let at = Math.floor(latest / EVENT_SPAN) * EVENT_SPAN; at + EVENT_SPAN > oldest + 10; at -= EVENT_SPAN) starts.push(at);
+  try {
+    return (await Promise.all(starts.map(page))).flatMap((events) => events.slice().reverse());
+  } catch (err) {
+    throw toError(err);
   }
-  throw toError(lastError);
 }
