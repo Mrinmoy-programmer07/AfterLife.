@@ -11,11 +11,13 @@ If you go silent, your guardians confirm it and your heirs receive what you set 
 
 [![CI](../../actions/workflows/ci.yml/badge.svg?branch=main)](../../actions/workflows/ci.yml)
 
-[Contract](#contract-addresses) · [Screenshots](#screenshots) · [System flow](#system-flow) · [Architecture](#architecture) · [Run it](#run-it) · [Contract API](#contract-api)
+**[Open the app](https://after-life-delta.vercel.app)** · [Contract](#contract-addresses) · [Screenshots](#screenshots) · [System flow](#system-flow) · [Architecture](#architecture) · [Run it](#run-it) · [Contract API](#contract-api)
 
 </div>
 
 ![The AfterLife home page: the owner, a samurai, stands before a red sun](docs/screenshots/home.webp)
+
+**Live on testnet:** [after-life-delta.vercel.app](https://after-life-delta.vercel.app). Set your wallet to testnet before you connect.
 
 > [!WARNING]
 > Testnet software. The contract has not been audited. Do not store real value.
