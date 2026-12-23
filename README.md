@@ -157,7 +157,7 @@ flowchart LR
         Client --> Pipe
         Pipe -->|"sign request"| Kit
     end
-    Wallet["Wallet<br/>Freighter, Albedo, xBull..."]
+    Wallet["Wallet<br/>Varial, Albedo, xBull..."]
     subgraph Stellar["Stellar testnet"]
         RPC["Soroban RPC"]
         Horizon["Horizon<br/>ledger close times"]
@@ -216,7 +216,7 @@ docs/screenshots/        the pictures in this README
 
 ## Run it
 
-You need Node 22, pnpm 9, and a Stellar wallet such as [Freighter](https://freighter.app) set to testnet.
+You need Node 22, pnpm 9, and a Stellar wallet such as [Varial](https://varialwallet.com) (formerly Freighter) set to testnet.
 
 ```bash
 git clone https://github.com/Mrinmoy-programmer07/AfterLife..git afterlife

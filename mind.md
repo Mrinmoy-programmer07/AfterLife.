@@ -14,7 +14,7 @@
 | **Target Chain** | Stellar (Soroban) — Testnet initially |
 | **Contract Language** | Rust (soroban-sdk → compiled to WebAssembly) |
 | **Frontend Stack** | React 18 + TypeScript + Vite + GSAP |
-| **Wallet Integration** | Freighter, Albedo, xBull via Stellar Wallets Kit |
+| **Wallet Integration** | Varial (formerly Freighter), Albedo, xBull via Stellar Wallets Kit |
 | **GitHub Repo** | https://github.com/Mrinmoy-programmer07/AfterLife..git |
 | **Testnet contract** | `CA4N2DMPCWZ4FQR56FKHTYQ7CRD37RGWIGYFRICKO7FRI5Z223W2UJCS` |
 
@@ -161,7 +161,7 @@ character (Owner, Guardian, Beneficiary). All 2D; the scenes live in `src/design
 | Stage | Network | Notes |
 |---|---|---|
 | Dev | `soroban-env` local | `stellar contract deploy --network local` |
-| Testing | Stellar Testnet | Freighter configured for testnet |
+| Testing | Stellar Testnet | Varial configured for testnet |
 | Production | Stellar Mainnet | After full audit |
 
 ---
@@ -200,7 +200,7 @@ character (Owner, Guardian, Beneficiary). All 2D; the scenes live in `src/design
 |---|---|
 | Soroban storage auto-expiry | Use `extend_ttl()` on critical storage entries |
 | Ledger count drift | Document conversion: 1 day ≈ 17,280 ledgers |
-| Freighter wallet availability | Fallback prompts for Albedo/xBull |
+| Varial wallet availability | Fallback prompts for Albedo/xBull |
 | Large state on-chain | Use `Persistent` storage wisely; avoid storing full arrays |
 
 ---

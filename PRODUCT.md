@@ -24,7 +24,7 @@ The contract enforces the plan without anyone holding the funds: no custodian, n
 
 ## Operating Context
 
-- Owners use a browser and a Stellar wallet (Freighter, xBull, Albedo and others through Stellar Wallets Kit). Every action is a signed transaction.
+- Owners use a browser and a Stellar wallet (Varial, formerly Freighter, xBull, Albedo and others through Stellar Wallets Kit). Every action is a signed transaction.
 - Guardians and beneficiaries open the app with the owner's address (shared link `?owner=G…`) and connect their own wallet.
 - The state is read live from the contract: Active, Warning (70% of the period gone), Pending (time is up, waiting for guardians), Executing (beneficiaries claiming), Completed.
 

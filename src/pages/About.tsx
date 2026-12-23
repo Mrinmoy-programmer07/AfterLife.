@@ -240,7 +240,7 @@ function Begin() {
           voice="A wallet, some test XLM, and two minutes to try it."
         />
         <dl className="ab-needs">
-          <div><dt>A Stellar wallet</dt><dd>Freighter, Albedo, xBull or Lobstr</dd></div>
+          <div><dt>A Stellar wallet</dt><dd>Varial (formerly Freighter), Albedo, xBull or Lobstr</dd></div>
           <div>
             <dt>A funded account</dt>
             <dd>On testnet, <a className="al-link" href="https://developers.stellar.org/docs/learn/fundamentals/networks#friendbot" target="_blank" rel="noreferrer">Friendbot</a> sends free test XLM</dd>

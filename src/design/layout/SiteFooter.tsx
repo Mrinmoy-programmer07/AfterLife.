@@ -1,6 +1,6 @@
 import { config, explorerLink, isContractConfigured } from '@/config/network';
 
-export const REPO = 'https://github.com/Mrinmoy-programmer07/AfterLife';
+export const REPO = 'https://github.com/Mrinmoy-programmer07/AfterLife.';
 
 /** The closing band: one brush line, the outside links and the testnet notice. */
 export function SiteFooter() {
