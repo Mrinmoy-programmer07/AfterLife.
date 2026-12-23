@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { seeded } from '../seeded';
 
@@ -135,7 +135,8 @@ function Mist({ half }: { half: Half }) {
 /** Joins every scene of a page (and the footer) to the next with mist. */
 export function Seams({ page }: { page: RefObject<HTMLElement> }) {
   const [halves, setHalves] = useState<Half[]>([]);
-  useLayoutEffect(() => {
+  // not a layout effect: those run before the page around this one has its ref
+  useEffect(() => {
     const root = page.current;
     const main = root?.querySelector('main');
     if (!root || !main) return;
