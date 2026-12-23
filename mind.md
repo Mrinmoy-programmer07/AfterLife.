@@ -16,7 +16,7 @@
 | **Frontend Stack** | React 18 + TypeScript + Vite + GSAP |
 | **Wallet Integration** | Varial (formerly Freighter), Albedo, xBull via Stellar Wallets Kit |
 | **GitHub Repo** | https://github.com/Mrinmoy-programmer07/AfterLife..git |
-| **Testnet contract** | `CA4N2DMPCWZ4FQR56FKHTYQ7CRD37RGWIGYFRICKO7FRI5Z223W2UJCS` |
+| **Testnet contract** | `CBH7MXBVFTBCCS4UI43W3D4YS4NS3NNYORLYVHDQ3R4NJZO3B7HELGHU` |
 
 ---
 
@@ -190,6 +190,8 @@ character (Owner, Guardian, Beneficiary). All 2D; the scenes live in `src/design
   3D: hourglass (inactivity timer), strongbox (owner: deposit, clock, check-in), lanterns and padlock (guardian vote), coin tube and tray (heir: vesting and claims), stars + ember dust; all share one studio (Studio.tsx) and materials (materials.tsx).
 - Redeployed to testnet with `scripts/deploy.sh`: `CA4N2DMPCWZ4FQR56FKHTYQ7CRD37RGWIGYFRICKO7FRI5Z223W2UJCS`,
   replacing `CD7RLGB56JISA45WJMFCGFASGO2CTZBFUPEPWDH62WWHBIMQHUFFPNRA`.
+- Redeployed again, same code, so the 10% fee goes to the admin wallet
+  `GDC347XD3YFOE4V53HZUEEXCBRL3AUAASZE7U6WPBFKHVXWRZBXI2YY5`: `CBH7MXBVFTBCCS4UI43W3D4YS4NS3NNYORLYVHDQ3R4NJZO3B7HELGHU`.
 - To do: raise MIN_THRESHOLD / GRACE before mainnet; audit.
 
 ---

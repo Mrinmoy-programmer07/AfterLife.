@@ -35,9 +35,9 @@ Network: **Stellar testnet** (`Test SDF Network ; September 2015`)
 
 | Contract | Address |
 | --- | --- |
-| **AfterLife** | [`CA4N2DMPCWZ4FQR56FKHTYQ7CRD37RGWIGYFRICKO7FRI5Z223W2UJCS`](https://stellar.expert/explorer/testnet/contract/CA4N2DMPCWZ4FQR56FKHTYQ7CRD37RGWIGYFRICKO7FRI5Z223W2UJCS) |
+| **AfterLife** | [`CBH7MXBVFTBCCS4UI43W3D4YS4NS3NNYORLYVHDQ3R4NJZO3B7HELGHU`](https://stellar.expert/explorer/testnet/contract/CBH7MXBVFTBCCS4UI43W3D4YS4NS3NNYORLYVHDQ3R4NJZO3B7HELGHU) |
 | Native XLM (Stellar Asset Contract) | [`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`](https://stellar.expert/explorer/testnet/contract/CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) |
-| Platform treasury (receives the claim fee) | [`GDMZTVFVYFJHBABTPEAOQSMKVUA2UOAYLPWVZSO334KCE3B2GHSPP6DE`](https://stellar.expert/explorer/testnet/account/GDMZTVFVYFJHBABTPEAOQSMKVUA2UOAYLPWVZSO334KCE3B2GHSPP6DE) |
+| Admin wallet (receives the 10% claim fee) | [`GDC347XD3YFOE4V53HZUEEXCBRL3AUAASZE7U6WPBFKHVXWRZBXI2YY5`](https://stellar.expert/explorer/testnet/account/GDC347XD3YFOE4V53HZUEEXCBRL3AUAASZE7U6WPBFKHVXWRZBXI2YY5) |
 
 The contract is built from the source in this repository and deployed with [`scripts/deploy.sh`](scripts/deploy.sh). Wasm SHA-256: `c4f4c52fd2e479b62e3528b31ffaa52caef01ce42e471a496167aedfd283e602`.
 
@@ -256,7 +256,8 @@ cd contracts && cargo test --package afterlife && cd ..
 
 # deploy: the key stays in the Stellar CLI's keystore
 stellar keys generate deployer --network testnet --fund
-scripts/deploy.sh deployer testnet
+# PLATFORM_WALLET receives the 10% fee and cannot be changed later; left out, it is the deployer
+PLATFORM_WALLET=G... scripts/deploy.sh deployer testnet
 ```
 
 The script builds the wasm, deploys it with the native XLM token and the treasury as constructor arguments, and writes the new addresses to `.env`.

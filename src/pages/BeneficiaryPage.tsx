@@ -98,7 +98,11 @@ function Claim({ owner, info }: { owner: string; info: ClaimInfo }) {
             You receive {formatXlm(info.claimable - cut, 7)} XLM. The 10% fee, {formatXlm(cut, 7)} XLM, goes to the platform treasury.
           </p>
         ) : (
-          <p className="muted">{info.vestedAmount >= info.totalEntitlement && info.totalEntitlement > 0n ? 'You have claimed everything you were left.' : 'Nothing new has vested since your last claim.'}</p>
+          <p className="muted">
+            {info.vestedAmount >= info.totalEntitlement && info.totalEntitlement > 0n ? 'You have claimed everything you were left.'
+              : info.alreadyClaimed > 0n ? 'Nothing new has vested since your last claim.'
+              : 'Nothing has vested yet.'}
+          </p>
         )}
         <button
           type="button" className="al-btn al-btn--brush" disabled={info.claimable <= 0n || busy !== null} aria-busy={busy === 'Claim'}
