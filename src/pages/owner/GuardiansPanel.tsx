@@ -48,17 +48,17 @@ export function GuardiansPanel({ guardians, votes, frozen }: { guardians: Guardi
         </Empty>
       ) : (
         <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr><th scope="col">Name</th><th scope="col">Wallet</th><th scope="col">This round</th><th scope="col">Lock</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr>
+          <table role="table" className="table">
+            <thead role="rowgroup">
+              <tr role="row"><th role="columnheader" scope="col">Name</th><th role="columnheader" scope="col">Wallet</th><th role="columnheader" scope="col">This round</th><th role="columnheader" scope="col">Lock</th><th role="columnheader" scope="col"><span className="visually-hidden">Actions</span></th></tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {guardians.map((g) => (
-                <tr key={g.wallet}>
-                  <th scope="row" className="row-name">{g.name}</th>
-                  <td><Address value={g.wallet} /></td>
-                  <td>{votes.voters.includes(g.wallet) ? 'Voted' : <span className="muted">No vote</span>}</td>
-                  <td>
+                <tr role="row" key={g.wallet}>
+                  <th role="rowheader" scope="row" className="row-name">{g.name}</th>
+                  <td role="cell" data-label="Wallet"><Address value={g.wallet} /></td>
+                  <td role="cell" data-label="This round">{votes.voters.includes(g.wallet) ? 'Voted' : <span className="muted">No vote</span>}</td>
+                  <td role="cell" data-label="Lock">
                     <span className={g.isFixed ? undefined : 'muted'}>{g.isFixed ? 'Locked' : 'Removable'}</span>{' '}
                     <button
                       type="button" className="link" disabled={frozen || busy !== null}
@@ -68,7 +68,7 @@ export function GuardiansPanel({ guardians, votes, frozen }: { guardians: Guardi
                       {g.isFixed ? 'Unlock' : 'Lock'}
                     </button>
                   </td>
-                  <td className="num">
+                  <td role="cell" className="num">
                     <button type="button" className="btn btn--sm btn--danger" disabled={frozen || g.isFixed || busy !== null} onClick={() => remove(g)}>
                       {confirming === g.wallet ? 'Confirm remove' : 'Remove'}
                     </button>
@@ -88,7 +88,7 @@ export function GuardiansPanel({ guardians, votes, frozen }: { guardians: Guardi
           </div>
           <div className="field addrow__wide">
             <label htmlFor="g-wallet">Stellar address</label>
-            <input id="g-wallet" className="input input--mono" value={wallet} onChange={(e) => setWallet(e.target.value)} placeholder="G…" spellCheck={false} autoComplete="off" aria-invalid={error ? 'true' : undefined} aria-describedby="g-help" />
+            <input id="g-wallet" className="input input--mono" value={wallet} onChange={(e) => setWallet(e.target.value)} placeholder="G…" spellCheck={false} autoComplete="off" autoCapitalize="characters" autoCorrect="off" aria-invalid={error ? 'true' : undefined} aria-describedby="g-help" />
           </div>
           <button type="submit" className="btn btn--sm addrow__btn" disabled={busy !== null} aria-busy={busy === 'Add guardian'}>Add guardian</button>
           <p id="g-help" className="help addrow__help" data-tone={error ? 'error' : undefined} aria-live="polite">{error}</p>

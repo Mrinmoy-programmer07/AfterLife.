@@ -117,5 +117,43 @@
 
 @media (max-width: 600px) {
   [data-theme="scroll"] .lookup__row { flex-direction: column; }
+  /* figures in pairs; an odd one out takes the line to itself */
+  [data-theme="scroll"] .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-theme="scroll"] .stat { padding-inline: var(--space-4); }
+  [data-theme="scroll"] .stat:nth-child(odd) { padding-left: 0; border-left: 0; }
+  [data-theme="scroll"] .stat:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  [data-theme="scroll"] .stat:nth-child(odd):last-child { grid-column: 1 / -1; }
+}
+
+/* a list under a finger, still a table: its links are a finger tall and its addresses stay whole */
+@media (min-width: 761px) and (max-width: 960px), (min-width: 761px) and (pointer: coarse) {
+  [data-theme="scroll"] .table td :is(a, .link) { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+}
+
+/* a list on a phone: each row becomes a card, every value beside the name of its column */
+@media (max-width: 760px) {
+  [data-theme="scroll"] .table, [data-theme="scroll"] .table tbody { display: block; }
+  [data-theme="scroll"] .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-theme="scroll"] .table tr { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding-block: var(--space-3); border-bottom: 1px solid var(--rule); }
+  [data-theme="scroll"] .table tbody tr:first-child { border-top: 2px solid var(--sumi); }
+  [data-theme="scroll"] .table tbody tr:last-child { border-bottom: 0; }
+  [data-theme="scroll"] .table td, [data-theme="scroll"] .table tbody th.row-name { display: block; padding: 0; border: 0; text-align: left; }
+  [data-theme="scroll"] .table tbody th.row-name { padding-block: var(--space-1); font-size: 18px; white-space: normal; overflow-wrap: anywhere; }
+  [data-theme="scroll"] .table td:empty { display: none; }
+  [data-theme="scroll"] .table td[data-label] { position: relative; min-height: 32px; padding: 4px 0 4px 6.5rem; font-size: 16px; line-height: 24px; }
+  [data-theme="scroll"] .table td[data-label]::before { content: attr(data-label); position: absolute; left: 0; color: var(--sumi-2); font-size: 15px; }
+  [data-theme="scroll"] .table td :is(a, .link) { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; }
+  [data-theme="scroll"] .table td .link { margin-left: var(--space-3); padding-inline: var(--space-2); }
+  [data-theme="scroll"] .table td .btn { min-height: 44px; margin-top: var(--space-2); }
+  @media (max-width: 370px) { [data-theme="scroll"] .table td[data-label] { padding-left: 5.25rem; } }
+
+  /* the record: what happened and its link, then the detail, then when and on which ledger */
+  [data-theme="scroll"] .table--log tr { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-4); }
+  [data-theme="scroll"] .table--log .log__link { grid-area: 1 / 2; justify-self: end; }
+  [data-theme="scroll"] .table--log .log__link a { margin-block: -8px; padding-left: var(--space-4); }
+  [data-theme="scroll"] .table--log .log__detail { grid-column: 1 / -1; font-size: 16px; }
+  [data-theme="scroll"] .table--log .log__when { grid-column: 1; }
+  [data-theme="scroll"] .table--log .log__ledger { grid-column: 2; justify-self: end; color: var(--sumi-2); }
+  [data-theme="scroll"] .table--log .log__ledger::before { content: "Ledger "; }
+  [data-theme="scroll"] .table--log :is(.log__when, .log__ledger) { grid-row: 3; font-size: 14px; }
 }

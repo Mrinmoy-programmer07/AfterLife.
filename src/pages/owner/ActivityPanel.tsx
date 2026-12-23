@@ -44,18 +44,18 @@ export function ActivityPanel({ owner }: { owner: string }) {
         : events.data.length === 0 ? <Empty title="No events in the RPC window"><p>Older activity is still on the ledger; the explorer shows it.</p></Empty>
         : (
           <div className="table-wrap">
-            <table className="table">
-              <thead><tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col" className="num">Ledger</th><th scope="col">When</th><th scope="col"><span className="visually-hidden">Transaction</span></th></tr></thead>
-              <tbody>
+            <table role="table" className="table table--log">
+              <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Event</th><th role="columnheader" scope="col">Detail</th><th role="columnheader" scope="col" className="num">Ledger</th><th role="columnheader" scope="col">When</th><th role="columnheader" scope="col"><span className="visually-hidden">Transaction</span></th></tr></thead>
+              <tbody role="rowgroup">
                 {events.data.slice(0, 25).map((e) => {
                   const [title, detail] = describe(e);
                   return (
-                    <tr key={e.id}>
-                      <th scope="row" className="row-name">{title}</th>
-                      <td className="muted">{detail}</td>
-                      <td className="num">{e.ledger.toLocaleString('en-US')}</td>
-                      <td className="muted"><time dateTime={e.closedAt}>{new Date(e.closedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</time></td>
-                      <td className="num"><a href={explorerLink.tx(e.txHash)} target="_blank" rel="noreferrer">View</a></td>
+                    <tr role="row" key={e.id}>
+                      <th role="rowheader" scope="row" className="row-name">{title}</th>
+                      <td role="cell" className="muted log__detail">{detail}</td>
+                      <td role="cell" className="num log__ledger">{e.ledger.toLocaleString('en-US')}</td>
+                      <td role="cell" className="muted log__when"><time dateTime={e.closedAt}>{new Date(e.closedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</time></td>
+                      <td role="cell" className="num log__link"><a href={explorerLink.tx(e.txHash)} target="_blank" rel="noreferrer">View</a></td>
                     </tr>
                   );
                 })}

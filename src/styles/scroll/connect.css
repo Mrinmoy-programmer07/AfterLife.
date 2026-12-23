@@ -52,12 +52,27 @@
 @keyframes cn-settle { from { transform: scale(1.07); } }
 @keyframes cn-rise { from { opacity: 0; transform: translateY(10px); } }
 
-@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+@media (max-aspect-ratio: 5/4), (max-width: 760px) and (min-height: 501px) {
   .cn-hero { --focus: 0.42; flex-direction: column; align-items: stretch; height: auto; }
   .cn-hero__words { order: -1; width: auto; margin: 0; padding: 112px var(--gutter) var(--space-8); }
   .cn-hero__stage { position: relative; inset: auto; height: min(118vw, 64svh); flex: none;; -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
   .cn-hero__stage::before { content: none; }
   .cn-hero__end { font-size: clamp(40px, 11vw, 80px); }
+}
+
+/* a phone on its side: a lower painting, the words beginning under the nav */
+@media (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  .cn-hero { align-items: flex-start; height: max(100svh, 440px); }
+  .cn-hero__words { width: 38%; padding-block: 84px var(--space-8); }
+  .cn-hero__end { font-size: 40px; }
+  .cn-hero__owner { left: 32%; }
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  .cn-wallet__off, .cn-wallet__next { display: inline-flex; align-items: center; min-height: 44px; }
+  .cn-write__links { gap: 0 var(--space-8); }
+  .cn-write__links li { display: flex; }
+  .cn-write__links a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
 /* ---------- three parts ---------- */

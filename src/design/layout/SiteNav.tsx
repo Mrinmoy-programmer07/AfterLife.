@@ -51,14 +51,21 @@ export function SiteNav({ current }: { current: Place }) {
   const [open, setOpen] = useState(false);
   const sheetId = useId();
   const toggle = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { setOpen(false); toggle.current?.focus(); }
     };
+    // a tap anywhere else puts the menu away
+    const onTap = (e: PointerEvent) => {
+      const at = e.target as Node;
+      if (!sheet.current?.contains(at) && !toggle.current?.contains(at)) setOpen(false);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onTap);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onTap); };
   }, [open]);
 
   const close = () => setOpen(false);
@@ -76,7 +83,7 @@ export function SiteNav({ current }: { current: Place }) {
       >
         {open ? 'Close' : 'Menu'}
       </button>
-      <div id={sheetId} className="al-nav__sheet al-paper" data-open={open || undefined}>
+      <div ref={sheet} id={sheetId} className="al-nav__sheet al-paper" data-open={open || undefined}>
         {PLACES.map((p) => <PlaceLink key={p.key} p={p} current={current} onGo={close} />)}
         <ConnectLink current={current} onGo={close} />
       </div>

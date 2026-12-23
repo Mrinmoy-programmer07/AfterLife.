@@ -78,23 +78,39 @@
 @keyframes hero-step { from { opacity: 0; transform: translate(-38%, calc(var(--u) * 2)); } }
 @keyframes hero-settle { from { opacity: 0; } }
 
-/* ---------- tall screens: the painting on top, the words on the hill below ---------- */
-@media (max-aspect-ratio: 5/4), (max-width: 760px) {
-  .hero { --u: min(0.74svh, 1.22vw); --axis: 50%; height: auto; min-height: 0; display: flex; flex-direction: column; }
-  .hero__stage { position: relative; inset: auto; height: calc(var(--u) * 100); flex: none; }
-  .hero__word { bottom: calc(var(--u) * 66); }
+/*
+ * ---------- tall screens: the painting fills the first screen, the words on the hill below ----------
+ * The stage takes whatever height the words leave. --u is then the size at which the name, a line
+ * 94vw wide, fits between the nav and his helmet, so nothing covers it.
+ */
+@media (max-aspect-ratio: 5/4), (max-width: 760px) and (min-height: 501px) {
+  .hero { --u: min(1.5vw, (100cqh - var(--bar) - 18vw) / 84); --axis: 47%; height: auto; min-height: 100svh; display: grid; grid-template: minmax(340px, 1fr) auto / minmax(0, 1fr); }
+  .hero__stage { position: relative; inset: auto; container-type: size; }
+  .hero__word { z-index: 5; left: 50%; bottom: calc(var(--u) * 82 + 8.5vw); width: 92vw; }
   .hero__ridge--right { width: calc(var(--u) * 74); height: calc(var(--u) * 34); }
   .hero__ridge--left { width: calc(var(--u) * 56); }
   .hero__temple--hall, .hero__temple--small, .hero__cloud--right { display: none; }
-  /* the branches frame the owner, never cross his face */
-  .hero__branch--tl { width: calc(var(--u) * 30); top: max(calc(var(--u) * 13), var(--bar)); }
-  .hero__branch--tr { width: calc(var(--u) * 32); top: max(calc(var(--u) * 12), var(--bar)); }
+  /* the boughs frame the painting from behind the name, and never cross his face */
+  .hero__branch--tl { width: 34vw; top: var(--bar); }
+  .hero__branch--tr { width: 40vw; top: var(--bar); }
   .hero__branch--right { width: calc(var(--u) * 24); bottom: calc(var(--u) * 10); }
   .hero__branch--bl { width: calc(var(--u) * 22); }
   .hero__edge { display: block; position: absolute; z-index: 4; left: 0; right: 0; bottom: -1px; height: calc(var(--u) * 5); }
-  .hero__copy { position: relative; right: auto; bottom: auto; width: auto; padding: var(--space-6) var(--gutter) var(--space-12); background: var(--sumi); color: var(--washi); text-align: left; }
+  .hero__copy { position: relative; right: auto; bottom: auto; width: auto; margin-top: -2px; padding: var(--space-4) var(--gutter) var(--space-8); background: var(--sumi); color: var(--washi); text-align: left; }
+  .hero__tag { margin-bottom: var(--space-2); font-size: clamp(20px, 5.8vw, 30px); }
+  .hero__body { font-size: 16px; }
   /* here the words carry the dark ground they sit on, so it is there from the start */
   .hero__copy { animation: none; }
+}
+
+/* a phone on its side: the wide painting, drawn low enough to leave the words their own dark line below it */
+@media (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  .hero { --u: min(1cqh, 1.78vw); height: auto; min-height: 100svh; display: grid; grid-template-rows: minmax(230px, 1fr) auto; }
+  .hero__stage { position: relative; inset: auto; container-type: size; }
+  .hero__branch--tl, .hero__branch--tr { width: calc(var(--u) * 34); }
+  .hero__copy { position: relative; right: auto; bottom: auto; width: auto; margin-top: -2px; padding: var(--space-2) var(--gutter) var(--space-4); background: var(--sumi); text-align: left; animation: none; }
+  .hero__tag { font-size: 18px; }
+  .hero__body { font-size: 15px; }
 }
 
 /* ---------- below the painting: one painted scene per fact ---------- */

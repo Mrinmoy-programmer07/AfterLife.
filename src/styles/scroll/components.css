@@ -38,11 +38,14 @@
   .al-nav .al-menu { display: inline-flex; }
   .al-wordmark { font-size: 24px; gap: var(--space-2); }
   .logo-mark { width: 50px; height: 50px; }
+  /* the pages are long on a phone, so the menu stays in reach; a faint rim keeps it visible on the ink bands */
+  .al-nav .al-menu { position: fixed; top: var(--space-4); right: var(--gutter); min-height: 44px; }
+  .al-nav .al-menu::after { content: ""; position: absolute; inset: 1px; border-radius: var(--radius-pill); box-shadow: 0 0 0 1px var(--rule-washi); pointer-events: none; }
   .al-nav__sheet[data-open] {
-    display: grid; gap: var(--space-1); position: absolute; top: calc(100% - var(--space-2)); right: var(--gutter); min-width: 220px;
-    padding: var(--space-3); border-radius: var(--radius-sheet); box-shadow: var(--shadow-sheet);
+    display: grid; position: fixed; top: 68px; right: var(--gutter); min-width: 240px; max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--space-2) var(--space-3); border-radius: var(--radius-sheet); box-shadow: var(--shadow-sheet);
   }
-  .al-nav__sheet .al-nav__link { padding: var(--space-3) var(--space-3); font-size: 15px; text-align: left; }
+  .al-nav__sheet .al-nav__link { display: flex; align-items: center; min-height: 48px; padding: 0 var(--space-3); font-size: 16px; text-align: left; }
   .al-nav__sheet .al-nav__link[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
   .al-nav__sheet .al-stroke { display: none; }
 }
@@ -110,6 +113,16 @@
 .al-dots a[aria-current="true"] svg { display: block; }
 .al-dots a:focus-visible { outline: 2px solid var(--sakura); outline-offset: 0; }
 @media (max-width: 960px) { .al-dots { display: none; } }
+
+/* ---------- touch: every link that stands on its own is a finger tall ---------- */
+@media (max-width: 960px), (pointer: coarse) {
+  .al-btn--small { min-height: 44px; }
+  .al-link { display: inline-flex; align-items: center; min-height: 44px; }
+  dd .al-link { display: inline; }
+  .al-footer__links { gap: 0 var(--space-8); }
+  .al-footer__links li { display: flex; }
+  .al-footer__links a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 
 /* ---------- footer ---------- */
 .al-footer { padding-block: var(--space-16); }

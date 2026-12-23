@@ -63,19 +63,19 @@ export function BeneficiariesPanel({ protocol, beneficiaries, frozen }: { protoc
         </Empty>
       ) : (
         <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr><th scope="col">Name</th><th scope="col">Wallet</th><th scope="col" className="num">Share</th><th scope="col">Vesting</th><th scope="col" className="num">Claimed</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr>
+          <table role="table" className="table">
+            <thead role="rowgroup">
+              <tr role="row"><th role="columnheader" scope="col">Name</th><th role="columnheader" scope="col">Wallet</th><th role="columnheader" scope="col" className="num">Share</th><th role="columnheader" scope="col">Vesting</th><th role="columnheader" scope="col" className="num">Claimed</th><th role="columnheader" scope="col"><span className="visually-hidden">Actions</span></th></tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {beneficiaries.map((b) => (
-                <tr key={b.wallet}>
-                  <th scope="row" className="row-name">{b.name}</th>
-                  <td><Address value={b.wallet} /></td>
-                  <td className="num">{bpsToPercent(b.allocationBps)}</td>
-                  <td>{b.vestingType === 'Linear' ? 'Gradually over' : 'All at once after'} {ledgersToDuration(b.vestingDurationLedgers)}</td>
-                  <td className="num">{formatXlm(b.amountClaimed)} XLM</td>
-                  <td className="num">
+                <tr role="row" key={b.wallet}>
+                  <th role="rowheader" scope="row" className="row-name">{b.name}</th>
+                  <td role="cell" data-label="Wallet"><Address value={b.wallet} /></td>
+                  <td role="cell" className="num" data-label="Share">{bpsToPercent(b.allocationBps)}</td>
+                  <td role="cell" data-label="Vesting">{b.vestingType === 'Linear' ? 'Gradually over' : 'All at once after'} {ledgersToDuration(b.vestingDurationLedgers)}</td>
+                  <td role="cell" className="num" data-label="Claimed">{formatXlm(b.amountClaimed)} XLM</td>
+                  <td role="cell" className="num">
                     <button type="button" className="btn btn--sm btn--danger" disabled={frozen || busy !== null} onClick={() => remove(b)}>
                       {confirming === b.wallet ? 'Confirm remove' : 'Remove'}
                     </button>
@@ -95,7 +95,7 @@ export function BeneficiariesPanel({ protocol, beneficiaries, frozen }: { protoc
           </div>
           <div className="field addrow__wide">
             <label htmlFor="b-wallet">Stellar address</label>
-            <input id="b-wallet" className="input input--mono" value={wallet} onChange={(e) => setWallet(e.target.value)} placeholder="G…" spellCheck={false} autoComplete="off" aria-invalid={error ? 'true' : undefined} aria-describedby="b-help" />
+            <input id="b-wallet" className="input input--mono" value={wallet} onChange={(e) => setWallet(e.target.value)} placeholder="G…" spellCheck={false} autoComplete="off" autoCapitalize="characters" autoCorrect="off" aria-invalid={error ? 'true' : undefined} aria-describedby="b-help" />
           </div>
           <div className="field">
             <label htmlFor="b-share">Share, %</label>

@@ -35,7 +35,7 @@ export function OwnerLookup({ initial, onSubmit }: { initial: string; onSubmit: 
         <div className="lookup__row">
           <input
             id="owner" name="owner" className="input input--mono" value={value}
-            onChange={(e) => setValue(e.target.value)} placeholder="G…" spellCheck={false} autoComplete="off"
+            onChange={(e) => setValue(e.target.value)} placeholder="G…" spellCheck={false} autoComplete="off" autoCapitalize="characters" autoCorrect="off"
             aria-invalid={error ? 'true' : undefined} aria-describedby="owner-help"
           />
           <button type="submit" className="btn btn--sm">Look up vault</button>

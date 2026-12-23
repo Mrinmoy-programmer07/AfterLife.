@@ -46,12 +46,20 @@
 @keyframes bf-kneel { from { opacity: 0; transform: translateY(calc(var(--u) * 1.5)); } }
 @keyframes bf-settle { from { opacity: 0; transform: translateY(10px); } }
 
-@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+@media (max-aspect-ratio: 5/4), (max-width: 760px) and (min-height: 501px) {
   .bf-hero { --u: min(0.6svh, 0.9vw); --axis: 40%; flex-direction: column; align-items: stretch; min-height: 0; }
   .bf-hero__words { order: -1; width: auto; margin: 0; padding: 112px var(--gutter) var(--space-8); }
   .bf-hero__title { font-size: clamp(36px, 9.4vw, 76px); }
   .bf-hero__stage { position: relative; inset: auto; height: calc(var(--u) * 100); flex: none; }
   .bf-hero__far, .bf-hero__ridge { left: 0; }
+}
+
+/* a phone on its side: the words begin under the nav and the painting is no taller than they are */
+@media (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  .bf-hero { --u: min(max(1svh, 4.6px), 1.5vw); align-items: flex-start; min-height: max(100svh, 460px); }
+  .bf-hero__words { width: 46%; padding-block: 92px var(--space-12); }
+  .bf-hero__title { font-size: 38px; }
+  .bf-hero { --axis: 70%; }
 }
 
 /* ---------- the inheritance ---------- */

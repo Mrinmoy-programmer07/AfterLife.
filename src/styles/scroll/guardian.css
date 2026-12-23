@@ -47,13 +47,21 @@
 @keyframes gd-kneel { from { opacity: 0; transform: translateY(calc(var(--u) * 1.5)); } }
 @keyframes gd-settle { from { opacity: 0; transform: translateY(10px); } }
 
-@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+@media (max-aspect-ratio: 5/4), (max-width: 760px) and (min-height: 501px) {
   .gd-hero { --u: min(0.6svh, 1.1vw); --axis: 38%; flex-direction: column; align-items: stretch; min-height: 0; }
   .gd-hero__words { order: -1; width: auto; margin: 0; padding: 112px var(--gutter) var(--space-8); }
   .gd-hero__stage { position: relative; inset: auto; height: calc(var(--u) * 100); flex: none; }
   .gd-hero__ridge { width: 80%; }
   .gd-hero__branch--tl { display: none; }
   .gd-hero__branch--tr { width: calc(var(--u) * 34); top: 0; }
+}
+
+/* a phone on its side: the words begin under the nav and the painting is no taller than they are */
+@media (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  .gd-hero { --u: min(max(1svh, 4.6px), 1.5vw); align-items: flex-start; min-height: max(100svh, 460px); }
+  .gd-hero__words { width: 46%; padding-block: 92px var(--space-12); }
+  .gd-hero__title { font-size: 44px; }
+  .gd-hero__branch--tl { display: none; }
 }
 
 /* ---------- the watch ---------- */

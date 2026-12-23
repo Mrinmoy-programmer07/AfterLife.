@@ -42,12 +42,20 @@
 @keyframes ab-step { from { opacity: 0; transform: translate(-38%, calc(var(--u) * 2)); } }
 @keyframes ab-settle { from { opacity: 0; transform: translateY(10px); } }
 
-@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+@media (max-aspect-ratio: 5/4), (max-width: 760px) and (min-height: 501px) {
   .ab-open { --u: min(0.6svh, 1.15vw); --axis: 50%; flex-direction: column; align-items: stretch; min-height: 0; }
   .ab-open__words { order: -1; width: auto; margin: 0; padding: 112px var(--gutter) var(--space-8); }
   .ab-open__stage { position: relative; inset: auto; height: calc(var(--u) * 100); flex: none; }
   .ab-open__ridge { left: 0; }
   .ab-open__tree { right: calc(var(--u) * -30); }
+}
+
+/* a phone on its side: the words begin under the nav and the painting is no taller than they are */
+@media (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  .ab-open { --u: min(max(1svh, 4.6px), 1.5vw); align-items: flex-start; min-height: max(100svh, 460px); }
+  .ab-open__words { width: 46%; padding-block: 92px var(--space-12); }
+  .ab-open__title { font-size: 38px; }
+  .ab-open__mark { letter-spacing: 0.1em; white-space: nowrap; }
 }
 
 /* ---------- chapter I: the silent wallet, at nightfall ---------- */
@@ -169,3 +177,6 @@
 
 /* the colour this page's scenes end in, for the mist at their seams (seams.css) */
 .ab-open { --edge-bottom: var(--sumi); }
+
+/* the smallest phones: the opening mark keeps to one line */
+@media (max-width: 370px) { .ab-open__mark { letter-spacing: 0.1em; white-space: nowrap; } }

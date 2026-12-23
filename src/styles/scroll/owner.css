@@ -41,13 +41,20 @@
 }
 @keyframes ow-settle { from { opacity: 0; transform: translateY(10px); } }
 
-@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+@media (max-aspect-ratio: 5/4), (max-width: 760px) and (min-height: 501px) {
   .ow-hero { --u: min(0.6svh, 1.1vw); --axis: 46%; flex-direction: column; align-items: stretch; min-height: 0; }
   .ow-hero__words { order: -1; width: auto; margin: 0; padding: 112px var(--gutter) var(--space-8); }
   .ow-hero__stage { position: relative; inset: auto; height: calc(var(--u) * 100); flex: none; }
   .ow-hero__ridge { left: 0; }
   .ow-hero__shrine { display: none; }
   .ow-hero__branch { width: calc(var(--u) * 34); top: 0; }
+}
+
+/* a phone on its side: the words begin under the nav and the painting is no taller than they are */
+@media (max-height: 500px) and (min-aspect-ratio: 5/4) {
+  .ow-hero { --u: min(max(1svh, 4.6px), 1.5vw); align-items: flex-start; min-height: max(100svh, 460px); }
+  .ow-hero__words { width: 46%; padding-block: 92px var(--space-12); }
+  .ow-hero__title { font-size: 48px; }
 }
 
 /* ---------- the working sections ---------- */
@@ -117,10 +124,10 @@
 @media (max-width: 760px) {
   .owner-page .clock { padding: var(--space-6) var(--space-4); }
   .owner-page .addrow, .owner-page .addrow--heir, .owner-page .addrow--threshold, .owner-page .register__form { grid-template-columns: minmax(0, 1fr); }
-  .owner-page .addrow__btn, .owner-page .register__form .btn { margin-top: 0; justify-self: start; }
+  .owner-page .addrow__btn, .owner-page .register__form .btn { margin-top: 0; justify-self: stretch; }
   .ow-sheet { padding: var(--space-6) var(--space-4); }
-  /* the lists keep their columns and scroll sideways rather than wrap every date */
-  .owner-page .table { min-width: 560px; }
+  /* the sun stays above the owner's line, clear of the words */
+  .ow-circle__sun { top: 64px; right: -14vw; width: 44vw; }
 }
 
 /* the colour this page's scenes end in, for the mist at their seams (seams.css) */
